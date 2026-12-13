@@ -195,3 +195,10 @@ test("menu page navigation is not dismissed when its clicked button is replaced"
   assert.ok(runtime.includes('document.removeEventListener("click",dismiss,true)'));
   assert.ok(runtime.includes('eventPath.includes(menu)'));
 });
+
+
+test("settings menu removes global listeners on every close path", () => {
+  assert.ok(runtime.includes('menu.__dismissHandler=dismiss;menu.__escapeHandler=closeOnEscape;'));
+  assert.ok(runtime.includes('document.removeEventListener("keydown",menu.__escapeHandler)'));
+  assert.ok(runtime.includes('document.removeEventListener("click",menu.__dismissHandler,true)'));
+});

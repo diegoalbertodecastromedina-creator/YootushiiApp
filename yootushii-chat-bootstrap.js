@@ -82,6 +82,34 @@ async function start() {
     syncEmoji();
   }
 
+  // Share a real invitation link without requesting access to the user's contacts.
+  const inviteButton = document.getElementById("chatInviteContactsButton");
+  const inviteStatus = document.getElementById("chatInviteContactsStatus");
+  if (inviteButton) {
+    inviteButton.addEventListener("click", async () => {
+      const inviteUrl = new URL("auth.html", window.location.href).href;
+      const inviteText = "¡Únete a YootushiiApp! Mensajería hecha desde La Guajira: " + inviteUrl;
+      if (inviteStatus) inviteStatus.textContent = "";
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "YootushiiApp", text: inviteText, url: inviteUrl });
+          if (inviteStatus) inviteStatus.textContent = "Invitación compartida.";
+          return;
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(inviteText);
+          if (inviteStatus) inviteStatus.textContent = "Enlace de invitación copiado. Compártelo con tus contactos.";
+          return;
+        }
+        window.prompt("Copia y comparte este enlace de invitación:", inviteText);
+        if (inviteStatus) inviteStatus.textContent = "Comparte el enlace con las personas que quieras invitar.";
+      } catch (error) {
+        if (error && error.name === "AbortError") return;
+        if (inviteStatus) inviteStatus.textContent = "No se pudo compartir automáticamente. Inténtalo de nuevo.";
+      }
+    });
+  }
+
   supabase.auth.onAuthStateChange((event, session) => {
     window.currentSession = session || null;
     if (event === "SIGNED_OUT" || !session) {

@@ -91,5 +91,61 @@
     "updates": "Updates",
     "groups": "Groups",
     "calls": "Calls"
+  },
+  "auth": {
+    "page_title": "Sign in · YootushiiApp",
+    "phone_mode": "Continue with phone",
+    "email_mode": "Continue with email",
+    "phone_label": "Phone number with country code",
+    "send_sms": "SEND SMS CODE",
+    "full_name": "Display name",
+    "handle_label": "Unique username (3–20 characters)",
+    "register_send": "REGISTER AND SEND CODE",
+    "otp_label": "SMS verification code",
+    "verify_enter": "VERIFY AND CONTINUE",
+    "resend": "Resend code",
+    "email_label": "Email address",
+    "password_label": "Password",
+    "login_email": "SIGN IN WITH EMAIL",
+    "new_password": "Password (at least 6 characters)",
+    "create_account": "CREATE MY ACCOUNT",
+    "account_email": "Account email",
+    "send_link": "SEND LINK",
+    "new_password_label": "New password",
+    "save_password": "SAVE PASSWORD",
+    "create_account_link": "Create account",
+    "have_account": "I already have an account",
+    "forgot": "Forgot password",
+    "back_chat": "← Back to messaging",
+    "modes": {
+      "login": {
+        "title": "Sign in with email",
+        "intro": "Use the email and password for your existing account."
+      },
+      "signup": {
+        "title": "Create your account",
+        "intro": "Register with an email and unique username."
+      },
+      "reset": {
+        "title": "Recover your account",
+        "intro": "We will send recovery instructions to your account email."
+      },
+      "update": {
+        "title": "Choose a new password",
+        "intro": "Set a new password to recover access."
+      },
+      "phoneLogin": {
+        "title": "Enter your community",
+        "intro": "Enter your phone number with country code. We will send a one-time code."
+      },
+      "phoneSignup": {
+        "title": "Join YootushiiApp",
+        "intro": "Enter your name, username and phone. Confirm the number with an SMS code."
+      },
+      "otpVerify": {
+        "title": "Verify your phone",
+        "intro": "Enter the code sent to"
+      }
+    }
   }
 }

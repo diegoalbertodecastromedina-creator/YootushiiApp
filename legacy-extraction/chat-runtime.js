@@ -475,25 +475,75 @@
       if (chatMoreButton) chatMoreButton.addEventListener("click", function () {
         let menu = document.getElementById("vanlucChatMoreMenu");
         if (menu) { menu.remove(); chatMoreButton.setAttribute("aria-expanded","false"); return; }
-        menu = document.createElement("div");
+        menu = document.createElement("section");
         menu.id = "vanlucChatMoreMenu";
-        menu.style.cssText = "position:fixed;z-index:500;top:calc(78px + env(safe-area-inset-top));right:10px;width:224px;padding:8px;border:1px solid rgba(75,165,255,.5);border-radius:15px;background:linear-gradient(145deg,#122943,#07111f);box-shadow:0 14px 36px #000b;display:flex;flex-direction:column;gap:5px";
-        menu.innerHTML = '<button type="button" data-action="customize" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#F2A900">✦　Personalizar sala de chat</button><button type="button" data-action="search" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#eaf5ff">⌕　Buscar en conversación</button><button type="button" data-action="latest" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#eaf5ff">↓　Ir al último mensaje</button><button type="button" data-action="close" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#F2A900">↩　Volver a conversaciones</button>';
-        document.body.appendChild(menu);
-        chatMoreButton.setAttribute("aria-expanded","true");
-        menu.addEventListener("click", function(e){
-          const action=e.target.closest("button")?.dataset.action;
-          if(!action)return;
-          menu.remove(); chatMoreButton.setAttribute("aria-expanded","false");
-          if(action==="customize"){chatShowRoomSettings();}
-          if(action==="latest"){chatMessages.scrollTo({top:chatMessages.scrollHeight,behavior:"smooth"});}
-          if(action==="close" && chatBackButton)chatBackButton.click();
+        menu.setAttribute("role","dialog");
+        menu.setAttribute("aria-label","Opciones de YootushiiApp");
+        menu.style.cssText = "position:fixed;z-index:950;top:calc(66px + env(safe-area-inset-top));right:10px;width:min( min(340px, calc(100vw - 20px)), 340px);max-height:calc(100dvh - 92px);overflow:auto;padding:14px;border:1px solid rgba(242,169,0,.42);border-radius:20px;background:linear-gradient(155deg,#12314B,#071827 78%);box-shadow:0 18px 54px #000c;color:#FAF3E3";
+        const style=document.createElement("style");
+        style.textContent="#vanlucChatMoreMenu .yoo-menu-eyebrow{display:block;color:#F2A900;font-size:10px;font-weight:900;letter-spacing:2px;margin:2px 0 8px}#vanlucChatMoreMenu .yoo-menu-title{font-size:18px;font-weight:900;margin:0 0 12px}#vanlucChatMoreMenu .yoo-menu-list{display:grid;gap:7px}#vanlucChatMoreMenu button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff09;color:#FAF3E3;font:inherit;font-size:13px;font-weight:750}#vanlucChatMoreMenu button:active{background:#D94E3433}#vanlucChatMoreMenu button .yoo-menu-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#F2A90018;color:#F2A900;font-size:16px}#vanlucChatMoreMenu button .yoo-menu-copy{display:grid;gap:2px}#vanlucChatMoreMenu button small{font-size:10px;font-weight:500;color:#a9c0cf}#vanlucChatMoreMenu .yoo-menu-back{margin-bottom:12px;border-color:#F2A90035;color:#F2A900}#vanlucChatMoreMenu .yoo-menu-foot{margin:12px 2px 0;color:#8fa9b9;font-size:10px;line-height:1.5}";
+        menu.appendChild(style);
+        const renderHome=()=>{
+          menu.querySelector(".yoo-menu-content")?.remove();
+          const content=document.createElement("div");content.className="yoo-menu-content";
+          content.innerHTML='<span class="yoo-menu-eyebrow">YOOTUSHIIAPP · AJUSTES</span><h3 class="yoo-menu-title">¿Qué quieres hacer?</h3><div class="yoo-menu-list"><button data-page="chat"><span class="yoo-menu-icon">☰</span><span class="yoo-menu-copy">Chats y conversación<small>Buscar mensajes y personalizar la sala</small></span></button><button data-page="privacy"><span class="yoo-menu-icon">◈</span><span class="yoo-menu-copy">Privacidad<small>Controles de seguridad y mensajes</small></span></button><button data-page="account"><span class="yoo-menu-icon">◎</span><span class="yoo-menu-copy">Cuenta<small>Identidad, acceso y sesión</small></span></button><button data-page="notifications"><span class="yoo-menu-icon">♧</span><span class="yoo-menu-copy">Notificaciones<small>Avisos de mensajes y llamadas</small></span></button><button data-page="updates"><span class="yoo-menu-icon">✦</span><span class="yoo-menu-copy">Actualizaciones<small>Novedades de YootushiiApp</small></span></button></div><p class="yoo-menu-foot">Opciones sencillas, con controles claros y sin activar funciones que aún no están listas.</p>';
+          menu.appendChild(content);
+        };
+        const renderPage=(page)=>{
+          menu.querySelector(".yoo-menu-content")?.remove();
+          const content=document.createElement("div");content.className="yoo-menu-content";
+          const pages={
+            chat:{title:"Chats y conversación",items:[["customize","✦","Personalizar sala","Ajustar la apariencia de esta conversación"],["search","⌕","Buscar en conversación","Encontrar una palabra entre los mensajes cargados"],["latest","↓","Ir al último mensaje","Volver al final del chat"]]},
+            privacy:{title:"Privacidad",items:[["blocked","⊘","Contactos bloqueados","Control de bloqueo: todavía no conectado"],["temporary","◷","Mensajes temporales","Duración automática: todavía no conectada"]]},
+            account:{title:"Cuenta",items:[["username","＠","Nombre de usuario","Editar tu identificador @"],["password","⌑","Contraseña","Abrir el acceso seguro de la cuenta"],["phone","☎","Cambiar número","Cambio seguro de número: en preparación"],["passkey","⌘","Clave de acceso","Inicio con passkey: en preparación"],["security","盾","Notificaciones de seguridad","Avisos de seguridad: en preparación"],["logout","↪","Cerrar sesión","Salir de esta cuenta en este dispositivo"]]},
+            notifications:{title:"Notificaciones",items:[["enable-notifications","♧","Activar notificaciones","Permitir avisos mientras YootushiiApp esté abierto"]]},
+            updates:{title:"Actualizaciones",items:[["updates-info","✦","Novedades de la aplicación","Consulta el estado de las funciones y mejoras"]]}
+          };
+          const data=pages[page];if(!data)return;
+          const back=document.createElement("button");back.type="button";back.className="yoo-menu-back";back.textContent="‹  Volver a opciones";back.addEventListener("click",renderHome);content.appendChild(back);
+          const eyebrow=document.createElement("span");eyebrow.className="yoo-menu-eyebrow";eyebrow.textContent="YOOTUSHIIAPP";content.appendChild(eyebrow);
+          const title=document.createElement("h3");title.className="yoo-menu-title";title.textContent=data.title;content.appendChild(title);
+          const list=document.createElement("div");list.className="yoo-menu-list";
+          data.items.forEach(([action,icon,label,description])=>{
+            const button=document.createElement("button");button.type="button";button.dataset.action=action;
+            const glyph=document.createElement("span");glyph.className="yoo-menu-icon";glyph.textContent=icon;
+            const copy=document.createElement("span");copy.className="yoo-menu-copy";
+            const name=document.createElement("span");name.textContent=label;
+            const hint=document.createElement("small");hint.textContent=description;
+            copy.append(name,hint);button.append(glyph,copy);list.appendChild(button);
+          });
+          content.appendChild(list);menu.appendChild(content);
+        };
+        renderHome();document.body.appendChild(menu);chatMoreButton.setAttribute("aria-expanded","true");
+        menu.addEventListener("click",function(event){
+          const page=event.target.closest("[data-page]")?.dataset.page;
+          if(page){renderPage(page);return;}
+          const action=event.target.closest("[data-action]")?.dataset.action;if(!action)return;
+          menu.remove();chatMoreButton.setAttribute("aria-expanded","false");
+          if(action==="customize"){chatShowRoomSettings();return;}
+          if(action==="latest"){chatMessages.scrollTo({top:chatMessages.scrollHeight,behavior:"smooth"});return;}
           if(action==="search"){
             const term=window.prompt("¿Qué palabra quieres buscar en esta conversación?");
             if(term){const needle=term.toLocaleLowerCase();const found=[...chatMessages.querySelectorAll(".chat-bubble")].find(el=>el.textContent.toLocaleLowerCase().includes(needle));if(found){found.scrollIntoView({behavior:"smooth",block:"center"});found.style.outline="2px solid #F2A900";setTimeout(()=>found.style.outline="",1800);}else chatShowActionDialog("Sin resultados","No encontré esa palabra entre los mensajes que están cargados en esta conversación.");}
+            return;
           }
+          if(action==="username"){
+            const field=document.getElementById("chatHandleInput");field?.scrollIntoView({behavior:"smooth",block:"center"});field?.focus();chatShowActionDialog("Tu identidad Yootushii","Puedes editar tu identificador @ en la sección Tu identidad Yootushii. Guarda los cambios para aplicarlos.");return;
+          }
+          if(action==="password"){window.location.href="auth.html";return;}
+          if(action==="logout"){document.getElementById("exitChat")?.click();return;}
+          if(action==="enable-notifications"){document.getElementById("chatEnableNotifications")?.click();return;}
+          const messages={
+            blocked:["Contactos bloqueados","La pantalla de bloqueo todavía no está conectada. No hemos cambiado ni creado permisos o tablas."],
+            temporary:["Mensajes temporales","La configuración de duración automática aún no está conectada. Tus mensajes actuales no se modificarán."],
+            phone:["Cambiar número","El cambio seguro de número requiere un flujo de verificación y recuperación. Aún no está habilitado; no cambies tu número desde aquí."],
+            passkey:["Clave de acceso","El inicio de sesión con clave de acceso todavía no está implementado."],
+            security:["Notificaciones de seguridad","Los avisos de seguridad de cuenta todavía no están conectados."],
+            "updates-info":["Actualizaciones YootushiiApp","Esta sección está preparada en el menú. El centro de novedades se conectará cuando la pantalla de actualizaciones esté implementada."]
+          };
+          const message=messages[action];if(message)chatShowActionDialog(message[0],message[1]);
         });
-        const dismiss=function(e){if(!menu.contains(e.target)&&e.target!==chatMoreButton){menu.remove();document.removeEventListener("click",dismiss);chatMoreButton.setAttribute("aria-expanded","false");}};
+        const dismiss=function(event){if(!menu.contains(event.target)&&event.target!==chatMoreButton){menu.remove();document.removeEventListener("click",dismiss);chatMoreButton.setAttribute("aria-expanded","false");}};
         setTimeout(()=>document.addEventListener("click",dismiss),0);
       });
       async function chatOpenConversation(conversationId, title) {

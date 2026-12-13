@@ -8,7 +8,7 @@ const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => ma
 
 test("chat page mounts every required static runtime control", () => {
   const required = [
-    "chatSection", "chatSearchForm", "chatSearchInput", "chatSearchResults",
+    "chatSection", "chatInviteContactsButton", "chatSearchForm", "chatSearchInput", "chatSearchResults",
     "chatHandleForm", "chatHandleInput", "chatHandleStatus", "chatContactRequests",
     "chatContactsList", "chatConversationList", "chatMessages", "chatActiveTitle",
     "chatActiveName", "chatStatus", "chatComposeForm", "chatComposeInput",
@@ -19,6 +19,13 @@ test("chat page mounts every required static runtime control", () => {
     "chatDiscardRecordingButton", "chatEmojiButton", "chatDocumentInput"
   ];
   for (const id of required) assert.ok(ids.has(id), "Falta el elemento #" + id);
+});
+
+test("chat remains hidden until a valid session and search controls are visible", () => {
+  const page = fs.readFileSync("chat.html", "utf8");
+  assert.ok(page.includes("#chatSection[hidden]{display:none!important}"));
+  assert.ok(!page.includes('<section id="chatSection" class="hidden">'));
+  assert.ok(!page.includes('<div class="chat-legacy-tools" hidden>'));
 });
 
 test("chat bootstrap exposes the existing runtime session contract", () => {

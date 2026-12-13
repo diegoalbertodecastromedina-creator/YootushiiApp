@@ -29,6 +29,7 @@ Rules proposed for the first release:
 5. An administrator cannot remove another administrator. Transfer must happen first.
 6. The sole administrator cannot leave. They must transfer administration first.
 7. A member may leave at any time. Leaving removes only that user's membership and cascades their role row; it does not delete the conversation or messages.
+8. A partial unique index on `(conversation_id) WHERE role = 'admin'` enforces at most one administrator at the database level. Transfer must demote the current administrator before promoting the target, in the same transaction. The reviewed RPCs preserve at least one administrator by rejecting the sole administrator's leave; the unique index alone does not enforce that lower bound.
 8. No operation deletes the group globally. No operation deletes historical messages.
 9. The 50-person total limit (creator included) remains **provisional**, inherited from tranche one. It must be explicitly approved before deployment.
 10. Group title length 2–60 characters remains provisional and should be confirmed against product UX.
@@ -68,7 +69,7 @@ Authorization: current administrator only. Lock the conversation row. Target mus
 
 ### `vanluc_transfer_group_admin(p_conversation_id uuid, p_new_admin_id uuid)`
 
-Authorization: current administrator only. Lock the conversation row. Target must be a different current member with role `member`. In one transaction, promote target to `admin` and demote caller to `member`. Exactly one administrator remains after the operation. This is a handoff, not an additional co-admin grant.
+Authorization: current administrator only. Lock the conversation row. Target must be a different current member with role `member`. In one transaction, demote caller to `member`, then promote target to `admin`, in the same transaction. The order is required by the partial unique index that prevents two administrators. If promotion fails, the transaction rolls back. Exactly one administrator remains after a successful operation. This is a handoff, not an additional co-admin grant.
 
 ### `vanluc_leave_group(p_conversation_id uuid)`
 

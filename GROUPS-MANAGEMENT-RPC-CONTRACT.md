@@ -29,10 +29,10 @@ Rules proposed for the first release:
 5. An administrator cannot remove another administrator. Transfer must happen first.
 6. The sole administrator cannot leave. They must transfer administration first.
 7. A member may leave at any time. Leaving removes only that user's membership and cascades their role row; it does not delete the conversation or messages.
-8. A partial unique index on `(conversation_id) WHERE role = 'admin'` enforces at most one administrator at the database level. Transfer must demote the current administrator before promoting the target, in the same transaction. The reviewed RPCs preserve at least one administrator by rejecting the sole administrator's leave; the unique index alone does not enforce that lower bound.
 8. No operation deletes the group globally. No operation deletes historical messages.
-9. The 50-person total limit (creator included) remains **provisional**, inherited from tranche one. It must be explicitly approved before deployment.
-10. Group title length 2–60 characters remains provisional and should be confirmed against product UX.
+9. A partial unique index on `(conversation_id) WHERE role = 'admin'` enforces at most one administrator at the database level. Transfer must demote the current administrator before promoting the target, in the same transaction. The reviewed RPCs preserve at least one administrator by rejecting the sole administrator's leave; the unique index alone does not enforce that lower bound.
+10. The 50-person total limit (creator included) remains **provisional**, inherited from tranche one. It must be explicitly approved before deployment.
+11. Group title length 2–60 characters remains provisional and should be confirmed against product UX.
 
 These rules intentionally favor recoverability over convenience. In particular, they prevent an owner/admin handoff from leaving a group with no administrator.
 

@@ -8,8 +8,29 @@
 .yoo-main{max-width:1400px;margin:auto;padding:12px}.yoo-gate{max-width:560px;margin:10vh auto;padding:28px;background:#102d45;border:1px solid #F2A900;border-radius:18px;line-height:1.6}.yoo-gate[hidden]{display:none}
 #chatSection{display:block!important}#chatSection[hidden]{display:none!important}.chat-shell-clean{min-height:calc(100dvh - 100px)!important}
 @media(max-width:760px){.yoo-main{padding:0}.yoo-top{padding:10px}.chat-shell-clean{min-height:calc(100dvh - 60px)!important}}
+
+/* Identidad visual YootushiiApp: La Guajira, no la marca heredada. */
+:root{--yoo-terracotta:#D94E34;--yoo-sun:#F2A900;--yoo-blue:#0F4C81;--yoo-sand:#FAF3E3}
+.yoo-top{background:linear-gradient(110deg,#0F4C81,#123C5D);border-bottom:3px solid #F2A900}
+.yoo-top button,.yoo-gate a{background:#D94E34;border-color:#F2A900}
+.chat-panel{border-color:#D94E3440;background:linear-gradient(145deg,#12314B,#0B1D2C)}
+.chat-kicker{color:#F2A900}
+.chat-panel h2,.chat-panel h3{color:#F2A900}
+.chat-search-row input,.chat-compose input{border-color:#D94E3455;background:#081B2B}
+.chat-search-row button,.chat-compose button{background:linear-gradient(120deg,#F2A900,#D94E34);color:#fff}
+.chat-person{border-color:#D94E3438;background:rgba(15,76,129,.24)}
+.chat-avatar{background:linear-gradient(135deg,#D94E34,#F2A900);color:#fff}
+.chat-active-head{border-color:#D94E3455}
+.chat-back-button,.chat-call-button,.chat-more-button{border-color:#D94E3480;background:linear-gradient(145deg,#0F4C81,#092B45)}
+.chat-call-button{color:#F2A900}
+.chat-peer-avatar,.chat-peer-avatar-fallback{border-color:#F2A900}
+.chat-peer-avatar-fallback{background:linear-gradient(135deg,#D94E34,#F2A900);color:#fff}
+.chat-bubble{border-color:#0F4C8166;background:#12314B}
+.chat-bubble.mine{border-color:#F2A90066;background:linear-gradient(135deg,#533022,#12314B)}
+.chat-compose{border-color:#D94E3444}
+
 </style></head><body>
-<header class="yoo-top"><div class="yoo-brand"><img src="logo.svg" alt=""><span>YootushiiApp · Mensajería</span></div><div><span id="sessionLabel">Comprobando sesión…</span> <button id="exitChat" type="button">Salir</button></div></header>
+<header class="yoo-top"><div class="yoo-brand"><img src="logo.svg" alt=""><span>YootushiiApp · Comunidad</span></div><div><span id="sessionLabel">Comprobando sesión…</span> <button id="exitChat" type="button">Salir</button></div></header>
 <main class="yoo-main">
 <section id="authGate" class="yoo-gate" hidden><h1>Inicia sesión para entrar al chat</h1><p>La mensajería está protegida y solo se abre con una cuenta autenticada.</p><a href="auth.html">Ir al acceso</a> <a href="./">Volver al inicio</a></section>
 <section id="chatError" class="yoo-gate" hidden><h1>No se pudo iniciar el chat</h1><p id="chatErrorText"></p><a href="./">Volver al inicio</a></section>
@@ -40,7 +61,7 @@
               <div id="chatSearchResults" class="chat-search-results"><p class="chat-empty">Busca por nombre o identificador Yootushii.</p></div>
             </div>
             <div class="chat-contact-section">
-              <div class="chat-section-heading"><span class="chat-kicker">VANLUC</span><h2>CONTACTOS</h2></div>
+              <div class="chat-section-heading"><span class="chat-kicker">YOOTUSHII</span><h2>CONTACTOS</h2></div>
               <button type="button" class="chat-invite-contacts" id="chatInviteContactsButton">＋ INVITAR CONTACTOS</button>
               <p id="chatInviteContactsStatus" class="chat-empty" role="status" aria-live="polite"></p>
               <div id="chatContactsList" class="chat-list"><p class="chat-empty">Tus contactos de YootushiiApp aparecerán aquí.</p></div>

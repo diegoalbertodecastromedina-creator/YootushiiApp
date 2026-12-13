@@ -1,47 +1,114 @@
-(function(){
+(function () {
   "use strict";
-  const supported=["es","en","guc"];
-  const catalogs={};
-  let current="es";
-  const listeners=new Set();
-  function readPath(object,path){
-    return path.split(".").reduce((value,key)=>value&&Object.prototype.hasOwnProperty.call(value,key)?value[key]:undefined,object);
+
+  const supported = ["es", "en", "guc"];
+  const catalogs = Object.create(null);
+  const listeners = new Set();
+  let current = "es";
+  let observer = null;
+
+  function readPath(object, path) {
+    return String(path || "").split(".").reduce(function (value, key) {
+      return value && Object.prototype.hasOwnProperty.call(value, key) ? value[key] : undefined;
+    }, object);
   }
-  async function load(code){
-    if(catalogs[code])return catalogs[code];
-    const response=await fetch("locales/"+code+".json",{cache:"no-cache"});
-    if(!response.ok)throw new Error("No se pudo cargar el idioma "+code);
-    catalogs[code]=await response.json();
-    return catalogs[code];
+
+  async function load(code) {
+    if (catalogs[code]) return catalogs[code];
+    const response = await fetch("locales/" + code + ".json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("No se pudo cargar el idioma " + code);
+    const catalog = await response.json();
+    if (!catalog || typeof catalog !== "object") throw new Error("Catálogo de idioma inválido: " + code);
+    catalogs[code] = catalog;
+    return catalog;
   }
-  function translate(path){
-    const selected=readPath(catalogs[current]||{},path);
-    if(typeof selected==="string"&&selected.trim())return selected;
-    const fallback=readPath(catalogs.es||{},path);
-    return typeof fallback==="string"?fallback:path;
+
+  function translate(path) {
+    const selected = readPath(catalogs[current] || {}, path);
+    if (typeof selected === "string" && selected.trim()) return selected;
+    const fallback = readPath(catalogs.es || {}, path);
+    return typeof fallback === "string" && fallback.trim() ? fallback : path;
   }
-  function apply(root=document){
-    root.querySelectorAll("[data-i18n]").forEach(node=>{node.textContent=translate(node.dataset.i18n);});
-    root.querySelectorAll("[data-i18n-placeholder]").forEach(node=>{node.setAttribute("placeholder",translate(node.dataset.i18nPlaceholder));});
-    root.querySelectorAll("[data-i18n-title]").forEach(node=>{node.setAttribute("title",translate(node.dataset.i18nTitle));});
-    root.querySelectorAll("[data-i18n-aria]").forEach(node=>{node.setAttribute("aria-label",translate(node.dataset.i18nAria));});
-    document.documentElement.lang=current==="guc"?"guc":current;
+
+  function translateNode(node) {
+    if (!node || node.nodeType !== 1) return;
+    if (node.matches("[data-i18n]")) node.textContent = translate(node.dataset.i18n);
+    if (node.matches("[data-i18n-placeholder]")) node.setAttribute("placeholder", translate(node.dataset.i18nPlaceholder));
+    if (node.matches("[data-i18n-title]")) node.setAttribute("title", translate(node.dataset.i18nTitle));
+    if (node.matches("[data-i18n-aria]")) node.setAttribute("aria-label", translate(node.dataset.i18nAria));
+    if (node.matches("[data-i18n-value]")) node.value = translate(node.dataset.i18nValue);
+    if (node.matches("[data-i18n-alt]")) node.setAttribute("alt", translate(node.dataset.i18nAlt));
+    node.querySelectorAll("[data-i18n],[data-i18n-placeholder],[data-i18n-title],[data-i18n-aria],[data-i18n-value],[data-i18n-alt]").forEach(translateNode);
   }
-  async function setLanguage(code){
-    const next=supported.includes(code)?code:"es";
-    try{await load(next);}catch(error){console.warn("[Yootushii idioma]",error);next==="es"?null:await load("es");}
-    current=next;
-    try{localStorage.setItem("yootushii.language",current);}catch(_){}
-    apply();
-    listeners.forEach(callback=>{try{callback(current);}catch(error){console.error(error);}});
+
+  function apply(root) {
+    const target = root && root.querySelectorAll ? root : document;
+    translateNode(target.documentElement || target);
+    target.querySelectorAll("[data-i18n],[data-i18n-placeholder],[data-i18n-title],[data-i18n-aria],[data-i18n-value],[data-i18n-alt]").forEach(translateNode);
+    document.documentElement.lang = current;
+    document.querySelectorAll("#authLanguage,#chatLanguage").forEach(function (select) {
+      if (select.value !== current) select.value = current;
+    });
+  }
+
+  async function setLanguage(code) {
+    const next = supported.includes(code) ? code : "es";
+    try {
+      await load(next);
+    } catch (error) {
+      console.warn("[Yootushii idioma]", error);
+      if (next !== "es") await load("es");
+    }
+    current = next;
+    try { localStorage.setItem("yootushii.language", current); } catch (_) {}
+    apply(document);
+    listeners.forEach(function (callback) {
+      try { callback(current); } catch (error) { console.error("[Yootushii idioma]", error); }
+    });
     return current;
   }
-  async function init(){
-    await Promise.all([load("es"),load("en"),load("guc").catch(error=>{console.warn("[Yootushii idioma Wayuunaiki]",error);catalogs.guc={};})]);
-    let saved="es";
-    try{saved=localStorage.getItem("yootushii.language")||"es";}catch(_){}
+
+  async function init() {
+    await Promise.all([
+      load("es"),
+      load("en"),
+      load("guc").catch(function (error) {
+        console.warn("[Yootushii idioma Wayuunaiki]", error);
+        catalogs.guc = {};
+      })
+    ]);
+    let saved = "es";
+    try { saved = localStorage.getItem("yootushii.language") || "es"; } catch (_) {}
     await setLanguage(saved);
+    if (!observer && document.body) {
+      observer = new MutationObserver(function (records) {
+        records.forEach(function (record) {
+          record.addedNodes.forEach(function (node) {
+            if (node.nodeType === 1) translateNode(node);
+          });
+        });
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
   }
-  window.YootushiiI18n={t:translate,setLanguage,getLanguage:()=>current,getLanguages:()=>[{code:"es",label:"Español"},{code:"en",label:"English"},{code:"guc",label:"Wayuunaiki"}],subscribe:callback=>{listeners.add(callback);return()=>listeners.delete(callback);},apply};
-  init().catch(error=>console.error("[Yootushii idioma]",error));
-})(); 
+
+  window.YootushiiI18n = {
+    t: translate,
+    setLanguage: setLanguage,
+    getLanguage: function () { return current; },
+    getLanguages: function () {
+      return [
+        { code: "es", label: "Español" },
+        { code: "en", label: "English" },
+        { code: "guc", label: "Wayuunaiki" }
+      ];
+    },
+    subscribe: function (callback) {
+      listeners.add(callback);
+      return function () { listeners.delete(callback); };
+    },
+    apply: apply
+  };
+
+  init().catch(function (error) { console.error("[Yootushii idioma]", error); });
+})();

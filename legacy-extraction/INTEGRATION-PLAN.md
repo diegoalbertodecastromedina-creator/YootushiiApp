@@ -55,3 +55,8 @@ El módulo de chat no debe depender de variables globales de VANLUC ni invocar s
 
 ## Bloqueador actual
 La conexión de Supabase ya está autorizada y el proyecto existente fue inspeccionado en modo de solo lectura. No se han ejecutado migraciones ni cambios en la base de datos. El prototipo de la raíz sigue siendo una demostración local; no representa todavía mensajería conectada. La integración funcional requiere completar el desacoplamiento del runtime y las pruebas con dos cuentas.
+
+
+## Auditoría del módulo extraído
+
+Consultar [CHAT-RUNTIME-DEPENDENCIES.md](./CHAT-RUNTIME-DEPENDENCIES.md) para las dependencias globales, contrato DOM, diferencias de navegación y secuencia segura de desacoplamiento del runtime original.

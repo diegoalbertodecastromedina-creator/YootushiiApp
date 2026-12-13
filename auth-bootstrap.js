@@ -5,6 +5,9 @@ const adapterFactory = window.YootushiiAuthAdapter;
 const phoneFactory = window.YootushiiPhoneAuth;
 const $ = id => document.getElementById(id);
 const notice = $("notice");
+const i18n = window.YootushiiI18n;
+const tr = key => i18n?.t(key) || key;
+function applyAuthLanguage(){ i18n?.apply(document); $("authLanguage").value=i18n?.getLanguage()||"es"; }
 const formIds = ["login","signup","reset","update","phoneLogin","phoneSignup","otpVerify"];
 let currentMode = "phoneLogin";
 let auth = null;
@@ -16,15 +19,16 @@ function clearNotice(){notice.textContent="";notice.classList.remove("show","err
 function setMode(mode){
  currentMode=mode;clearNotice();
  formIds.forEach(id=>$(id).hidden=id!==mode);
- const titles={login:"Entra con tu correo",signup:"Crea tu cuenta",reset:"Recupera tu acceso",update:"Elige una nueva contraseña",phoneLogin:"Entra a tu comunidad",phoneSignup:"Únete a YootushiiApp",otpVerify:"Verifica tu celular"};
- const intros={login:"Accede con el correo y la contraseña de tu cuenta existente.",signup:"Regístrate con correo e identificador único.",reset:"Te enviaremos instrucciones al correo de tu cuenta.",update:"Define una contraseña nueva para recuperar el acceso.",phoneLogin:"Escribe tu número con código de país. Te enviaremos un código de un solo uso.",phoneSignup:"Registra tu nombre, identificador y celular. Confirma el número con el código SMS.",otpVerify:"Escribe el código que enviamos a "+pendingPhone+"."};
+ const titles={login:tr("auth.modes.login.title"),signup:tr("auth.modes.signup.title"),reset:tr("auth.modes.reset.title"),update:tr("auth.modes.update.title"),phoneLogin:tr("auth.modes.phoneLogin.title"),phoneSignup:tr("auth.modes.phoneSignup.title"),otpVerify:tr("auth.modes.otpVerify.title")};
+ const intros={login:tr("auth.modes.login.intro"),signup:tr("auth.modes.signup.intro"),reset:tr("auth.modes.reset.intro"),update:tr("auth.modes.update.intro"),phoneLogin:tr("auth.modes.phoneLogin.intro"),phoneSignup:tr("auth.modes.phoneSignup.intro"),otpVerify:tr("auth.modes.otpVerify.intro")+" "+pendingPhone+"."};
  $("title").textContent=titles[mode];
  $("intro").textContent=intros[mode];
  $("mode").hidden=mode==="reset"||mode==="update"||mode==="otpVerify";
  $("forgot").hidden=mode!=="login";
- $("mode").textContent=mode==="signup"||mode==="phoneSignup"?"Ya tengo cuenta":"Crear cuenta";
+ $("mode").textContent=mode==="signup"||mode==="phoneSignup"?tr("auth.have_account"):tr("auth.create_account_link");
  $("phoneMode").hidden=!(mode==="login"||mode==="signup");
  $("emailMode").hidden=!(mode==="phoneLogin"||mode==="phoneSignup");
+ applyAuthLanguage();
 }
 function sessionChanged(session,event){
  if(event==="PASSWORD_RECOVERY"){setMode("update");return;}
@@ -61,4 +65,6 @@ async function boot(){
  await phoneAuth.init();
 }
 setMode("phoneLogin");
+$("authLanguage").addEventListener("change",event=>i18n?.setLanguage(event.target.value));
+i18n?.subscribe(()=>{const mode=currentMode;applyAuthLanguage();setMode(mode);});
 boot().catch(error=>inform(friendly(error),true));

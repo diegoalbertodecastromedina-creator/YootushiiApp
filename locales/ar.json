@@ -43,7 +43,9 @@
     "save": "حفظ",
     "edit": "تعديل",
     "done": "تم",
-    "loading": "جارٍ التحميل..."
+    "loading": "جارٍ التحميل...",
+    "save_changes": "حفظ التغييرات",
+    "close": "إغلاق"
   },
   "menu": {
     "home_title": "ماذا تريد أن تفعل؟",
@@ -90,7 +92,9 @@
     "enable_notifications_hint": "السماح بالتنبيهات أثناء فتح YootushiiApp",
     "updates_title": "التحديثات",
     "updates_info": "أخبار التطبيق",
-    "updates_info_hint": "اطّلع على حالة الميزات والتحسينات"
+    "updates_info_hint": "اطّلع على حالة الميزات والتحسينات",
+    "accessibility_label": "خيارات YootushiiApp",
+    "brand_label": "YOOTUSHIIAPP"
   },
   "labels": {
     "invite_contacts": "＋ دعوة جهات الاتصال",
@@ -314,5 +318,58 @@
     "handle_format": "استخدم من 3 إلى 20 حرفًا: أحرف أو أرقام أو شرطة سفلية.",
     "saving_handle": "جارٍ حفظ اسم المستخدم...",
     "handle_failed": "تعذر تفعيل اسم المستخدم. حاول مرة أخرى لاحقًا."
+  },
+  "room": {
+    "title": "مظهر المحادثة",
+    "description": "خصص محادثتك بألوان YootushiiApp.",
+    "wallpaper_label": "تصميم الخلفية",
+    "wall_terracotta": "✦ تيراكوتا",
+    "wall_dunes": "〰 الكثبان",
+    "wall_sun": "☀ شمس لا غواخيرا",
+    "wall_caribbean": "≈ البحر الكاريبي",
+    "color_label": "لون التصميم",
+    "color_black_yellow": "أسود وأصفر",
+    "color_blue": "أزرق كهربائي",
+    "color_violet": "بنفسجي",
+    "color_graphite": "رمادي غرافيتي",
+    "color_green": "أخضر داكن",
+    "color_copper": "نحاسي",
+    "color_indigo": "نيلي",
+    "color_amber": "كهرماني",
+    "font_label": "نوع الخط",
+    "font_arial": "Arial · واضح",
+    "font_system": "النظام · حديث",
+    "font_verdana": "Verdana · واسع",
+    "font_tahoma": "Tahoma · مضغوط",
+    "font_trebuchet": "Trebuchet · ناعم",
+    "font_georgia": "Georgia · أنيق",
+    "font_palatino": "Palatino · تحريري",
+    "font_times": "Times · كلاسيكي",
+    "font_courier": "Courier · تقني",
+    "font_lucida": "Lucida · رقمي",
+    "font_handwriting": "يدوي · النظام",
+    "size_label": "حجم الخط",
+    "size_normal": "15 px · عادي",
+    "preview": "كلماتنا تجمعنا."
+  },
+  "dialogs": {
+    "understood": "فهمت",
+    "search_prompt": "ما الكلمة التي تريد البحث عنها في هذه المحادثة؟",
+    "no_results_title": "لا توجد نتائج",
+    "no_results_message": "لم أعثر على هذه الكلمة ضمن الرسائل المحمّلة حاليًا في هذه المحادثة.",
+    "identity_title": "هويتك على Yootushii",
+    "identity_message": "يمكنك تعديل اسم المستخدم @ في قسم هويتك على Yootushii. احفظ التغييرات لتطبيقها.",
+    "blocked_title": "جهات الاتصال المحظورة",
+    "blocked_message": "لم يتم ربط شاشة الحظر بعد. لم نغيّر أو ننشئ أي أذونات أو جداول.",
+    "temporary_title": "الرسائل المؤقتة",
+    "temporary_message": "لم يتم ربط إعداد انتهاء صلاحية الرسائل تلقائيًا بعد. لن تتغير رسائلك الحالية.",
+    "phone_title": "تغيير رقم الهاتف",
+    "phone_message": "يتطلب تغيير رقمك بأمان إجراء تحقق واستعادة. هذه الميزة غير مفعّلة بعد؛ لا تغيّر رقمك من هنا.",
+    "passkey_title": "مفتاح المرور",
+    "passkey_message": "لم يتم تنفيذ تسجيل الدخول بمفتاح المرور بعد.",
+    "security_title": "إشعارات الأمان",
+    "security_message": "لم يتم ربط تنبيهات أمان الحساب بعد.",
+    "updates_title": "تحديثات YootushiiApp",
+    "updates_message": "هذا القسم جاهز في القائمة. سيتم ربط مركز التحديثات عند تنفيذ شاشته."
   }
 }

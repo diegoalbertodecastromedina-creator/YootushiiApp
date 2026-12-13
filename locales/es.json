@@ -6,7 +6,8 @@
     "chats": "Chats",
     "status": "Novedades",
     "calls": "Llamadas",
-    "contacts": "Contactos"
+    "contacts": "Contactos",
+    "groups": "Grupos"
   },
   "chat_screen": {
     "search_placeholder": "Buscar...",
@@ -187,5 +188,48 @@
   },
   "welcome_description": "Un espacio para encontrarnos, conversar y compartir. Una comunidad digital con identidad propia, nacida en La Guajira.",
   "welcome_enter": "ENTRAR A YOOTUSHII",
-  "welcome_discover": "DESCUBRIR LA COMUNIDAD"
+  "welcome_discover": "DESCUBRIR LA COMUNIDAD",
+  "chat_ui": {
+    "page_title": "Mensajería · YootushiiApp",
+    "main_navigation": "Navegación principal",
+    "open_dictionary": "Abrir diccionario Wayuunaiki",
+    "dictionary_title": "Diccionario Wayuunaiki",
+    "open_camera": "Abrir cámara",
+    "camera": "Cámara",
+    "more_options": "Más opciones",
+    "checking_session": "Comprobando sesión…",
+    "sign_out": "Salir",
+    "community": "YOOTUSHII · COMUNIDAD",
+    "connection": "YOOTUSHII · CONEXIÓN",
+    "home": "INICIO",
+    "messages": "MENSAJES",
+    "privacy_intro": "Conecta con otras personas de YootushiiApp. Tu correo y tus datos privados nunca aparecen en las búsquedas.",
+    "enable_notifications": "ACTIVAR NOTIFICACIONES",
+    "notifications_intro": "Activa los avisos para recibir alertas de mensajes mientras YootushiiApp esté abierto.",
+    "yootushii_identity": "TU IDENTIDAD YOOTUSHII",
+    "handle_placeholder": "Crea tu @identificador",
+    "handle_label": "Tu identificador Yootushii",
+    "handle_privacy": "Tu identificador será único. No muestra tu correo ni tu teléfono.",
+    "find_people": "ENCUENTRA PERSONAS",
+    "search_hint": "Busca por nombre o identificador Yootushii.",
+    "contacts_empty": "Tus contactos de YootushiiApp aparecerán aquí.",
+    "requests_empty": "No tienes solicitudes pendientes.",
+    "conversations_empty": "Tus conversaciones aparecerán aquí.",
+    "contact_photo": "Foto del contacto",
+    "chat_title": "YOOTUSHII CHAT",
+    "select_conversation": "Selecciona una conversación o busca una persona para comenzar.",
+    "emojis": "Emojis",
+    "add_contact": "Añadir contacto"
+  },
+  "groups_screen": {
+    "empty_description": "Cuando los grupos estén habilitados podrás reunir contactos, compartir mensajes y participar en conversaciones colectivas.",
+    "footnote": "Tus conversaciones individuales siguen funcionando por separado."
+  },
+  "calls_screen": {
+    "description": "Un espacio independiente para iniciar llamadas de voz y videollamadas.",
+    "selected_contact": "CONTACTO SELECCIONADO",
+    "none_selected": "Ningún contacto seleccionado",
+    "select_contact_hint": "Primero abre la conversación de la persona a la que quieres llamar y vuelve aquí.",
+    "can_call_hint": "Puedes llamar o iniciar una videollamada con este contacto."
+  }
 }

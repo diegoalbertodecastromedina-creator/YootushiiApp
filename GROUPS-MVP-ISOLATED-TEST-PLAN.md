@@ -53,6 +53,15 @@ El borrador se alineó para aceptar **1–49 contactos adicionales**, es decir, 
 - Realtime no transporta contenido privado; una señal de actualización fallida no impide consultar el estado autorizado por RPC.
 - Comprobar ACL de cada RPC: ejecución denegada a `PUBLIC/anon` y permitida a `authenticated`, junto con pruebas reales usando JWT, no solo consultas de privilegios.
 
+## 5A. Pruebas adicionales del cliente de grupos
+
+- Los mensajes de grupo muestran el nombre/identidad correcta del remitente a partir de `sender_id`; el cliente no puede falsificar el nombre mostrado.
+- Un miembro actual puede consultar y enviar mensajes; un no-miembro y un miembro retirado no pueden leer ni insertar mensajes.
+- Realtime entrega nuevos mensajes a los miembros autorizados; al retirar a un usuario, probar la sesión ya abierta y la reconexión/renovación.
+- En adjuntos, comprobar lectura y carga en `vanluc-chat-media` para miembro actual, no-miembro y miembro retirado. Si Storage no autoriza grupos correctamente, mantener adjuntos de grupo desactivados; no abrir el bucket ni ampliar políticas de forma general.
+- La apertura de un grupo no invoca `vanluc_get_chat_peer()`, ni muestra ni activa llamadas de audio/vídeo directas.
+- Cambiar rápidamente entre un chat directo y un grupo no mezcla mensajes, participantes, canales Realtime ni estados de carga.
+
 ## 6. Criterios para detener el despliegue
 
 No avanzar a producción si ocurre cualquiera de estos casos:

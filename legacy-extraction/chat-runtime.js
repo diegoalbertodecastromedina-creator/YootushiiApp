@@ -455,6 +455,7 @@
         const conversation=document.querySelector("#chatSection .chat-conversation");if(conversation)conversation.style.background=bg;
       }
       function chatShowRoomSettings(){
+        const tr=(key,fallback)=>window.YootushiiI18n?.t(key)||fallback;
         let modal=document.getElementById("vanlucRoomSettings");if(modal){modal.remove();return;}
         const p=chatRoomPreferences();modal=document.createElement("div");modal.id="vanlucRoomSettings";
         modal.style.cssText="position:fixed;inset:0;z-index:800;display:flex;align-items:center;justify-content:center;padding:14px;background:#000c;backdrop-filter:blur(10px);overflow:auto";

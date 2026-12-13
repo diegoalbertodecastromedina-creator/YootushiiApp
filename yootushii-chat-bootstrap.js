@@ -109,6 +109,7 @@ async function start() {
     chatSection.hidden = true;
     groupsScreen.hidden = false;
     chatTabButton?.classList.remove("active");
+    chatTabButton?.setAttribute("aria-pressed","false");
     groupsTabButton?.classList.add("active");
     groupsTabButton?.setAttribute("aria-pressed","true");
     window.scrollTo({top:0,behavior:"auto"});

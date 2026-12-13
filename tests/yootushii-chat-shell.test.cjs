@@ -109,7 +109,8 @@ test("home page presents the original Yootushii logo and real access entry point
   const home = fs.readFileSync("index.html", "utf8");
   assert.ok(home.includes('<img src="logo.svg"'));
   assert.ok(home.includes('alt="Logo original de YootushiiApp'));
-  assert.ok(home.includes('<div class="brand-name">Yootushii<span>App</span></div>'));
+  assert.ok(home.includes('<img src="logo.svg" alt="Emblema original de YootushiiApp'));
+  assert.ok(!home.includes('<div class="brand-name">Yootushii<span>App</span></div>'));
   assert.ok(home.includes('href="auth.html"'));
   assert.ok(home.includes("Nuestra palabra."));
   assert.ok(!home.includes("CONVERSACIÓN DE EJEMPLO"));
@@ -172,4 +173,10 @@ test("access screen supports persistent Spanish and English UI language selectio
   assert.equal(en.auth.modes.phoneLogin.title, "Enter your community");
   assert.equal(en.auth.send_sms, "SEND SMS CODE");
   assert.ok(authScript.includes("phoneAuth.verifyCode"));
+});
+
+test("chat shell avoids diagonal stripe borders and keeps the approved logo asset", () => {
+  assert.ok(html.includes('src="logo.svg"'));
+  assert.ok(html.includes('body:before{content:none!important}'));
+  assert.ok(!html.includes('border-image:repeating-linear-gradient(45deg'));
 });

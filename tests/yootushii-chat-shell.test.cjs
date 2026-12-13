@@ -147,7 +147,7 @@ test("chat includes persistent Spanish, English and Wayuunaiki language selectio
   const es = JSON.parse(fs.readFileSync("locales/es.json", "utf8"));
   const en = JSON.parse(fs.readFileSync("locales/en.json", "utf8"));
   const guc = JSON.parse(fs.readFileSync("locales/guc.json", "utf8"));
-  assert.ok(page.includes('src="languageManager.js"'));
+  assert.match(page, /src="languageManager\.js(?:\?[^\"]*)?"/);
   assert.ok(page.includes('id="chatLanguage"'));
   assert.ok(bootstrap.includes('window.YootushiiI18n?.setLanguage(event.target.value)'));
   assert.equal(es.chat_screen.type_message, "Escribe un mensaje...");
@@ -165,7 +165,7 @@ test("access screen supports persistent Spanish and English UI language selectio
   const es = JSON.parse(fs.readFileSync("locales/es.json", "utf8"));
   const en = JSON.parse(fs.readFileSync("locales/en.json", "utf8"));
   assert.ok(authPage.includes('id="authLanguage"'));
-  assert.ok(authPage.includes('src="languageManager.js"'));
+  assert.match(authPage, /src="languageManager\.js(?:\?[^\"]*)?"/);
   assert.ok(authPage.includes('data-i18n="auth.phone_label"'));
   assert.ok(authScript.includes('i18n?.setLanguage(event.target.value)'));
   assert.ok(authScript.includes('auth.modes.otpVerify.title'));
@@ -230,7 +230,7 @@ test("groups screen is isolated from direct conversations and starts safely disa
 test("chat and groups navigation updates accessible selected state and uses supported scrolling", () => {
   assert.ok(bootstrap.includes('chatTabButton?.setAttribute("aria-pressed","true")'));
   assert.ok(bootstrap.includes('groupsTabButton?.setAttribute("aria-pressed","true")'));
-  assert.ok(bootstrap.includes('chatTabButton?.setAttribute("aria-pressed","false")'));
+  assert.ok(bootstrap.includes('[chatTabButton,groupsTabButton,callsTabButton].forEach(button => {') && bootstrap.includes('button?.setAttribute("aria-pressed","false")'));
   assert.ok(bootstrap.includes('window.scrollTo({top:0,behavior:"auto"})'));
   assert.ok(!bootstrap.includes('behavior:"instant"'));
 });
@@ -287,7 +287,7 @@ test("groups UI module loads only after authenticated chat runtime and never ope
 
 test("group conversation shell is separate, has no direct-call controls and keeps sending disabled", () => {
   const start = html.indexOf('<section id="groupsConversationScreen"');
-  const end = html.indexOf('</section>\n  <p class="yoo-groups-footnote">', start);
+  const end = html.indexOf('<p class="yoo-groups-footnote"', start);
   assert.ok(start >= 0 && end > start, "Debe existir una pantalla independiente de conversación grupal");
   const screen = html.slice(start, end);
   assert.ok(screen.includes('id="groupsMessages"'));

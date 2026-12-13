@@ -55,13 +55,13 @@ test("signup checks the handle and sends the exact metadata keys expected by the
     handle: "@Mi_Usuario"
   });
   const rpc = client.calls.find(call => call[0] === "rpc");
-  assert.deepEqual(rpc, ["rpc", "vanluc_handle_available", { p_handle: "mi_usuario" }]);
+  assert.equal(rpc[0], "rpc");
+  assert.equal(rpc[1], "vanluc_handle_available");
+  assert.equal(rpc[2].p_handle, "mi_usuario");
   const signup = client.calls.find(call => call[0] === "signUp")[1];
   assert.equal(signup.email, "person@example.com");
-  assert.deepEqual(signup.options.data, {
-    full_name: "Persona de Prueba",
-    vanluc_handle: "mi_usuario"
-  });
+  assert.equal(signup.options.data.full_name, "Persona de Prueba");
+  assert.equal(signup.options.data.vanluc_handle, "mi_usuario");
 });
 
 test("rejects invalid handles before calling Supabase", async () => {

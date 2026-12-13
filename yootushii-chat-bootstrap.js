@@ -92,6 +92,29 @@ async function start() {
     syncEmoji();
   }
 
+  // Navegación entre Chats y la nueva pantalla de Grupos (sin llamadas al backend).
+  const groupsTabButton = document.getElementById("groupsTabButton");
+  const chatTabButton = document.getElementById("chatTabButton");
+  const groupsScreen = document.getElementById("groupsScreen");
+  const showChatTab = () => {
+    if (groupsScreen) groupsScreen.hidden = true;
+    chatSection.hidden = false;
+    groupsTabButton?.classList.remove("active");
+    groupsTabButton?.setAttribute("aria-pressed","false");
+    chatTabButton?.classList.add("active");
+  };
+  const showGroupsTab = () => {
+    if (!groupsScreen) return;
+    chatSection.hidden = true;
+    groupsScreen.hidden = false;
+    chatTabButton?.classList.remove("active");
+    groupsTabButton?.classList.add("active");
+    groupsTabButton?.setAttribute("aria-pressed","true");
+    window.scrollTo({top:0,behavior:"instant"});
+  };
+  groupsTabButton?.addEventListener("click", showGroupsTab);
+  chatTabButton?.addEventListener("click", (event) => { event.preventDefault(); showChatTab(); });
+
   // Share a real invitation link without requesting access to the user's contacts.
   const inviteButton = document.getElementById("chatInviteContactsButton");
   const inviteStatus = document.getElementById("chatInviteContactsStatus");

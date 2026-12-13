@@ -80,3 +80,19 @@ Se revisó el runtime actual en `legacy-extraction/chat-runtime.js`:
 ## 7. Límite
 
 Este documento es un plan de compatibilidad. No contiene SQL ejecutable, no cambia archivos de la aplicación, no activa el botón Grupos y no modifica Supabase, Auth, RLS, Storage, Realtime ni datos.
+
+## 4B. Verificación de Storage para archivos de grupo (solo lectura)
+
+Se consultaron los metadatos reales de Supabase el 13-12-2026. El bucket `vanluc-chat-media` existe y tiene `public = false` (privado). Las políticas observadas para `storage.objects` son:
+
+- **SELECT — lectura por miembro:** exige `bucket_id = 'vanluc-chat-media'` y una fila en `vanluc_conversation_members` cuyo `conversation_id` coincida con el segundo segmento de la ruta y cuyo `user_id = auth.uid()`.
+- **INSERT — carga por miembro:** exige el bucket correcto, que el primer segmento de la ruta sea el UUID del usuario autenticado y que el segundo segmento corresponda a una conversación de la que sea miembro.
+- **DELETE — propietario:** exige que el primer segmento de la ruta sea el UUID del usuario autenticado.
+
+El runtime actual construye la ruta como `<user_id>/<conversation_id>/<uuid>.<ext>`, por lo que coincide con el formato que las políticas verifican. Al cargar, el cliente inserta después el mensaje; si falla esa inserción, intenta retirar el objeto recién cargado. La lectura del mensaje crea una URL firmada con duración de 3600 segundos.
+
+**Conclusión limitada:** las políticas actuales parecen compatibles con adjuntos en grupos sin hacer público el bucket ni ampliar permisos, porque verifican membresía por `conversation_id` y no exigen que la conversación tenga exactamente dos miembros. Esto es una lectura estática de políticas, no una prueba de ejecución con JWT ni una garantía de extremo a extremo.
+
+**Riesgo de revocación:** al retirar a un miembro, la política debería impedirle generar nuevas URLs firmadas mediante Storage una vez que su membresía desaparezca. Sin embargo, una URL firmada emitida antes de retirarlo es un enlace portador y puede seguir funcionando hasta que expire (el runtime actual solicita 3600 segundos). La prueba de revocación debe contemplar ese intervalo; no prometer revocación instantánea de enlaces ya emitidos. Evaluar una duración menor antes de activar grupos, sin cambiarla todavía.
+
+No se cambiaron políticas, bucket, archivos ni permisos. La autorización efectiva sigue pendiente de pruebas aisladas con miembro, no-miembro y miembro retirado.

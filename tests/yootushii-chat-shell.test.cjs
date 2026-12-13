@@ -108,7 +108,7 @@ test("home navigation button leaves the standalone chat page for the app home", 
 test("home page presents the original Yootushii logo and real access entry points", () => {
   const home = fs.readFileSync("index.html", "utf8");
   assert.ok(home.includes('<img src="logo.svg"'));
-  assert.ok(home.includes('alt="Logo original de YootushiiApp'));
+  assert.ok(home.includes('alt="Emblema original de YootushiiApp'));
   assert.ok(home.includes('<img src="logo.svg" alt="Emblema original de YootushiiApp'));
   assert.ok(!home.includes('<div class="brand-name">Yootushii<span>App</span></div>'));
   assert.ok(home.includes('href="auth.html"'));

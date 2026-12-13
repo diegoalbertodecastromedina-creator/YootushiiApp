@@ -14,11 +14,11 @@ input{width:100%;min-height:48px;border:1px solid #ffffff22;border-radius:12px;b
 .note{margin-top:22px;padding:15px 17px;border-left:3px solid var(--sun);background:#ffffff08;border-radius:0 12px 12px 0;color:#c7d5dd;font-size:12px;line-height:1.65}.empty{padding:28px;text-align:center;color:var(--muted)}
 @media(min-width:650px){.list{grid-template-columns:1fr 1fr}}
 </style></head><body>
-<header><div class="brand">YOOTUSHII<span>APP</span> · DICCIONARIO</div><a class="back" href="chat.html">← Volver a la aplicación</a></header>
+<header><div class="brand">YOOTUSHII<span>APP</span> · DICCIONARIO</div><label for="dictionaryLanguage" style="font-size:10px;color:#FAF3E3">Idioma</label><select id="dictionaryLanguage" aria-label="Idioma de la aplicación" style="max-width:112px;padding:8px 7px;border:1px solid #F2A90066;border-radius:10px;background:#092B45;color:#FAF3E3;font:inherit;font-size:11px"><option value="es">Español</option><option value="en">English</option><option value="guc">Wayuunaiki</option></select><a class="back" href="chat.html">← Volver a la aplicación</a></header>
 <main><section class="hero"><div class="eyebrow">LENGUA · MEMORIA · COMUNIDAD</div><h1>Diccionario Wayuunaiki</h1><p>Consulta las palabras y expresiones que se han reunido para la interfaz de YootushiiApp. Puedes buscar por la expresión en Wayuunaiki o por su significado en español.</p></section>
-<div class="search"><input id="query" type="search" placeholder="Buscar palabra o significado…" autocomplete="off" aria-label="Buscar en el diccionario"><div class="meta"><span id="count" aria-live="polite"></span><span>Wayuunaiki ↔ Español</span></div></div>
+<div class="search"><input id="query" type="search" placeholder="Buscar palabra o significado…" data-i18n-placeholder="chat_screen.search_placeholder" autocomplete="off" aria-label="Buscar en el diccionario" data-i18n-aria="chat_screen.search_placeholder"><div class="meta"><span id="count" aria-live="polite"></span><span>Wayuunaiki ↔ Español</span></div></div>
 <section id="entries" class="list" aria-live="polite"></section>
-<aside class="note"><strong>Nota:</strong> Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español.</aside>
+<aside class="note" data-i18n="menu.language_note"><strong>Nota:</strong> Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español.</aside>
 </main>
 <script>
 const terms=[
@@ -70,4 +70,4 @@ const terms=[
 const list=document.getElementById("entries"),query=document.getElementById("query"),count=document.getElementById("count");
 function render(){const q=query.value.trim().toLocaleLowerCase();const found=terms.filter(([w,m,c])=>(w+" "+m+" "+c).toLocaleLowerCase().includes(q));count.textContent=found.length+" expresiones";list.innerHTML=found.length?found.map(([w,m,c])=>'<article class="entry"><div><div class="tag">'+c+'</div><div class="word">'+w+'</div><div class="meaning">'+m+'</div></div><button class="copy" type="button" aria-label="Copiar '+w.replace(/"/g,"&quot;")+'" data-copy="'+w.replace(/"/g,"&quot;")+'">⧉</button></article>').join(""):'<div class="empty">No encontramos coincidencias. Prueba otra palabra.</div>';}
 query.addEventListener("input",render);list.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b){navigator.clipboard?.writeText(b.dataset.copy);b.textContent="✓";setTimeout(()=>b.textContent="⧉",900);}});render();
-</script></body></html>
+</script><script src="languageManager.js"></script><script>document.getElementById("dictionaryLanguage").addEventListener("change",function(event){window.YootushiiI18n?.setLanguage(event.target.value);});</script></body></html>

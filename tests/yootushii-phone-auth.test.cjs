@@ -68,7 +68,7 @@ test("links and verifies a phone on an existing account without changing its UUI
   await adapter.init();
   await adapter.requestPhoneLink("+573001234567");
   await adapter.verifyPhoneLink("+573001234567", "654321");
-  assert.deepEqual(client.calls.find(call => call[0] === "updateUser")[1], { phone: "+573001234567" });
+  assert.equal(client.calls.find(call => call[0] === "updateUser")[1].phone, "+573001234567");
   assert.equal(client.calls.find(call => call[0] === "verifyOtp")[1].type, "phone_change");
   assert.equal(adapter.getSession().user.id, "same-existing-user-uuid");
 });

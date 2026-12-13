@@ -343,7 +343,11 @@
     "record_voice": "تسجيل رسالة صوتية",
     "stop_recording": "إيقاف التسجيل",
     "discarding_recording": "جارٍ تجاهل التسجيل...",
-    "processing_voice": "جارٍ تجهيز الرسالة الصوتية..."
+    "processing_voice": "جارٍ تجهيز الرسالة الصوتية...",
+    "messages_load_failed": "تعذر تحميل الرسائل: ",
+    "messaging_unavailable": "لم يتم تفعيل المراسلة لهذا الحساب بعد. تواصل مع الدعم.",
+    "file_send_failed": "تعذر إرسال الملف: ",
+    "check_connection_storage": "تحقق من الاتصال وأذونات التخزين."
   },
   "room": {
     "title": "مظهر المحادثة",
@@ -483,6 +487,26 @@
   },
   "contacts": {
     "accept": "قبول",
-    "reject": "رفض"
+    "reject": "رفض",
+    "photo_of": "صورة ",
+    "contact": "جهة اتصال",
+    "open": "فتح",
+    "open_chat_failed": "تعذر فتح المحادثة: ",
+    "public_handle": "اسم المستخدم العام هو @",
+    "no_handle": "ليس لديك اسم مستخدم بعد. أنشئ اسمًا ليتمكن الآخرون من العثور عليك.",
+    "handle_saved": "تم حفظ اسم المستخدم: @",
+    "requests_load_failed": "تعذر تحميل الطلبات. نفّذ إعداد جهات الاتصال في Supabase.",
+    "accept_failed": "تعذر القبول: ",
+    "accepted": "تم قبول جهة الاتصال. يمكنكما الآن تبادل الرسائل وإجراء المكالمات عند تفعيلها.",
+    "reject_failed": "تعذر الرفض: ",
+    "rejected": "تم رفض الطلب.",
+    "search_min_chars": "أدخل حرفين على الأقل للبحث.",
+    "search_failed": "تعذر البحث: ",
+    "open_chat": "فتح المحادثة",
+    "request_sent": "تم إرسال الطلب. يمكنكما المحادثة بعد قبول الطرف الآخر.",
+    "request_sent_label": "تم إرسال الطلب",
+    "view_request": "عرض الطلب",
+    "request": "طلب",
+    "sending": "جارٍ الإرسال..."
   }
 }

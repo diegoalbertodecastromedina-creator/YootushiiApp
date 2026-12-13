@@ -958,3 +958,14 @@
           if(chatRequireSession()){chatLoadConversations();chatLoadMyHandle();chatLoadContactRequests();chatLoadContacts();}
         });
       });
+
+      // Carga inicial: al entrar desde el acceso, no debe depender de un botón
+      // de navegación que no existe en esta página independiente.
+      if (chatRequireSession()) {
+        Promise.allSettled([
+          chatLoadConversations(),
+          chatLoadMyHandle(),
+          chatLoadContactRequests(),
+          chatLoadContacts()
+        ]);
+      }

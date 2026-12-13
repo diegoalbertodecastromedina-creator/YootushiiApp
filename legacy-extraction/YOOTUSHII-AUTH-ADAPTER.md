@@ -2,7 +2,9 @@
 
 Status: isolated implementation prepared; not loaded by the public app yet.
 
-File: `yootushii-auth-adapter.js`
+Files:
+- `yootushii-auth-adapter.js` — Auth/session adapter.
+- `yootushii-supabase-config.js` — isolated public project URL and publishable key.
 
 ## Why this adapter exists
 
@@ -48,12 +50,14 @@ auth.getSupabaseClient();
 auth.destroy();
 ```
 
-Load this file after the Supabase client library and before the Yootushii application code. Pass the existing configured client as `supabase`. Do not create a client from an unverified URL/key and do not expose a service-role or secret key.
+Load this file after the Supabase client library and before the Yootushii application code. Pass the existing configured client as `supabase`. Use `yootushii-supabase-config.js` only as the public client configuration source when the host is ready. It contains a publishable key (not a secret). Do not expose a service-role or secret key.
 
 ## Important constraints before activation
 
 - The public root `index.html` is still the local-state prototype and does not load this adapter.
 - The adapter has not yet been connected to the Yootushii login/register UI.
+- The public client configuration is now verified and stored separately, but neither file is loaded by the public root app.
+- Before enabling signup/recovery, verify the Supabase Auth Site URL and Redirect URLs allow-list for the Yootushii Pages domain; do not change these settings without a deliberate review.
 - Password reset redirect URLs must be configured/allow-listed in Supabase Auth before production use.
 - Email confirmation behavior depends on the existing Supabase Auth project settings.
 - Signup metadata must remain exactly `full_name` and `vanluc_handle` while using the current profile trigger.

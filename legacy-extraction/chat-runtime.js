@@ -438,6 +438,13 @@
 
       if (chatAudioCallButton) chatAudioCallButton.addEventListener("click", function(){vanlucBeginCall("audio");});
       if (chatVideoCallButton) chatVideoCallButton.addEventListener("click", function(){vanlucBeginCall("video");});
+      window.YootushiiGetActiveCallTarget = function () {
+        return activeChatId ? (activeChatTitle || (chatActiveName && chatActiveName.textContent) || "Contacto Yootushii") : "";
+      };
+      window.YootushiiStartCall = function (mode) {
+        if (mode !== "audio" && mode !== "video") return;
+        return vanlucBeginCall(mode);
+      };
 
 
       function chatRoomPreferences(){try{return JSON.parse(localStorage.getItem("yootushiiChatRoomPreferences")||"{}");}catch(e){return {};}}

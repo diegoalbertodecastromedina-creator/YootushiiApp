@@ -60,15 +60,16 @@
   }
 
   function ensureLanguageOptions() {
-    const labels = { es: "Español", en: "English", guc: "Wayuunaiki", ar: "العربية" };
+    const labels = { es: "Español", en: "English", guc: "Wayuunaiki", ar: "Árabe" };
     document.querySelectorAll("#authLanguage,#chatLanguage,#homeLanguage,#dictionaryLanguage").forEach(function (select) {
       supported.forEach(function (code) {
-        if (!select.querySelector('option[value="' + code + '"]')) {
-          const option = document.createElement("option");
+        let option = select.querySelector('option[value="' + code + '"]');
+        if (!option) {
+          option = document.createElement("option");
           option.value = code;
-          option.textContent = labels[code];
-          select.appendChild(option);
         }
+        option.textContent = labels[code];
+        select.appendChild(option);
       });
       if (!select.dataset.yooLanguageBound) {
         select.addEventListener("change", function () { setLanguage(select.value); });
@@ -117,12 +118,13 @@
   }
 
   async function setLanguage(code) {
-    const next = supported.includes(code) ? code : "es";
+    let next = supported.includes(code) ? code : "es";
     try {
       await load(next);
     } catch (error) {
       console.warn("[Yootushii idioma]", error);
-      if (next !== "es") await load("es");
+      next = "es";
+      await load("es");
     }
     current = next;
     try {
@@ -176,7 +178,7 @@
         { code: "es", label: "Español" },
         { code: "en", label: "English" },
         { code: "guc", label: "Wayuunaiki" },
-        { code: "ar", label: "العربية" }
+        { code: "ar", label: "Árabe" }
       ];
     },
     subscribe: function (callback) {

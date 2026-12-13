@@ -23,8 +23,8 @@ function setMode(mode){
  $("mode").hidden=mode==="reset"||mode==="update"||mode==="otpVerify";
  $("forgot").hidden=mode!=="login";
  $("mode").textContent=mode==="signup"||mode==="phoneSignup"?"Ya tengo cuenta":"Crear cuenta";
- $("phoneMode").hidden=mode==="reset"||mode==="update"||mode==="otpVerify"||mode==="phoneLogin"||mode==="phoneSignup";
- $("emailMode").hidden=mode==="reset"||mode==="update"||mode==="otpVerify"||mode==="login"||mode==="signup";
+ $("phoneMode").hidden=!(mode==="login"||mode==="signup");
+ $("emailMode").hidden=!(mode==="phoneLogin"||mode==="phoneSignup");
 }
 function sessionChanged(session,event){
  if(event==="PASSWORD_RECOVERY"){setMode("update");return;}
@@ -46,7 +46,7 @@ $("update").addEventListener("submit",e=>{e.preventDefault();run(async()=>{await
 $("phoneLogin").addEventListener("submit",e=>{e.preventDefault();run(async()=>{const result=await phoneAuth.requestLoginCode($("phone").value);pendingPhone=result.phone;pendingKind="login";setMode("otpVerify");inform("Código solicitado. Revisa tus mensajes SMS.");});});
 $("phoneSignup").addEventListener("submit",e=>{e.preventDefault();run(async()=>{const result=await phoneAuth.requestSignupCode({phone:$("signupPhone").value,fullName:$("phoneFullName").value,handle:$("phoneHandle").value});pendingPhone=result.phone;pendingKind="signup";setMode("otpVerify");inform("Registro iniciado. Revisa tus mensajes SMS para confirmar el número.");});});
 $("otpVerify").addEventListener("submit",e=>{e.preventDefault();run(async()=>{await phoneAuth.verifyCode(pendingPhone,$("otpCode").value);inform("Número verificado. Abriendo tu comunidad…");});});
-$("resendCode").addEventListener("click",()=>run(async()=>{if(!pendingPhone)throw new Error("Primero solicita un código.");if(pendingKind==="signup")await phoneAuth.requestSignupCode({phone:pendingPhone,fullName:$("phoneFullName").value,handle:$("phoneHandle").value});else await phoneAuth.requestLoginCode(pendingPhone);inform("Solicitamos otro código. Revisa tus mensajes SMS.");}));
+$("resendCode").addEventListener("click",()=>run(async()=>{if(!pendingPhone)throw new Error("Primero solicita un código.");await phoneAuth.requestLoginCode(pendingPhone);inform("Solicitamos otro código. Revisa tus mensajes SMS.");}));
 $("mode").addEventListener("click",()=>setMode(currentMode==="signup"||currentMode==="phoneSignup"?"phoneLogin":currentMode==="login"?"signup":"phoneSignup"));
 $("forgot").addEventListener("click",()=>setMode("reset"));
 $("phoneMode").addEventListener("click",()=>setMode("phoneLogin"));

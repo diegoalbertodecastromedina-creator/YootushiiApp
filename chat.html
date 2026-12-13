@@ -129,9 +129,31 @@ body{font-family:Inter,"Aptos","Segoe UI",Roboto,Arial,sans-serif;letter-spacing
 <section id="authGate" class="yoo-gate" hidden><h1>Inicia sesión para entrar al chat</h1><p>La mensajería está protegida y solo se abre con una cuenta autenticada.</p><a href="auth.html">Ir al acceso</a> <a href="./">Volver al inicio</a></section>
 <section id="chatError" class="yoo-gate" hidden><h1>No se pudo iniciar el chat</h1><p id="chatErrorText"></p><a href="./">Volver al inicio</a></section>
 <section id="groupsScreen" class="yoo-groups-screen" hidden aria-labelledby="groupsTitle">
+  <div id="groupsListScreen">
   <div class="yoo-groups-heading"><div><span class="yoo-groups-eyebrow">YOOTUSHII · COMUNIDAD</span><h1 id="groupsTitle">Tus grupos</h1><p>Conversa, comparte y mantente cerca de tu gente.</p></div><span class="yoo-groups-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 19c.4-3 2.3-4.7 5.5-4.7s5.1 1.7 5.5 4.7M14.5 15c3.4-.8 5.6.7 6 3.4"/></svg></span></div>
   <div class="yoo-groups-toolbar"><span>ESPACIOS COMPARTIDOS</span><button type="button" disabled aria-disabled="true" title="Se habilitará cuando termine la validación del servicio">＋ Crear grupo</button></div>
   <div class="yoo-groups-empty"><div class="yoo-groups-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6m-3-3h6"/></svg></div><h2>Tu comunidad empieza aquí</h2><p>Cuando los grupos estén habilitados podrás reunir contactos, compartir mensajes y participar en conversaciones colectivas.</p><span class="yoo-groups-status"><i></i> Preparando grupos de forma segura</span></div>
+  </div>
+  <section id="groupsConversationScreen" class="yoo-group-conversation" hidden aria-labelledby="groupConversationTitle">
+    <header class="yoo-group-chat-head">
+      <button id="groupsBackButton" class="yoo-group-back" type="button" aria-label="Volver a grupos">‹</button>
+      <span class="yoo-group-chat-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 19c.4-3 2.3-4.7 5.5-4.7s5.1 1.7 5.5 4.7M14.5 15c3.4-.8 5.6.7 6 3.4"/></svg></span>
+      <span class="yoo-group-chat-title"><strong id="groupConversationTitle">Grupo</strong><small id="groupConversationMeta">Conversación grupal</small></span>
+      <button id="groupsParticipantsButton" class="yoo-group-info" type="button" aria-expanded="false" aria-controls="groupsParticipantsPanel" aria-label="Mostrar participantes">ⓘ</button>
+    </header>
+    <section id="groupsParticipantsPanel" class="yoo-group-participants-panel" hidden aria-label="Participantes del grupo">
+      <h2>PARTICIPANTES</h2>
+      <div id="groupsParticipantsList" class="yoo-group-participants-list"></div>
+    </section>
+    <div id="groupsMessages" class="yoo-group-messages" aria-live="polite">
+      <p class="yoo-group-placeholder">Los mensajes de este grupo aparecerán aquí cuando la conversación esté conectada.</p>
+    </div>
+    <form id="groupsComposeForm" class="yoo-group-compose" aria-label="Escribir en el grupo">
+      <input id="groupsComposeInput" type="text" maxlength="2000" placeholder="La mensajería grupal aún no está habilitada" disabled aria-label="Mensaje para el grupo">
+      <button id="groupsSendButton" type="submit" disabled aria-label="Enviar mensaje">➤</button>
+    </form>
+    <p class="yoo-group-safety-note">El acceso y el envío se habilitarán después de validar los permisos de cada participante.</p>
+  </section>
   <p class="yoo-groups-footnote">Tus conversaciones individuales siguen funcionando por separado.</p>
 </section>
 <section id="chatSection">

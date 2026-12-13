@@ -474,7 +474,7 @@
       }
       if (chatMoreButton) chatMoreButton.addEventListener("click", function () {
         let menu = document.getElementById("vanlucChatMoreMenu");
-        if (menu) { menu.remove(); chatMoreButton.setAttribute("aria-expanded","false"); return; }
+        if (menu) { if(menu.__dismissHandler)document.removeEventListener("click",menu.__dismissHandler,true); if(menu.__escapeHandler)document.removeEventListener("keydown",menu.__escapeHandler); menu.remove(); chatMoreButton.setAttribute("aria-expanded","false"); return; }
         menu = document.createElement("section");
         menu.id = "vanlucChatMoreMenu";
         menu.setAttribute("role","dialog");
@@ -553,7 +553,7 @@
           const page=event.target.closest("[data-page]")?.dataset.page;
           if(page){renderPage(page);return;}
           const action=event.target.closest("[data-action]")?.dataset.action;if(!action)return;
-          menu.remove();chatMoreButton.setAttribute("aria-expanded","false");
+          menu.remove();if(menu.__dismissHandler)document.removeEventListener("click",menu.__dismissHandler,true);if(menu.__escapeHandler)document.removeEventListener("keydown",menu.__escapeHandler);chatMoreButton.setAttribute("aria-expanded","false");
           if(action==="customize"){chatShowRoomSettings();return;}
           if(action==="latest"){chatMessages.scrollTo({top:chatMessages.scrollHeight,behavior:"smooth"});return;}
           if(action==="search"){
@@ -586,6 +586,7 @@
           }
         };
         const closeOnEscape=function(event){if(event.key==="Escape"){menu.remove();document.removeEventListener("click",dismiss,true);document.removeEventListener("keydown",closeOnEscape);chatMoreButton.setAttribute("aria-expanded","false");chatMoreButton.focus();}};
+        menu.__dismissHandler=dismiss;menu.__escapeHandler=closeOnEscape;
         document.addEventListener("keydown",closeOnEscape);
         menu.querySelector("button")?.focus();
         // Capture phase checks the original target before a page click replaces its parent node.

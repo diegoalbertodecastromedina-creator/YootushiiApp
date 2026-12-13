@@ -116,13 +116,13 @@
               else {
                 const card = document.createElement("div"); card.className = "chat-audio-card";
                 element = document.createElement("audio"); element.src = result.data.signedUrl; element.preload = "metadata";
-                const play = document.createElement("button"); play.type = "button"; play.className = "chat-audio-play"; play.textContent = "▶"; play.setAttribute("aria-label", "Reproducir nota de voz");
+                const play = document.createElement("button"); play.type = "button"; play.className = "chat-audio-play"; play.textContent = "▶"; play.setAttribute("aria-label", chatTranslate("chat_runtime.play_voice_note","Reproducir nota de voz"));
                 const meta = document.createElement("div"); meta.className = "chat-audio-meta";
                 const name = document.createElement("span"); name.textContent = media.name || "Nota de voz";
                 const state = document.createElement("small"); state.textContent = chatTranslate("chat_runtime.tap_to_play","Toca ▶ para escuchar");
                 meta.append(name, state);
                 const menu = document.createElement("details"); menu.className = "chat-audio-menu";
-                const summary = document.createElement("summary"); summary.textContent = "⋮"; summary.setAttribute("aria-label", "Más opciones de audio");
+                const summary = document.createElement("summary"); summary.textContent = "⋮"; summary.setAttribute("aria-label", chatTranslate("chat_runtime.audio_more_options","Más opciones de audio"));
                 const panel = document.createElement("div"); panel.className = "chat-audio-menu-panel";
                 const download = document.createElement("a"); download.href = result.data.signedUrl; download.download = media.name || "nota-de-voz"; download.textContent = chatTranslate("chat_runtime.download_audio","Descargar audio");
                 const open = document.createElement("a"); open.href = result.data.signedUrl; open.target = "_blank"; open.rel = "noopener"; open.textContent = chatTranslate("chat_runtime.open_audio","Abrir audio");
@@ -133,10 +133,10 @@
                     try { await element.play(); } catch (error) { state.textContent = chatTranslate("chat_runtime.playback_failed","No se pudo reproducir. Intenta de nuevo."); }
                   } else element.pause();
                 });
-                element.addEventListener("play", function () { play.textContent = "Ⅱ"; play.setAttribute("aria-label", "Pausar nota de voz"); state.textContent = chatTranslate("chat_runtime.playing","Reproduciendo…"); });
-                element.addEventListener("pause", function () { play.textContent = "▶"; play.setAttribute("aria-label", "Reproducir nota de voz"); if (!element.ended) state.textContent = chatTranslate("chat_runtime.paused","Pausada"); });
+                element.addEventListener("play", function () { play.textContent = "Ⅱ"; play.setAttribute("aria-label", chatTranslate("chat_runtime.pause_voice_note","Pausar nota de voz")); state.textContent = chatTranslate("chat_runtime.playing","Reproduciendo…"); });
+                element.addEventListener("pause", function () { play.textContent = "▶"; play.setAttribute("aria-label", chatTranslate("chat_runtime.play_voice_note","Reproducir nota de voz")); if (!element.ended) state.textContent = chatTranslate("chat_runtime.paused","Pausada"); });
                 element.addEventListener("ended", function () { play.textContent = "▶"; state.textContent = chatTranslate("chat_runtime.voice_note_finished","Nota de voz finalizada"); });
-                element.addEventListener("loadedmetadata", function () { const seconds = Math.floor(element.duration || 0); if (seconds) state.textContent = "Nota de voz · " + Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0"); });
+                element.addEventListener("loadedmetadata", function () { const seconds = Math.floor(element.duration || 0); if (seconds) state.textContent = chatTranslate("chat_runtime.voice_note_label","Nota de voz") + " · " + Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0"); });
                 card.append(play, meta, menu, element); bubble.insertBefore(card, time);
               }
             }).catch(function() { loading.textContent = chatTranslate("chat_runtime.media_load_failed_generic","No se pudo cargar el archivo multimedia."); });
@@ -211,16 +211,16 @@
         let root=document.getElementById("vanlucCallOverlay");
         if(root)return root;
         root=document.createElement("div");root.id="vanlucCallOverlay";root.className="vanluc-call-overlay";
-        root.innerHTML='<div class="vanluc-call-top"><b>YOOTUSHII <span>CONNECT</span></b><span id="vanlucCallMode">LLAMADA</span></div><div class="vanluc-call-stage"><div id="vanlucCallAvatar" class="vanluc-call-avatar">V</div><h2 id="vanlucCallName">Usuario Yootushii</h2><p id="vanlucCallStatus">Conectando…</p><div id="vanlucCallVideos" class="vanluc-call-videos"><video id="vanlucRemoteVideo" autoplay playsinline></video><video id="vanlucLocalVideo" autoplay muted playsinline></video><span class="vanluc-video-hint">Toca una ventana para ampliarla</span></div></div><div id="vanlucCallIncomingActions" class="vanluc-call-incoming"><button id="vanlucCallAccept" type="button">✓ ACEPTAR</button><button id="vanlucCallReject" type="button">✕ RECHAZAR</button></div><div class="vanluc-call-controls"><button id="vanlucCallMute" class="vanluc-call-control" type="button"><span>🎙</span><small>Silenciar</small></button><button id="vanlucCallCamera" class="vanluc-call-control" type="button"><span>▣</span><small>Cámara</small></button><button id="vanlucCallSwitchCamera" class="vanluc-call-control" type="button"><span>↻</span><small>Girar</small></button><button id="vanlucCallHangup" class="vanluc-call-end" type="button"><span>☎</span><small>Finalizar</small></button></div>';
+        root.innerHTML='<div class="vanluc-call-top"><b>YOOTUSHII <span>CONNECT</span></b><span id="vanlucCallMode">'+chatTranslate("calls.call_label","LLAMADA")+'</span></div><div class="vanluc-call-stage"><div id="vanlucCallAvatar" class="vanluc-call-avatar">V</div><h2 id="vanlucCallName">Usuario Yootushii</h2><p id="vanlucCallStatus">Conectando…</p><div id="vanlucCallVideos" class="vanluc-call-videos"><video id="vanlucRemoteVideo" autoplay playsinline></video><video id="vanlucLocalVideo" autoplay muted playsinline></video><span class="vanluc-video-hint">'+chatTranslate("calls.video_hint","Toca una ventana para ampliarla")+'</span></div></div><div id="vanlucCallIncomingActions" class="vanluc-call-incoming"><button id="vanlucCallAccept" type="button">✓ '+chatTranslate("calls.accept","ACEPTAR")+'</button><button id="vanlucCallReject" type="button">✕ '+chatTranslate("calls.reject","RECHAZAR")+'</button></div><div class="vanluc-call-controls"><button id="vanlucCallMute" class="vanluc-call-control" type="button"><span>🎙</span><small>'+chatTranslate("calls.mute","Silenciar")+'</small></button><button id="vanlucCallCamera" class="vanluc-call-control" type="button"><span>▣</span><small>'+chatTranslate("calls.camera","Cámara")+'</small></button><button id="vanlucCallSwitchCamera" class="vanluc-call-control" type="button"><span>↻</span><small>'+chatTranslate("calls.switch_camera","Girar")+'</small></button><button id="vanlucCallHangup" class="vanluc-call-end" type="button"><span>☎</span><small>'+chatTranslate("calls.end","Finalizar")+'</small></button></div>';
         document.body.appendChild(root);
         root.querySelector("#vanlucCallHangup").addEventListener("click",()=>vanlucEndCall(true));
         root.querySelector("#vanlucCallMute").addEventListener("click",function(){
           if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getAudioTracks();if(!tracks.length)return;
-          const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);this.querySelector("small").textContent=enabled?"Silenciar":"Micrófono off";
+          const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);this.querySelector("small").textContent=enabled?chatTranslate("calls.mute","Silenciar"):chatTranslate("calls.microphone_off","Micrófono off");
         });
         root.querySelector("#vanlucCallCamera").addEventListener("click",function(){
           if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getVideoTracks();if(!tracks.length)return;
-          const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);this.querySelector("small").textContent=enabled?"Cámara":"Cámara off";
+          const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);this.querySelector("small").textContent=enabled?chatTranslate("calls.camera","Cámara"):chatTranslate("calls.camera_off","Cámara off");
         });
         root.querySelector("#vanlucCallSwitchCamera").addEventListener("click",vanlucSwitchCamera);
         root.querySelector("#vanlucCallAccept").addEventListener("click",vanlucAcceptIncoming);
@@ -239,7 +239,7 @@
           const nextTrack=fresh.getVideoTracks()[0];const sender=vanlucCall.pc&&vanlucCall.pc.getSenders().find(item=>item.track&&item.track.kind==="video");
           if(sender)await sender.replaceTrack(nextTrack);vanlucCall.localStream.removeTrack(oldTrack);vanlucCall.localStream.addTrack(nextTrack);oldTrack.stop();vanlucCall.cameraFacing=nextFacing;
           const local=document.getElementById("vanlucLocalVideo");if(local){local.srcObject=vanlucCall.localStream;local.play().catch(()=>{});}
-        }catch(error){vanlucCallStatus("No se pudo cambiar la cámara: "+error.message);}
+        }catch(error){vanlucCallStatus(chatTranslate("calls.camera_switch_failed","No se pudo cambiar la cámara: ")+error.message);}
       }
       async function vanlucGetPeerProfile(userId){
         try{
@@ -255,7 +255,7 @@
         avatar.style.display=mode==="video"?"none":"grid";
         avatar.replaceChildren();
         if(avatarUrl){
-          const photo=document.createElement("img");photo.src=avatarUrl;photo.alt="Foto de perfil";
+          const photo=document.createElement("img");photo.src=avatarUrl;photo.alt=chatTranslate("calls.profile_photo","Foto de perfil");
           photo.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%;";
           photo.onerror=function(){photo.remove();avatar.textContent=(name||"V").trim().charAt(0).toUpperCase();};
           avatar.appendChild(photo);
@@ -272,7 +272,7 @@
         if(root)root.remove();
       }
       async function vanlucSendSignal(type, payload) {
-        if(!vanlucCall || !currentSession) throw new Error("No hay una llamada activa.");
+        if(!vanlucCall || !currentSession) throw new Error(chatTranslate("calls.no_active_call","No hay una llamada activa."));
         const result=await supabaseClient.from("vanluc_call_signals").insert({
           call_id:vanlucCall.id,conversation_id:vanlucCall.conversationId,
           sender_id:currentSession.user.id,recipient_id:vanlucCall.peerId,
@@ -303,9 +303,9 @@
         };
         pc.onconnectionstatechange=function(){
           if(!vanlucCall)return;
-          if(pc.connectionState==="connected")vanlucCallStatus("Conexión establecida. Disfruta la llamada.");
-          if(pc.connectionState==="failed")vanlucCallStatus("No se pudo conectar. La red puede necesitar un servidor TURN.");
-          if(pc.connectionState==="disconnected")vanlucCallStatus("Conexión interrumpida. Intentando recuperar…");
+          if(pc.connectionState==="connected")vanlucCallStatus(chatTranslate("calls.connected","Conexión establecida. Disfruta la llamada."));
+          if(pc.connectionState==="failed")vanlucCallStatus(chatTranslate("calls.connection_failed","No se pudo conectar. La red puede necesitar un servidor TURN."));
+          if(pc.connectionState==="disconnected")vanlucCallStatus(chatTranslate("calls.connection_interrupted","Conexión interrumpida. Intentando recuperar…"));
         };
         if(vanlucCall && vanlucCall.localStream)vanlucCall.localStream.getTracks().forEach(function(track){pc.addTrack(track,vanlucCall.localStream);});
         return pc;
@@ -335,15 +335,15 @@
           const profile=await vanlucGetPeerProfile(signal.sender_id);
           vanlucCall={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id,peerName:profile.display_name||"Contacto Yootushii",peerAvatarUrl:profile.avatar_url||"",mode:(signal.payload&&signal.payload.mode)||"audio",incomingOffer:signal.payload&&signal.payload.description};
           vanlucCallBusy=true;
-          vanlucCallShow(vanlucCall.peerName,vanlucCall.mode,"Te están llamando por YootushiiApp.",true,vanlucCall.peerAvatarUrl);
+          vanlucCallShow(vanlucCall.peerName,vanlucCall.mode,chatTranslate("calls.incoming","Te están llamando por YootushiiApp."),true,vanlucCall.peerAvatarUrl);
           return;
         }
         if(!vanlucCall || signal.call_id!==vanlucCall.id || signal.sender_id!==vanlucCall.peerId)return;
         if(signal.signal_type==="reject" || signal.signal_type==="busy"){
-          vanlucCallStatus(signal.signal_type==="busy"?"La persona está ocupada.":"La llamada fue rechazada.");
+          vanlucCallStatus(signal.signal_type==="busy"?chatTranslate("calls.peer_busy","La persona está ocupada."):chatTranslate("calls.rejected","La llamada fue rechazada."));
           setTimeout(function(){vanlucEndCall(false);},1300);return;
         }
-        if(signal.signal_type==="hangup"){vanlucCallStatus("La otra persona terminó la llamada.");setTimeout(function(){vanlucEndCall(false);},900);return;}
+        if(signal.signal_type==="hangup"){vanlucCallStatus(chatTranslate("calls.peer_ended","La otra persona terminó la llamada."));setTimeout(function(){vanlucEndCall(false);},900);return;}
         if(signal.signal_type==="answer" && vanlucCall.pc){
           await vanlucCall.pc.setRemoteDescription(new RTCSessionDescription(signal.payload.description));
           await vanlucApplyQueuedCandidates();
@@ -360,15 +360,15 @@
         const uid=currentSession.user.id;
         vanlucCallChannel=supabaseClient.channel("vanluc-call-signals-"+uid)
           .on("postgres_changes",{event:"INSERT",schema:"public",table:"vanluc_call_signals",filter:"recipient_id=eq."+uid},function(payload){
-            vanlucHandleSignal(payload.new).catch(function(error){console.error("Señal de llamada:",error);chatShowActionDialog("YOOTUSHII · LLAMADAS",error.message||"No se pudo procesar la llamada.");});
+            vanlucHandleSignal(payload.new).catch(function(error){console.error("Señal de llamada:",error);chatShowActionDialog(chatTranslate("calls.dialog_title","YOOTUSHII · LLAMADAS"),error.message||chatTranslate("calls.process_failed","No se pudo procesar la llamada."));});
           }).subscribe();
       }
       async function vanlucBeginCall(mode) {
         if(!chatRequireSession())return;
-        if(!activeChatId){chatShowActionDialog("Abre una conversación","Para llamar, primero entra al chat de la persona.");return;}
-        if(vanlucCallBusy || vanlucCall){chatShowActionDialog("Llamada en curso","Ya existe una llamada activa en este dispositivo.");return;}
+        if(!activeChatId){chatShowActionDialog(chatTranslate("calls.open_chat_title","Abre una conversación"),chatTranslate("calls.open_chat_message","Para llamar, primero entra al chat de la persona."));return;}
+        if(vanlucCallBusy || vanlucCall){chatShowActionDialog(chatTranslate("calls.in_progress_title","Llamada en curso"),chatTranslate("calls.in_progress_message","Ya existe una llamada activa en este dispositivo."));return;}
         if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.RTCPeerConnection){
-          chatShowActionDialog("Dispositivo no compatible","Este navegador no permite acceder a cámara/micrófono o no admite WebRTC. Abre YootushiiApp desde Chrome actualizado y mediante HTTPS.");return;
+          chatShowActionDialog(chatTranslate("calls.unsupported_title","Dispositivo no compatible"),chatTranslate("calls.unsupported_message","Este navegador no permite acceder a cámara/micrófono o no admite WebRTC. Abre YootushiiApp desde Chrome actualizado y mediante HTTPS."));return;
         }
         vanlucCallBusy=true;
         try{
@@ -376,7 +376,7 @@
           if(peer.error)throw peer.error;
           const profile=await vanlucGetPeerProfile(peer.data);
           vanlucCall={id:crypto.randomUUID(),conversationId:activeChatId,peerId:peer.data,peerName:profile.display_name||activeChatTitle||"Contacto Yootushii",peerAvatarUrl:profile.avatar_url||"",mode:mode,localStream:null,pc:null};
-          vanlucCallShow(vanlucCall.peerName,mode,"Solicitando permiso de "+(mode==="video"?"cámara y micrófono…":"micrófono…"),false,vanlucCall.peerAvatarUrl);
+          vanlucCallShow(vanlucCall.peerName,mode,chatTranslate("calls.permission_prefix","Solicitando permiso de ")+(mode==="video"?chatTranslate("calls.camera_and_microphone","cámara y micrófono…"):chatTranslate("calls.microphone","micrófono…")),false,vanlucCall.peerAvatarUrl);
           vanlucCall.localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:mode==="video"?{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
           if(mode==="video"){
             const local=document.getElementById("vanlucLocalVideo");
@@ -387,10 +387,10 @@
           await pc.setLocalDescription(offer);
           await vanlucSendSignal("offer",{mode:mode,description:pc.localDescription.toJSON()});
           await vanlucFlushOutgoingCandidates();
-          vanlucCallStatus("Llamando a "+activeChatTitle+"… Esperando respuesta.");
+          vanlucCallStatus(chatTranslate("calls.calling_prefix","Llamando a ")+activeChatTitle+chatTranslate("calls.calling_suffix","… Esperando respuesta."));
         }catch(error){
           await vanlucEndCall(false);
-          chatShowActionDialog("No se pudo iniciar la llamada",error.message||"Revisa los permisos de cámara y micrófono.");
+          chatShowActionDialog(chatTranslate("calls.start_failed_title","No se pudo iniciar la llamada"),error.message||chatTranslate("calls.permission_help","Revisa los permisos de cámara y micrófono."));
         }
       }
       async function vanlucAcceptIncoming() {
@@ -412,9 +412,9 @@
           await pc.setLocalDescription(answer);
           await vanlucSendSignal("answer",{description:pc.localDescription.toJSON()});
           await vanlucFlushOutgoingCandidates();
-          vanlucCallStatus("Conectando con la otra persona…");
+          vanlucCallStatus(chatTranslate("calls.connecting_peer","Conectando con la otra persona…"));
         }catch(error){
-          chatShowActionDialog("No se pudo aceptar",error.message||"Revisa los permisos del dispositivo.");
+          chatShowActionDialog(chatTranslate("calls.accept_failed_title","No se pudo aceptar"),error.message||chatTranslate("calls.device_permission_help","Revisa los permisos del dispositivo."));
           await vanlucEndCall(true);
         }
       }
@@ -861,15 +861,15 @@
        const chatDiscardRecordingButton = document.getElementById("chatDiscardRecordingButton");
 
       async function chatUploadMedia(file, kind, forcedName) {
-        if (!chatRequireSession() || !activeChatId) { chatSetStatus("Abre una conversación antes de compartir archivos."); return; }
+        if (!chatRequireSession() || !activeChatId) { chatSetStatus(chatTranslate("chat_runtime.open_chat_to_share","Abre una conversación antes de compartir archivos.")); return; }
         const maxBytes = kind === "video" ? 25 * 1024 * 1024 : kind === "document" ? 15 * 1024 * 1024 : 15 * 1024 * 1024;
-        if (!file || file.size > maxBytes) { chatSetStatus(kind === "video" ? "El video supera el límite de 25 MB." : "El archivo supera el límite de 15 MB."); return; }
+        if (!file || file.size > maxBytes) { chatSetStatus(kind === "video" ? chatTranslate("chat_runtime.video_too_large","El video supera el límite de 25 MB.") : chatTranslate("chat_runtime.file_too_large","El archivo supera el límite de 15 MB.")); return; }
         if (!file.type || !(kind === "audio" ? file.type.startsWith("audio/") : kind === "image" ? file.type.startsWith("image/") : kind === "video" ? file.type.startsWith("video/") : kind === "document" ? (file.type === "application/pdf" || file.type.startsWith("application/") || file.type.startsWith("text/") || file.type === "application/zip") : false)) {
-          chatSetStatus("El formato del archivo no es compatible."); return;
+          chatSetStatus(chatTranslate("chat_runtime.file_type_unsupported","El formato del archivo no es compatible.")); return;
         }
         const ext = (file.name && file.name.includes(".") ? file.name.split(".").pop() : file.type.split("/").pop()).replace(/[^a-zA-Z0-9]/g,"").slice(0,8) || "bin";
         const path = currentSession.user.id + "/" + activeChatId + "/" + crypto.randomUUID() + "." + ext;
-        chatSetStatus("Subiendo " + (kind === "image" ? "fotografía" : kind === "video" ? "video" : kind === "document" ? "documento" : "audio") + "...");
+        chatSetStatus(chatTranslate("chat_runtime.uploading_prefix","Subiendo ")+(kind === "image" ? chatTranslate("chat_runtime.photo","fotografía") : kind === "video" ? chatTranslate("chat_runtime.video","video") : kind === "document" ? chatTranslate("chat_runtime.document","documento") : chatTranslate("chat_runtime.audio","audio"))+"...");
         [chatAttachButton, chatCameraButton].forEach(function(button){if(button)button.disabled=true;});
         try {
           const safeMime = file.type.split(";")[0].trim();
@@ -880,7 +880,7 @@
           if (result.error) { await supabaseClient.storage.from("vanluc-chat-media").remove([path]); throw result.error; }
           const empty = chatMessages.querySelector(".chat-empty"); if(empty) empty.remove();
           chatRenderMessage(result.data); chatMessages.scrollTop=chatMessages.scrollHeight;
-          chatLoadConversations(); chatSetStatus("Contenido enviado.");
+          chatLoadConversations(); chatSetStatus(chatTranslate("chat_runtime.content_sent","Contenido enviado."));
         } catch(error) {
           console.error("VANLUC multimedia:",error);
           chatSetStatus("No se pudo enviar el archivo: " + (error.message || "comprueba la conexión y los permisos de almacenamiento."));
@@ -915,7 +915,7 @@
       async function chatSendRichMessage(text){
         if(!chatRequireSession()||!activeChatId){chatSetStatus(chatTranslate("composer.open_chat_first","Abre una conversación antes de compartir."));return false;}
         const result=await supabaseClient.from("vanluc_messages").insert({conversation_id:activeChatId,sender_id:currentSession.user.id,body:text}).select("id,conversation_id,sender_id,body,created_at").single();
-        if(result.error){chatSetStatus("No se pudo enviar: "+result.error.message);return false;}
+        if(result.error){chatSetStatus(chatTranslate("chat_runtime.send_failed","No se pudo enviar: ")+result.error.message);return false;}
         const empty=chatMessages.querySelector(".chat-empty");if(empty)empty.remove();chatRenderMessage(result.data);chatMessages.scrollTop=chatMessages.scrollHeight;chatLoadConversations();chatSetStatus(chatTranslate("composer.shared_in_chat","Compartido en la conversación."));return true;
       }
       async function chatShareLocation(){
@@ -1000,13 +1000,13 @@
        function chatUpdateSendButton(){
          const recording=!!(chatRecorder&&chatRecorder.state==="recording"),hasText=!!chatComposeInput.value.trim();
          chatSendButton.textContent=recording?"■":hasText?"➤":"🎙";
-         chatSendButton.setAttribute("aria-label",recording?"Detener y enviar nota de voz":hasText?"Enviar mensaje":"Grabar nota de voz");
-         chatSendButton.title=recording?"Detener grabación":hasText?"Enviar mensaje":"Grabar nota de voz";
+         chatSendButton.setAttribute("aria-label",recording?chatTranslate("chat_runtime.stop_send_voice","Detener y enviar nota de voz"):hasText?chatTranslate("chat_runtime.send_message","Enviar mensaje"):chatTranslate("chat_runtime.record_voice","Grabar nota de voz"));
+         chatSendButton.title=recording?chatTranslate("chat_runtime.stop_recording","Detener grabación"):hasText?"Enviar mensaje":"Grabar nota de voz";
          chatSendButton.classList.toggle("recording",recording);
        }
        function chatStopRecordingClock(){if(chatRecordingClock){clearInterval(chatRecordingClock);chatRecordingClock=null;}}
        async function chatStartVoiceRecording(){
-         if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){chatSetStatus("Este navegador no permite grabar voz. Revisa los permisos de Chrome.");return;}
+         if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){chatSetStatus(chatTranslate("chat_runtime.voice_unsupported","Este navegador no permite grabar voz. Revisa los permisos de Chrome."));return;}
          try{
            chatRecorderStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
            chatVoiceChunks=[];
@@ -1020,19 +1020,19 @@
              const type=chatRecorder.mimeType||"audio/webm",blob=new Blob(chatVoiceChunks,{type:type});
              if(chatRecorderStream)chatRecorderStream.getTracks().forEach(function(track){track.stop();});
              chatRecorderStream=null;chatRecorder=null;chatVoiceChunks=[];chatUpdateSendButton();
-             if(discarded){chatSetStatus("Grabación desechada. No se envió.");return;}
+             if(discarded){chatSetStatus(chatTranslate("chat_runtime.recording_discarded","Grabación desechada. No se envió."));return;}
              if(blob.size){const ext=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";const file=new File([blob],"Nota-de-voz-"+Date.now()+"."+ext,{type:type});await chatUploadMedia(file,"audio","Nota de voz");}
-             else chatSetStatus("La grabación quedó vacía. Inténtalo de nuevo.");
+             else chatSetStatus(chatTranslate("chat_runtime.recording_empty","La grabación quedó vacía. Inténtalo de nuevo."));
            });
            chatRecorder.start();chatRecordingStartedAt=Date.now();chatDiscardVoiceRecording=false;
            if(chatRecordingTime){chatRecordingTime.hidden=false;chatRecordingTime.textContent="● 00:00";}
            if(chatDiscardRecordingButton)chatDiscardRecordingButton.hidden=false;
            chatRecordingClock=setInterval(function(){if(!chatRecordingTime)return;const elapsed=Math.floor((Date.now()-chatRecordingStartedAt)/1000);chatRecordingTime.textContent="● "+String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");},250);
-           chatUpdateSendButton();chatSetStatus("Grabando nota de voz. Pulsa el mismo botón para terminar y enviar.");
+           chatUpdateSendButton();chatSetStatus(chatTranslate("chat_runtime.recording_now","Grabando nota de voz. Pulsa el mismo botón para terminar y enviar."));
          }catch(error){
            if(chatRecorderStream)chatRecorderStream.getTracks().forEach(function(track){track.stop();});
            chatRecorderStream=null;chatRecorder=null;chatStopRecordingClock();if(chatRecordingTime)chatRecordingTime.hidden=true;chatUpdateSendButton();
-           chatSetStatus("No se pudo acceder al micrófono. Revisa el permiso del navegador.");
+           chatSetStatus(chatTranslate("chat_runtime.microphone_denied","No se pudo acceder al micrófono. Revisa el permiso del navegador."));
          }
        }
        async function chatSendTextMessage(){
@@ -1049,12 +1049,12 @@
        chatComposeInput.addEventListener("keydown",function(event){if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();chatSendButton.click();}});
        if(chatDiscardRecordingButton)chatDiscardRecordingButton.addEventListener("click",function(){
           if(!chatRecorder||chatRecorder.state!=="recording")return;
-          chatDiscardVoiceRecording=true;chatSetStatus("Desechando grabación...");chatRecorder.stop();chatStopRecordingClock();
+          chatDiscardVoiceRecording=true;chatSetStatus(chatTranslate("chat_runtime.discarding_recording","Desechando grabación..."));chatRecorder.stop();chatStopRecordingClock();
           if(chatRecordingTime)chatRecordingTime.hidden=true;chatDiscardRecordingButton.hidden=true;chatUpdateSendButton();
         });
         chatSendButton.addEventListener("click",async function(){
          if(!activeChatId||!chatRequireSession())return;
-         if(chatRecorder&&chatRecorder.state==="recording"){chatSetStatus("Procesando nota de voz...");chatRecorder.stop();chatStopRecordingClock();if(chatRecordingTime)chatRecordingTime.hidden=true;chatUpdateSendButton();return;}
+         if(chatRecorder&&chatRecorder.state==="recording"){chatSetStatus(chatTranslate("chat_runtime.processing_voice","Procesando nota de voz..."));chatRecorder.stop();chatStopRecordingClock();if(chatRecordingTime)chatRecordingTime.hidden=true;chatUpdateSendButton();return;}
          if(chatComposeInput.value.trim()){await chatSendTextMessage();return;}
          await chatStartVoiceRecording();
        });

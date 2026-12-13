@@ -24,7 +24,7 @@ test("chat page mounts every required static runtime control", () => {
 test("incoming contact requests are visible in the contacts panel", () => {
   assert.ok(html.includes('<div class="chat-request-section">'));
   assert.ok(!html.includes('<div class="chat-request-section" hidden>'));
-  assert.ok(html.includes('<h2>SOLICITUDES RECIBIDAS</h2>'));
+  assert.ok(/<h2[^>]*>SOLICITUDES RECIBIDAS<\/h2>/.test(html));
   assert.ok(runtime.includes('vanluc_list_contact_requests'));
 });
 
@@ -137,4 +137,20 @@ test("official emblem is also the browser tab icon on every main screen", () => 
     const page = fs.readFileSync(file, "utf8");
     assert.ok(page.includes('<link rel="icon" href="logo.svg" type="image/svg+xml">'), file + " debe usar el emblema oficial como favicon");
   }
+});
+
+test("chat includes persistent Spanish, English and Wayuunaiki language selection", () => {
+  const page = fs.readFileSync("chat.html", "utf8");
+  const manager = fs.readFileSync("languageManager.js", "utf8");
+  const es = JSON.parse(fs.readFileSync("locales/es.json", "utf8"));
+  const en = JSON.parse(fs.readFileSync("locales/en.json", "utf8"));
+  const guc = JSON.parse(fs.readFileSync("locales/guc.json", "utf8"));
+  assert.ok(page.includes('src="languageManager.js"'));
+  assert.ok(runtime.includes('data-page="language"'));
+  assert.ok(runtime.includes('id="yooLanguageSelect"'));
+  assert.equal(es.chat_screen.type_message, "Escribe un mensaje...");
+  assert.equal(en.chat_screen.type_message, "Type a message...");
+  assert.equal(guc.tabs.chats, "Yootoo");
+  assert.ok(manager.includes('localStorage.setItem("yootushii.language",current)'));
+  assert.ok(manager.includes('readPath(catalogs.es||{},path)'));
 });

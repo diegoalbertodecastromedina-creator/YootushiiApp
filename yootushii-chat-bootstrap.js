@@ -40,6 +40,7 @@ async function start() {
   window.openAuth = () => { window.location.href = "auth.html"; };
   sessionLabel.textContent = "Sesión autenticada";
   await loadClassicScript("legacy-extraction/chat-runtime.js");
+  await loadClassicScript("legacy-extraction/groups-ui.js");
 
   // Cámara superior: abre la cámara del dispositivo para adjuntar una foto al chat activo.
   const topCameraButton = document.getElementById("chatTopCameraButton");
@@ -91,6 +92,47 @@ async function start() {
     new MutationObserver(syncEmoji).observe(composeInput,{attributes:true,attributeFilter:["disabled"]});
     syncEmoji();
   }
+
+  // Navegación entre Chats y la nueva pantalla de Grupos (sin llamadas al backend).
+  const groupsTabButton = document.getElementById("groupsTabButton");
+  const chatTabButton = document.getElementById("chatTabButton");
+  const groupsScreen = document.getElementById("groupsScreen");
+  const showChatTab = () => {
+    if (groupsScreen) groupsScreen.hidden = true;
+    chatSection.hidden = false;
+    groupsTabButton?.classList.remove("active");
+    groupsTabButton?.setAttribute("aria-pressed","false");
+    chatTabButton?.classList.add("active");
+    chatTabButton?.setAttribute("aria-pressed","true");
+  };
+  const showGroupsTab = () => {
+    if (!groupsScreen) return;
+    chatSection.hidden = true;
+    groupsScreen.hidden = false;
+    chatTabButton?.classList.remove("active");
+    chatTabButton?.setAttribute("aria-pressed","false");
+    groupsTabButton?.classList.add("active");
+    groupsTabButton?.setAttribute("aria-pressed","true");
+    window.scrollTo({top:0,behavior:"auto"});
+  };
+  groupsTabButton?.addEventListener("click", showGroupsTab);
+
+  // El botón Atrás cierra únicamente la vista grupal local; no consulta ni modifica el backend.
+  const groupsBackButton = document.getElementById("groupsBackButton");
+  const groupsInfoButton = document.getElementById("groupsParticipantsButton");
+  const groupsParticipantsPanel = document.getElementById("groupsParticipantsPanel");
+  const groupsUi = window.YootushiiGroupsUI;
+  const groupsElements = {
+    list: document.getElementById("groupsListScreen"),
+    conversation: document.getElementById("groupsConversationScreen")
+  };
+  groupsBackButton?.addEventListener("click", () => groupsUi?.closeConversation(groupsElements));
+  groupsInfoButton?.addEventListener("click", () => {
+    if (!groupsParticipantsPanel) return;
+    groupsParticipantsPanel.hidden = !groupsParticipantsPanel.hidden;
+    groupsInfoButton.setAttribute("aria-expanded", String(!groupsParticipantsPanel.hidden));
+  });
+  chatTabButton?.addEventListener("click", (event) => { event.preventDefault(); showChatTab(); });
 
   // Share a real invitation link without requesting access to the user's contacts.
   const inviteButton = document.getElementById("chatInviteContactsButton");

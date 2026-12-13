@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const vm = require("node:vm");
 const html = fs.readFileSync("chat.html", "utf8");
 const bootstrap = fs.readFileSync("yootushii-chat-bootstrap.js", "utf8");
 const runtime = fs.readFileSync("legacy-extraction/chat-runtime.js", "utf8");
@@ -201,4 +202,126 @@ test("settings menu removes global listeners on every close path", () => {
   assert.ok(runtime.includes('menu.__dismissHandler=dismiss;menu.__escapeHandler=closeOnEscape;'));
   assert.ok(runtime.includes('document.removeEventListener("keydown",menu.__escapeHandler)'));
   assert.ok(runtime.includes('document.removeEventListener("click",menu.__dismissHandler,true)'));
+});
+
+
+test("groups screen is isolated from direct conversations and starts safely disabled for creation", () => {
+  const groups = html.match(/<section id="groupsScreen"[\s\S]*?<\/section>/);
+  assert.ok(groups, "Debe existir una pantalla independiente de Grupos");
+  assert.match(groups[0], /hidden/);
+  assert.match(groups[0], /id="groupsTitle"/);
+  assert.match(groups[0], /Crear grupo<\/button>/);
+  assert.match(groups[0], /disabled/);
+  assert.ok(html.includes('id="groupsTabButton"'));
+  assert.ok(html.includes('aria-controls="groupsScreen"'));
+  assert.ok(html.includes('id="chatTabButton"'));
+  assert.ok(bootstrap.includes('groupsTabButton?.addEventListener("click", showGroupsTab)'));
+  assert.ok(bootstrap.includes('chatTabButton?.addEventListener("click"'));
+  assert.ok(bootstrap.includes('chatSection.hidden = true'));
+  assert.ok(bootstrap.includes('groupsScreen.hidden = false'));
+  assert.ok(bootstrap.includes('groupsScreen.hidden = true'));
+  assert.ok(html.includes('id="chatAudioCallButton"'));
+  assert.ok(html.includes('id="chatVideoCallButton"'));
+  assert.ok(!bootstrap.includes('rpc("vanluc_create_group"'));
+  assert.ok(!bootstrap.includes('rpc("vanluc_list_my_groups"'));
+});
+
+
+test("chat and groups navigation updates accessible selected state and uses supported scrolling", () => {
+  assert.ok(bootstrap.includes('chatTabButton?.setAttribute("aria-pressed","true")'));
+  assert.ok(bootstrap.includes('groupsTabButton?.setAttribute("aria-pressed","true")'));
+  assert.ok(bootstrap.includes('chatTabButton?.setAttribute("aria-pressed","false")'));
+  assert.ok(bootstrap.includes('window.scrollTo({top:0,behavior:"auto"})'));
+  assert.ok(!bootstrap.includes('behavior:"instant"'));
+});
+
+
+test("group UI helpers render trusted participant identities and escape message text", () => {
+  class FakeElement {
+    constructor(tag) { this.tagName = tag; this.children = []; this.dataset = {}; this.textContent = ""; this.className = ""; }
+    appendChild(child) { this.children.push(child); return child; }
+    replaceChildren() { this.children = []; }
+  }
+  const fakeWindow = { location: { href: "https://yootushii.example/chat.html" } };
+  const source = fs.readFileSync("legacy-extraction/groups-ui.js", "utf8");
+  vm.runInNewContext(source, { window: fakeWindow, URL, Map, Object, Array, Date, Number, String });
+  const ui = fakeWindow.YootushiiGroupsUI;
+  assert.ok(ui, "El módulo independiente de Grupos debe estar disponible");
+
+  const doc = { createElement: (tag) => new FakeElement(tag) };
+  const message = ui.createMessage(
+    { id: "m1", sender_id: "user-b", body: "<script>alert(1)</script>", created_at: "2026-12-13T12:00:00Z" },
+    { display_name: "<img src=x onerror=alert(1)>", avatar_url: "javascript:alert(1)" },
+    "user-a",
+    doc
+  );
+  assert.equal(message.className, "yoo-group-message");
+  assert.equal(message.children[0].children[0].textContent, "<img src=x onerror=alert(1)>");
+  assert.equal(message.children[0].children.length, 1, "No debe aceptar URLs de avatar con protocolos inseguros");
+  assert.equal(message.children[1].textContent, "<script>alert(1)</script>");
+  assert.equal(message.innerHTML, undefined, "El renderizado no debe inyectar HTML");
+
+  const own = ui.createMessage({ sender_id: "user-a", body: "Hola" }, null, "user-a", doc);
+  assert.equal(own.className, "yoo-group-message is-own");
+  assert.equal(own.children.length, 2, "Los mensajes propios no repiten la identidad del remitente");
+
+  const participants = new FakeElement("div");
+  ui.renderParticipants(participants, [
+    { user_id: "user-a", display_name: "Yo", role: "admin" },
+    { user_id: "user-b", display_name: "Amiga", role: "member" }
+  ], "user-a", doc);
+  assert.equal(participants.children.length, 2);
+  assert.equal(participants.children[0].children[0].textContent, "Yo");
+  assert.equal(participants.children[0].children[1].textContent, "Tú");
+  assert.equal(participants.children[0].children[2].textContent, "Administrador");
+});
+
+test("groups UI module loads only after authenticated chat runtime and never opens direct-call APIs", () => {
+  assert.ok(bootstrap.indexOf('await loadClassicScript("legacy-extraction/chat-runtime.js")') < bootstrap.indexOf('await loadClassicScript("legacy-extraction/groups-ui.js")'));
+  const groupsUi = fs.readFileSync("legacy-extraction/groups-ui.js", "utf8");
+  assert.ok(!groupsUi.includes("vanluc_get_chat_peer"));
+  assert.ok(!groupsUi.includes("vanluc_create_group"));
+  assert.ok(!groupsUi.includes("vanluc_list_my_groups"));
+});
+
+
+test("group conversation shell is separate, has no direct-call controls and keeps sending disabled", () => {
+  const start = html.indexOf('<section id="groupsConversationScreen"');
+  const end = html.indexOf('</section>\n  <p class="yoo-groups-footnote">', start);
+  assert.ok(start >= 0 && end > start, "Debe existir una pantalla independiente de conversación grupal");
+  const screen = html.slice(start, end);
+  assert.ok(screen.includes('id="groupsMessages"'));
+  assert.ok(screen.includes('id="groupsParticipantsList"'));
+  assert.ok(screen.includes('id="groupsBackButton"'));
+  assert.ok(screen.includes('id="groupsParticipantsButton"'));
+  assert.ok(/id="groupsComposeInput"[^>]*disabled/.test(screen));
+  assert.ok(/id="groupsSendButton"[^>]*disabled/.test(screen));
+  assert.ok(!screen.includes("chatAudioCallButton"));
+  assert.ok(!screen.includes("chatVideoCallButton"));
+  assert.ok(bootstrap.includes('groupsBackButton?.addEventListener("click"'));
+  assert.ok(bootstrap.includes('groupsInfoButton?.addEventListener("click"'));
+});
+
+test("group conversation helper opens only with an identified group and closes locally", () => {
+  const source = fs.readFileSync("legacy-extraction/groups-ui.js", "utf8");
+  const fakeWindow = { location: { href: "https://yootushii.example/chat.html" } };
+  vm.runInNewContext(source, { window: fakeWindow, URL, Map, Object, Array, Date, Number, String });
+  const ui = fakeWindow.YootushiiGroupsUI;
+  const list = { hidden: false };
+  const conversation = { hidden: true, dataset: {} };
+  const title = { textContent: "" };
+  const meta = { textContent: "" };
+  const participants = { replaceChildren() {}, appendChild() {} };
+  const messages = { replaceChildren() {}, appendChild() {} };
+  const elements = { list, conversation, title, meta, participants, messages };
+  assert.equal(ui.openConversation(elements, {}, [], [], {}, "me", null), false);
+  assert.equal(list.hidden, false);
+  assert.equal(ui.openConversation(elements, { id: "group-1", title: "Familia" }, [], [], {}, "me", null), true);
+  assert.equal(title.textContent, "Familia");
+  assert.equal(conversation.dataset.groupId, "group-1");
+  assert.equal(list.hidden, true);
+  assert.equal(conversation.hidden, false);
+  assert.equal(ui.closeConversation(elements), true);
+  assert.equal(list.hidden, false);
+  assert.equal(conversation.hidden, true);
 });

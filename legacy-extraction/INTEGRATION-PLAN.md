@@ -33,16 +33,17 @@ El módulo de chat no debe depender de variables globales de VANLUC ni invocar s
 - Los SQL extraídos son documentación; no volver a ejecutarlos por rutina.
 
 ## Orden de integración
-1. Inspección de solo lectura de Supabase: completada para inventario de columnas, RPCs de chat, trigger de Auth, RLS de tablas principales, políticas de Storage y publicación Realtime. Consultar auditoría para límites y verificaciones pendientes.
-2. Resolver diferencias entre runtime y backend real: las funciones vanluc_handle_available y vanluc_get_chat_peer y la tabla vanluc_call_signals sí existen en el backend vivo, aunque no estaban presentes en el paquete SQL extraído.
-3. Separar el adaptador mínimo de sesión/Auth del runtime de VANLUC. El archivo auth-runtime.js extraído incluye código de otras áreas del producto; no copiarlo entero ni cargarlo en Yootushii.
-4. Auditar dependencias globales del chat runtime (cliente Supabase, sesión, apertura de login, navegación, notificaciones y elementos DOM) antes de escribir el adaptador.
-3. Construir adaptador de Auth compatible con usuarios existentes y callback de recuperación en el dominio Yootushii.
-4. Montar el chat heredado en un módulo aislado; quitar dependencias de reproductor, artista y navegación musical.
-5. Adaptar textos, estilos y componentes al diseño aprobado.
-6. Probar con dos cuentas reales: registro/inicio, perfil, identificador, solicitudes de contacto, conversación, Realtime y adjuntos.
-7. Probar WebRTC por separado con dos dispositivos y redes distintas. Si falta TURN o señalización fiable, mantener llamadas desactivadas y comunicarlo claramente.
-8. Publicar primero una versión de prueba; solo tras validación considerar cambios en VANLUC.
+
+1. Inspección de solo lectura de Supabase: completada para inventario de columnas, RPCs de chat, trigger de Auth, RLS de tablas principales, políticas de Storage y publicación Realtime. Consultar la auditoría para límites y verificaciones pendientes.
+2. Resolver diferencias entre runtime y backend real: `vanluc_handle_available`, `vanluc_get_chat_peer` y `vanluc_call_signals` existen en el backend vivo aunque faltaban en el paquete SQL extraído.
+3. Auditar dependencias globales y contrato DOM del chat: completado en `CHAT-RUNTIME-DEPENDENCIES.md`.
+4. Preparar adaptador mínimo de Auth: implementado de forma aislada en `yootushii-auth-adapter.js`, con contrato documentado en `YOOTUSHII-AUTH-ADAPTER.md`. Todavía no está conectado al frontend.
+5. Construir el puente de sesión y el inicio de sesión/registro de Yootushii usando el cliente Supabase ya configurado. No inicializar un segundo cliente.
+6. Montar el chat heredado en un módulo aislado; quitar dependencias de reproductor, artista y navegación musical.
+7. Adaptar textos, estilos y componentes al diseño aprobado sin renombrar tablas, RPC ni bucket.
+8. Probar con dos cuentas reales: registro/inicio, perfil, identificador, solicitudes de contacto, conversación, Realtime y adjuntos.
+9. Probar WebRTC por separado con dos dispositivos y redes distintas. Si falta TURN o señalización fiable, mantener llamadas desactivadas y comunicarlo claramente.
+10. Publicar primero una versión de prueba; solo tras validación considerar cambios en VANLUC.
 
 ## Criterios de aceptación
 - VANLUC continúa autenticando y enviando/recibiendo mensajes.
@@ -54,7 +55,7 @@ El módulo de chat no debe depender de variables globales de VANLUC ni invocar s
 - La interfaz no presenta controles que aparenten funcionar si no han sido probados.
 
 ## Bloqueador actual
-La conexión de Supabase ya está autorizada y el proyecto existente fue inspeccionado en modo de solo lectura. No se han ejecutado migraciones ni cambios en la base de datos. El prototipo de la raíz sigue siendo una demostración local; no representa todavía mensajería conectada. La integración funcional requiere completar el desacoplamiento del runtime y las pruebas con dos cuentas.
+La conexión de Supabase ya está autorizada y el proyecto existente fue inspeccionado en modo de solo lectura. No se han ejecutado migraciones ni cambios en la base de datos. El prototipo de la raíz sigue siendo una demostración local; no representa todavía mensajería conectada. La integración funcional requiere conectar el adaptador aislado al frontend, completar el desacoplamiento del runtime y superar las pruebas con dos cuentas.
 
 
 ## Auditoría del módulo extraído

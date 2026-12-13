@@ -207,5 +207,21 @@
     "block_user": "حظر المستخدم",
     "unblock_user": "إلغاء حظر المستخدم",
     "chat_start_failed": "تعذر بدء المحادثة"
+  },
+  "home": {
+    "nav_community": "المجتمع",
+    "nav_essence": "هويتنا",
+    "eyebrow": "من لا غواخيرا · إلى العالم",
+    "trust": "مساحتك. صوتك. مجتمعك.",
+    "brand_tag": "كلمتنا، وتواصلنا",
+    "section_label": "مكان يجمعنا",
+    "section_title": "يبدأ المجتمع بمحادثة.",
+    "feature_chat_title": "مراسلة خاصة",
+    "feature_chat_text": "تواصل بسرية مع أفراد المجتمع الآخرين.",
+    "feature_calls_title": "المكالمات الصوتية والمرئية",
+    "feature_calls_text": "تجربة تقرّب المسافات وتجمعنا حتى عندما نكون بعيدين.",
+    "feature_identity_title": "هوية خاصة بنا",
+    "feature_identity_text": "منصة تنطلق من جذورها في لا غواخيرا وتنفتح على العالم.",
+    "footer": "YOOTUSHIIAPP · صُنعت في لا غواخيرا مع احترام هويتنا."
   }
 }

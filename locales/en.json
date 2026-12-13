@@ -147,5 +147,24 @@
         "intro": "Enter the code sent to"
       }
     }
-  }
+  },
+  "home": {
+    "nav_community": "Community",
+    "nav_essence": "Our identity",
+    "eyebrow": "FROM LA GUAJIRA · TO THE WORLD",
+    "trust": "Your space. Your voice. Your community.",
+    "brand_tag": "OUR WORD, OUR CONNECTION",
+    "section_label": "A PLACE TO COME TOGETHER",
+    "section_title": "Community begins with a conversation.",
+    "feature_chat_title": "Private messaging",
+    "feature_chat_text": "Chat privately with other members of the community.",
+    "feature_calls_title": "Voice and video",
+    "feature_calls_text": "An experience designed to bring us closer, even from a distance.",
+    "feature_identity_title": "An identity of our own",
+    "feature_identity_text": "A platform rooted in La Guajira, with an open view of the world.",
+    "footer": "YOOTUSHIIAPP · MADE IN LA GUAJIRA, WITH RESPECT FOR OUR IDENTITY."
+  },
+  "welcome_description": "A place to meet, talk and share. A digital community with its own identity, born in La Guajira.",
+  "welcome_enter": "ENTER YOOTUSHII",
+  "welcome_discover": "DISCOVER THE COMMUNITY"
 }

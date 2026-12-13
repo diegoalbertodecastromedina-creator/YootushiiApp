@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const html = fs.readFileSync("chat.html", "utf8");
 const bootstrap = fs.readFileSync("yootushii-chat-bootstrap.js", "utf8");
 const runtime = fs.readFileSync("legacy-extraction/chat-runtime.js", "utf8");
-const ids = new Set([...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]));
+const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
 
 test("chat page mounts every required static runtime control", () => {
   const required = [
@@ -21,12 +21,12 @@ test("chat page mounts every required static runtime control", () => {
   for (const id of required) assert.ok(ids.has(id), "Falta el elemento #" + id);
 });
 
-test("chat bootstrap exposes only the legacy session contract", () => {
-  assert.match(bootstrap, /window\\.supabaseClient\\s*=\\s*supabase/);
-  assert.match(bootstrap, /window\\.currentSession\\s*=\\s*data\\.session/);
-  assert.match(bootstrap, /window\\.openAuth\\s*=/);
-  assert.match(bootstrap, /auth\\.getSession\\(\\)/);
-  assert.match(bootstrap, /loadClassicScript\\("legacy-extraction\\/chat-runtime\\.js"\\)/);
+test("chat bootstrap exposes the existing runtime session contract", () => {
+  assert.match(bootstrap, /window\.supabaseClient\s*=\s*supabase/);
+  assert.match(bootstrap, /window\.currentSession\s*=\s*data\.session/);
+  assert.match(bootstrap, /window\.openAuth\s*=/);
+  assert.match(bootstrap, /auth\.getSession\(\)/);
+  assert.match(bootstrap, /loadClassicScript\("legacy-extraction\/chat-runtime\.js"\)/);
 });
 
 test("runtime still uses the existing backend object prefixes", () => {

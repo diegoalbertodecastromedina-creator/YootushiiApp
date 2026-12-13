@@ -91,5 +91,61 @@
     "updates": "Novedades",
     "groups": "Grupos",
     "calls": "Llamadas"
+  },
+  "auth": {
+    "page_title": "Acceso · YootushiiApp",
+    "phone_mode": "Entrar con celular",
+    "email_mode": "Entrar con correo",
+    "phone_label": "Número de celular con código de país",
+    "send_sms": "ENVIAR CÓDIGO SMS",
+    "full_name": "Nombre para mostrar",
+    "handle_label": "Identificador único (3–20 caracteres)",
+    "register_send": "REGISTRAR Y ENVIAR CÓDIGO",
+    "otp_label": "Código recibido por SMS",
+    "verify_enter": "VERIFICAR Y ENTRAR",
+    "resend": "Volver a enviar código",
+    "email_label": "Correo electrónico",
+    "password_label": "Contraseña",
+    "login_email": "ENTRAR CON CORREO",
+    "new_password": "Contraseña (mínimo 6 caracteres)",
+    "create_account": "CREAR MI CUENTA",
+    "account_email": "Correo de tu cuenta",
+    "send_link": "ENVIAR ENLACE",
+    "new_password_label": "Nueva contraseña",
+    "save_password": "GUARDAR CONTRASEÑA",
+    "create_account_link": "Crear cuenta",
+    "have_account": "Ya tengo cuenta",
+    "forgot": "Olvidé mi contraseña",
+    "back_chat": "← Ir a mensajería",
+    "modes": {
+      "login": {
+        "title": "Entra con tu correo",
+        "intro": "Accede con el correo y la contraseña de tu cuenta existente."
+      },
+      "signup": {
+        "title": "Crea tu cuenta",
+        "intro": "Regístrate con correo e identificador único."
+      },
+      "reset": {
+        "title": "Recupera tu acceso",
+        "intro": "Te enviaremos instrucciones al correo de tu cuenta."
+      },
+      "update": {
+        "title": "Elige una nueva contraseña",
+        "intro": "Define una contraseña nueva para recuperar el acceso."
+      },
+      "phoneLogin": {
+        "title": "Entra a tu comunidad",
+        "intro": "Escribe tu número con código de país. Te enviaremos un código de un solo uso."
+      },
+      "phoneSignup": {
+        "title": "Únete a YootushiiApp",
+        "intro": "Registra tu nombre, identificador y celular. Confirma el número con el código SMS."
+      },
+      "otpVerify": {
+        "title": "Verifica tu celular",
+        "intro": "Escribe el código que enviamos a"
+      }
+    }
   }
 }

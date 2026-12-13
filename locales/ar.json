@@ -198,7 +198,9 @@
     "disabled_message": "المراسلة الجماعية غير متاحة بعد",
     "write_group": "اكتب في المجموعة",
     "message": "رسالة للمجموعة",
-    "safety_note": "سيُفعّل الوصول والإرسال بعد التحقق من أذونات كل مشارك."
+    "safety_note": "سيُفعّل الوصول والإرسال بعد التحقق من أذونات كل مشارك.",
+    "empty_description": "عند تفعيل المجموعات، ستتمكن من جمع جهات الاتصال ومشاركة الرسائل والمشاركة في محادثات جماعية.",
+    "footnote": "تستمر محادثاتك الفردية في العمل بشكل منفصل."
   },
   "calls_screen": {
     "voice_call": "مكالمة صوتية",
@@ -206,7 +208,12 @@
     "incoming_call": "مكالمة واردة",
     "outgoing_call": "مكالمة صادرة",
     "missed_call": "مكالمة فائتة",
-    "end_call": "إنهاء المكالمة"
+    "end_call": "إنهاء المكالمة",
+    "description": "مساحة مخصصة لبدء المكالمات الصوتية ومكالمات الفيديو.",
+    "selected_contact": "جهة الاتصال المحددة",
+    "none_selected": "لم يتم تحديد جهة اتصال",
+    "select_contact_hint": "افتح أولًا محادثة الشخص الذي تريد الاتصال به، ثم عُد إلى هنا.",
+    "can_call_hint": "يمكنك الاتصال بهذا الشخص أو بدء مكالمة فيديو معه."
   },
   "media": {
     "attach": "إرفاق",
@@ -244,5 +251,37 @@
     "feature_identity_title": "هوية خاصة بنا",
     "feature_identity_text": "منصة تنطلق من جذورها في لا غواخيرا وتنفتح على العالم.",
     "footer": "YOOTUSHIIAPP · صُنعت في لا غواخيرا مع احترام هويتنا."
+  },
+  "chat_ui": {
+    "page_title": "المراسلة · YootushiiApp",
+    "main_navigation": "التنقل الرئيسي",
+    "open_dictionary": "فتح قاموس الوايووناكي",
+    "dictionary_title": "قاموس الوايووناكي",
+    "open_camera": "فتح الكاميرا",
+    "camera": "الكاميرا",
+    "more_options": "المزيد من الخيارات",
+    "checking_session": "جارٍ التحقق من الجلسة…",
+    "sign_out": "تسجيل الخروج",
+    "community": "YOOTUSHII · المجتمع",
+    "connection": "YOOTUSHII · تواصل",
+    "home": "الرئيسية",
+    "messages": "الرسائل",
+    "privacy_intro": "تواصل مع الآخرين على YootushiiApp. لا يظهر بريدك الإلكتروني أو بياناتك الخاصة في نتائج البحث.",
+    "enable_notifications": "تفعيل الإشعارات",
+    "notifications_intro": "فعّل التنبيهات لتلقي إشعارات الرسائل أثناء فتح YootushiiApp.",
+    "yootushii_identity": "هويتك على YOOTUSHII",
+    "handle_placeholder": "أنشئ اسم المستخدم @ الخاص بك",
+    "handle_label": "اسم المستخدم الخاص بك على Yootushii",
+    "handle_privacy": "اسم المستخدم فريد ولا يكشف بريدك الإلكتروني أو رقم هاتفك.",
+    "find_people": "العثور على أشخاص",
+    "search_hint": "ابحث بالاسم أو اسم المستخدم على Yootushii.",
+    "contacts_empty": "ستظهر جهات اتصالك على YootushiiApp هنا.",
+    "requests_empty": "ليست لديك طلبات معلقة.",
+    "conversations_empty": "ستظهر محادثاتك هنا.",
+    "contact_photo": "صورة جهة الاتصال",
+    "chat_title": "محادثة YOOTUSHII",
+    "select_conversation": "اختر محادثة أو ابحث عن شخص للبدء.",
+    "emojis": "الرموز التعبيرية",
+    "add_contact": "إضافة جهة اتصال"
   }
 }

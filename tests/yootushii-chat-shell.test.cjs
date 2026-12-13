@@ -287,7 +287,7 @@ test("groups UI module loads only after authenticated chat runtime and never ope
 
 test("group conversation shell is separate, has no direct-call controls and keeps sending disabled", () => {
   const start = html.indexOf('<section id="groupsConversationScreen"');
-  const end = html.indexOf('</section>\\n  <p class="yoo-groups-footnote">', start);
+  const end = html.indexOf('</section>\n  <p class="yoo-groups-footnote">', start);
   assert.ok(start >= 0 && end > start, "Debe existir una pantalla independiente de conversación grupal");
   const screen = html.slice(start, end);
   assert.ok(screen.includes('id="groupsMessages"'));

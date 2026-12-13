@@ -35,7 +35,9 @@
     "yes": "Sí",
     "no": "No",
     "cancel": "Cancelar",
-    "save": "Guardar"
+    "save": "Guardar",
+    "save_changes": "GUARDAR CAMBIOS",
+    "close": "CERRAR"
   },
   "menu": {
     "home_title": "¿Qué quieres hacer?",
@@ -82,7 +84,9 @@
     "enable_notifications_hint": "Permitir avisos mientras YootushiiApp esté abierto",
     "updates_title": "Actualizaciones",
     "updates_info": "Novedades de la aplicación",
-    "updates_info_hint": "Consulta el estado de las funciones y mejoras"
+    "updates_info_hint": "Consulta el estado de las funciones y mejoras",
+    "accessibility_label": "Opciones de YootushiiApp",
+    "brand_label": "YOOTUSHIIAPP"
   },
   "labels": {
     "invite_contacts": "＋ INVITAR CONTACTOS",
@@ -291,5 +295,58 @@
     "handle_format": "Usa de 3 a 20 caracteres: letras, números o guion bajo.",
     "saving_handle": "Guardando identificador...",
     "handle_failed": "No se pudo activar tu identificador. Inténtalo más tarde."
+  },
+  "room": {
+    "title": "ESTILO DE TU CHAT",
+    "description": "Personaliza tu sala con los colores de YootushiiApp.",
+    "wallpaper_label": "DISEÑO DEL FONDO",
+    "wall_terracotta": "✦ Terracota",
+    "wall_dunes": "〰 Dunas",
+    "wall_sun": "☀ Sol guajiro",
+    "wall_caribbean": "≈ Mar Caribe",
+    "color_label": "COLOR DEL DISEÑO",
+    "color_black_yellow": "Negro y amarillo",
+    "color_blue": "Azul eléctrico",
+    "color_violet": "Violeta",
+    "color_graphite": "Grafito",
+    "color_green": "Verde profundo",
+    "color_copper": "Cobre",
+    "color_indigo": "Índigo",
+    "color_amber": "Ámbar",
+    "font_label": "TIPOGRAFÍA",
+    "font_arial": "Arial · Limpia",
+    "font_system": "Sistema · Moderna",
+    "font_verdana": "Verdana · Amplia",
+    "font_tahoma": "Tahoma · Compacta",
+    "font_trebuchet": "Trebuchet · Suave",
+    "font_georgia": "Georgia · Elegante",
+    "font_palatino": "Palatino · Editorial",
+    "font_times": "Times · Clásica",
+    "font_courier": "Courier · Técnica",
+    "font_lucida": "Lucida · Digital",
+    "font_handwriting": "Manuscrita · Sistema",
+    "size_label": "TAMAÑO DE LETRA",
+    "size_normal": "15 px · Normal",
+    "preview": "Nuestra palabra nos conecta."
+  },
+  "dialogs": {
+    "understood": "ENTENDIDO",
+    "search_prompt": "¿Qué palabra quieres buscar en esta conversación?",
+    "no_results_title": "Sin resultados",
+    "no_results_message": "No encontré esa palabra entre los mensajes que están cargados en esta conversación.",
+    "identity_title": "Tu identidad Yootushii",
+    "identity_message": "Puedes editar tu identificador @ en la sección Tu identidad Yootushii. Guarda los cambios para aplicarlos.",
+    "blocked_title": "Contactos bloqueados",
+    "blocked_message": "La pantalla de bloqueo todavía no está conectada. No hemos cambiado ni creado permisos o tablas.",
+    "temporary_title": "Mensajes temporales",
+    "temporary_message": "La configuración de duración automática aún no está conectada. Tus mensajes actuales no se modificarán.",
+    "phone_title": "Cambiar número",
+    "phone_message": "El cambio seguro de número requiere un flujo de verificación y recuperación. Aún no está habilitado; no cambies tu número desde aquí.",
+    "passkey_title": "Clave de acceso",
+    "passkey_message": "El inicio de sesión con clave de acceso todavía no está implementado.",
+    "security_title": "Notificaciones de seguridad",
+    "security_message": "Los avisos de seguridad de cuenta todavía no están conectados.",
+    "updates_title": "Actualizaciones YootushiiApp",
+    "updates_message": "Esta sección está preparada en el menú. El centro de novedades se conectará cuando la pantalla de actualizaciones esté implementada."
   }
 }

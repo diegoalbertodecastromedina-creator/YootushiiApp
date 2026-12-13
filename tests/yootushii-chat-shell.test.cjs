@@ -93,3 +93,8 @@ test("call and action dialogs display Yootushii branding, not inherited VANLUC l
   assert.ok(!runtime.includes(">VANLUC CONNECT</div>"));
   assert.ok(!runtime.includes("Usuario VANLUC"));
 });
+test("home navigation button leaves the standalone chat page for the app home", () => {
+  assert.ok(html.includes('data-section="homeSection"'));
+  assert.ok(bootstrap.includes('document.querySelector(\'[data-section="homeSection"]\')'));
+  assert.ok(bootstrap.includes('window.location.href = "./"'));
+});

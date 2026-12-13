@@ -29,3 +29,16 @@ Pero no se puede certificar que las llamadas funcionen extremo a extremo hasta v
 - No renombrar el bucket, tablas ni RPC todavía; eso rompería compatibilidad con VANLUC.
 - Desacoplar la interfaz y el runtime de las variables globales de VANLUC mediante un adaptador explícito.
 - Solo después de verificar el backend y probar con dos cuentas, decidir si Yootushii conservará el backend compartido o tendrá una base propia con migración de datos planificada.
+
+
+## Revisión adicional del HTML y runtime (12 dic. 2026)
+
+- Se compararon los identificadores consultados con `getElementById` frente al fragmento HTML extraído.
+- Algunos identificadores no están en el fragmento estático porque el runtime los crea bajo demanda (por ejemplo, avisos, hojas de adjuntos/emoji, diálogo de acciones y elementos de llamada). Se verificó su creación dinámica en el código fuente original; no deben añadirse duplicados a ciegas.
+- La interfaz de llamadas también crea dinámicamente el contenedor de vídeo y el audio remoto.
+- La revisión automatizada de llamadas Supabase confirma que `vanluc_get_chat_peer` es la única RPC llamada por el runtime de chat que no figura en los SQL de chat/social extraídos.
+- `vanluc_call_signals` se consulta como tabla y se usa un canal Realtime de señalización, pero no aparece su DDL en los SQL extraídos.
+- `vanluc-chat-media` se usa como bucket Storage, no como tabla PostgreSQL; sí aparece en el SQL específico de medios.
+
+### Conclusión
+No hay base suficiente para escribir migraciones de llamadas ni para certificar llamadas en producción. La integración debe esperar a la inspección de solo lectura del proyecto Supabase real.

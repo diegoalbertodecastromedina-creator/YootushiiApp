@@ -250,7 +250,8 @@
       }
       function vanlucCallShow(name,mode,status,incoming,avatarUrl){
         const root=vanlucCallOverlay();root.style.display="flex";root.classList.toggle("audio-only",mode!=="video");
-        root.querySelector("#vanlucCallName").textContent=name||"Usuario Yootushii";
+        root.querySelector("#vanlucCallName").textContent=name||chatTranslate("calls.default_contact","Usuario Yootushii");
+        root.querySelector("#vanlucCallMode").textContent=mode==="video"?chatTranslate("calls.video_call","VIDEOLLAMADA"):chatTranslate("calls.audio_call","LLAMADA DE VOZ");
         const avatar=root.querySelector("#vanlucCallAvatar");
         avatar.style.display=mode==="video"?"none":"grid";
         avatar.replaceChildren();
@@ -398,7 +399,7 @@
         const call=vanlucCall;
         try{
           vanlucCallBusy=true;
-          vanlucCallShow(call.peerName||"Conectando…",call.mode,"Solicitando permiso de "+(call.mode==="video"?"cámara y micrófono…":"micrófono…"),false,call.peerAvatarUrl);
+          vanlucCallShow(call.peerName||chatTranslate("calls.connecting","Conectando…"),call.mode,chatTranslate("calls.permission_prefix","Solicitando permiso de ")+(call.mode==="video"?chatTranslate("calls.camera_and_microphone","cámara y micrófono…"):chatTranslate("calls.microphone","micrófono…")),false,call.peerAvatarUrl);
           call.localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:call.mode==="video"?{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
           call.cameraFacing="user";
           if(call.mode==="video"){
@@ -779,8 +780,8 @@
           const handle=document.createElement("small"); handle.textContent=request.sender_handle ? "@"+request.sender_handle : "Miembro Yootushii";
           copy.append(name,handle);
           const actions=document.createElement("span"); actions.style.cssText="display:flex;gap:5px;flex-wrap:wrap;margin-left:auto";
-          const accept=document.createElement("button"); accept.type="button"; accept.textContent="ACEPTAR"; accept.className="small-button"; accept.style.cssText="padding:7px;font-size:9px";
-          const reject=document.createElement("button"); reject.type="button"; reject.textContent="RECHAZAR"; reject.className="small-button"; reject.style.cssText="padding:7px;font-size:9px";
+          const accept=document.createElement("button"); accept.type="button"; accept.textContent=chatTranslate("contacts.accept","ACEPTAR"); accept.className="small-button"; accept.style.cssText="padding:7px;font-size:9px";
+          const reject=document.createElement("button"); reject.type="button"; reject.textContent=chatTranslate("contacts.reject","RECHAZAR"); reject.className="small-button"; reject.style.cssText="padding:7px;font-size:9px";
           accept.addEventListener("click",async function(){
             accept.disabled=true;reject.disabled=true;
             const response=await supabaseClient.rpc("vanluc_respond_contact_request",{p_request_id:request.request_id,p_accept:true});
@@ -1001,7 +1002,7 @@
          const recording=!!(chatRecorder&&chatRecorder.state==="recording"),hasText=!!chatComposeInput.value.trim();
          chatSendButton.textContent=recording?"■":hasText?"➤":"🎙";
          chatSendButton.setAttribute("aria-label",recording?chatTranslate("chat_runtime.stop_send_voice","Detener y enviar nota de voz"):hasText?chatTranslate("chat_runtime.send_message","Enviar mensaje"):chatTranslate("chat_runtime.record_voice","Grabar nota de voz"));
-         chatSendButton.title=recording?chatTranslate("chat_runtime.stop_recording","Detener grabación"):hasText?"Enviar mensaje":"Grabar nota de voz";
+         chatSendButton.title=recording?chatTranslate("chat_runtime.stop_recording","Detener grabación"):hasText?chatTranslate("chat_runtime.send_message","Enviar mensaje"):chatTranslate("chat_runtime.record_voice","Grabar nota de voz");
          chatSendButton.classList.toggle("recording",recording);
        }
        function chatStopRecordingClock(){if(chatRecordingClock){clearInterval(chatRecordingClock);chatRecordingClock=null;}}
@@ -1041,7 +1042,7 @@
          chatSendButton.disabled=true;
          const result=await supabaseClient.from("vanluc_messages").insert({conversation_id:activeChatId,sender_id:currentSession.user.id,body:body}).select("id,conversation_id,sender_id,body,created_at").single();
          chatSendButton.disabled=false;
-         if(result.error){chatSetStatus("No se pudo enviar: "+result.error.message);return;}
+         if(result.error){chatSetStatus(chatTranslate("chat_runtime.send_failed","No se pudo enviar: ")+result.error.message);return;}
          const empty=chatMessages.querySelector(".chat-empty");if(empty)empty.remove();
          chatRenderMessage(result.data);chatMessages.scrollTop=chatMessages.scrollHeight;chatComposeInput.value="";chatUpdateSendButton();chatLoadConversations();
        }

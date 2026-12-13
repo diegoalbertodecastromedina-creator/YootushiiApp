@@ -173,3 +173,30 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 .yoo-group-participant-name{flex:1;min-width:0;color:#FAF3E3;font-size:13px;overflow-wrap:anywhere}
 .yoo-group-participant-you,.yoo-group-participant-role{padding:3px 7px;border-radius:999px;background:rgba(242,169,0,.12);color:#F2A900;font-size:10px}
 @media(max-width:480px){.yoo-group-message{max-width:90%;padding:9px 11px}.yoo-group-participant{gap:7px}}
+
+
+/* YootushiiApp · conversación grupal aislada; composer bloqueado hasta validar backend */
+.yoo-group-conversation{max-width:760px;min-height:calc(100dvh - 145px);margin:0 auto;padding:10px 4px 96px;color:#FAF3E3;display:flex;flex-direction:column}
+.yoo-group-conversation[hidden],.yoo-group-participants-panel[hidden]{display:none!important}
+.yoo-group-chat-head{display:flex;align-items:center;gap:10px;min-height:62px;padding:7px 5px 12px;border-bottom:1px solid #ffffff16}
+.yoo-group-back,.yoo-group-info{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border:1px solid #ffffff20;border-radius:50%;background:#ffffff08;color:#F2D8C8;font-size:23px}
+.yoo-group-info{font-size:16px;color:#F2A900}
+.yoo-group-chat-avatar{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid #F2A90055;border-radius:13px;background:#123e5e;color:#F2A900}
+.yoo-group-chat-avatar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.yoo-group-chat-title{min-width:0;display:flex;flex:1;flex-direction:column;gap:3px}
+.yoo-group-chat-title strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700}
+.yoo-group-chat-title small{font-size:10px;color:#aebfc9}
+.yoo-group-participants-panel{margin:10px 2px;padding:14px;border:1px solid #ffffff16;border-radius:15px;background:#0d263a}
+.yoo-group-participants-panel h2{margin:0 0 12px;color:#F2A900;font-size:9px;letter-spacing:1.4px}
+.yoo-group-participants-list{display:flex;flex-wrap:wrap;gap:8px}
+.yoo-group-participant{display:flex;align-items:center;gap:7px;min-height:34px;padding:5px 9px;border:1px solid #ffffff12;border-radius:999px;background:#ffffff06}
+.yoo-group-participant-avatar{width:23px;height:23px;border-radius:50%;object-fit:cover}
+.yoo-group-participant-name{font-size:10px;color:#FAF3E3}
+.yoo-group-participant-you,.yoo-group-participant-role{font-size:9px;color:#F2A900}
+.yoo-group-messages{display:flex;flex:1;flex-direction:column;gap:9px;min-height:250px;padding:18px 3px}
+.yoo-group-placeholder{max-width:300px;margin:auto;text-align:center;color:#8fa4b2;font-size:11px;line-height:1.7}
+.yoo-group-compose{display:flex;gap:8px;align-items:center;padding:10px 2px;border-top:1px solid #ffffff12}
+.yoo-group-compose input{flex:1;min-width:0;min-height:44px;padding:0 15px;border:1px solid #ffffff18;border-radius:999px;background:#ffffff08;color:#FAF3E3;font-size:12px}
+.yoo-group-compose button{width:42px;height:42px;border:1px solid #F2A90055;border-radius:50%;background:#D94E34;color:#fff}
+.yoo-group-compose :disabled{opacity:.42;cursor:not-allowed}
+.yoo-group-safety-note{margin:0;text-align:center;color:#8298a7;font-size:9px;line-height:1.6}

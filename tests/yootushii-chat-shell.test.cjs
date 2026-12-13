@@ -31,6 +31,6 @@ test("chat bootstrap exposes the existing runtime session contract", () => {
 
 test("runtime still uses the existing backend object prefixes", () => {
   assert.ok(runtime.includes("vanluc_messages"));
-  assert.ok(runtime.includes("vanluc_conversations"));
+  assert.ok(runtime.includes("vanluc_list_my_conversations"));
   assert.ok(runtime.includes("vanluc_call_signals"));
 });

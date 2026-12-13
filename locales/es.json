@@ -485,5 +485,15 @@
     "view_request": "VER SOLICITUD",
     "request": "SOLICITAR",
     "sending": "ENVIANDO..."
+  },
+  "dictionary": {
+    "page_title": "Diccionario Wayuunaiki · YootushiiApp",
+    "eyebrow": "LENGUA · MEMORIA · COMUNIDAD",
+    "title": "Diccionario Wayuunaiki",
+    "intro": "Consulta las palabras y expresiones reunidas para la interfaz de YootushiiApp. Puedes buscar por la expresión en Wayuunaiki o por su significado en español.",
+    "back": "← Volver a la aplicación",
+    "search": "Buscar palabra o significado…",
+    "pair": "Wayuunaiki ↔ Español",
+    "notice": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español."
   }
 }

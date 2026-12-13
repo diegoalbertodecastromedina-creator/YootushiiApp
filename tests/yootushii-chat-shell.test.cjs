@@ -125,3 +125,9 @@ test("access screen carries the same official logo and Yootushii visual system",
     assert.ok(auth.includes('id="' + id + '"'), "Se conserva el flujo de acceso #" + id);
   }
 });
+test("official emblem is also the browser tab icon on every main screen", () => {
+  for (const file of ["index.html", "auth.html", "chat.html"]) {
+    const page = fs.readFileSync(file, "utf8");
+    assert.ok(page.includes('<link rel="icon" href="logo.svg" type="image/svg+xml">'), file + " debe usar el emblema oficial como favicon");
+  }
+});

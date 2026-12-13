@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
-const appUrl = "https://diegoalbertodecastromedina.github.io/YootushiiApp/";
+const appUrl = "https://diegoalbertodecastromedina-creator.github.io/YootushiiApp/";
 const config = window.YootushiiSupabaseConfig;
 const adapterFactory = window.YootushiiAuthAdapter;
 const $ = id => document.getElementById(id);
@@ -21,7 +21,8 @@ function setMode(mode){
 }
 function sessionChanged(session,event){
  if(event==="PASSWORD_RECOVERY"){setMode("update");return;}
- if(session?.user){$("title").textContent="¡Bienvenido a YootushiiApp!";$("intro").textContent="Tu sesión está activa con la identidad compartida de Supabase.";$("logout").hidden=false;formIds.forEach(id=>$(id).hidden=true);$("mode").hidden=true;$("forgot").hidden=true;inform("Sesión iniciada: "+(session.user.email||"cuenta activa"));return;}
+ if(session?.user){window.location.replace("chat.html");return;}
+ if(false){$("title").textContent="¡Bienvenido a YootushiiApp!";$("intro").textContent="Tu sesión está activa con la identidad compartida de Supabase.";$("logout").hidden=false;formIds.forEach(id=>$(id).hidden=true);$("mode").hidden=true;$("forgot").hidden=true;inform("Sesión iniciada: "+(session.user.email||"cuenta activa"));return;}
 }
 function friendly(error){
  const msg=String(error?.message||"No se pudo completar la solicitud.");

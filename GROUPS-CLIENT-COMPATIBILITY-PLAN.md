@@ -12,8 +12,9 @@ Hallazgos verificables:
 
 - `chatLoadConversations()` invoca `supabaseClient.rpc("vanluc_list_my_conversations")` (alrededor de las líneas 634–650).
 - La función dibuja cada fila como un contacto individual usando `item.other_name` y abre la conversación con `chatOpenConversation(item.conversation_id, item.other_name)`.
+- **La propia `chatOpenConversation()` también invoca `vanluc_get_chat_peer(p_conversation_id)`** para resolver el perfil/foto del interlocutor al abrir la conversación. Por tanto, no es seguro enviarle una fila de grupo aunque todavía no se pulse el botón de llamada: la apertura misma presupone un único peer.
 - La carga se vuelve a ejecutar al entrar a Chats, tras aceptar una solicitud, al iniciar un chat y al enviar mensajes/archivos.
-- La llamada de audio/vídeo obtiene el interlocutor mediante `vanluc_get_chat_peer(p_conversation_id)` (alrededor de las líneas 374–376); la recepción de una llamada también valida el interlocutor con esa RPC (alrededor de las líneas 332–335).
+- La llamada de audio/vídeo obtiene el interlocutor mediante `vanluc_get_chat_peer(p_conversation_id)`; la recepción de una llamada también valida el interlocutor con esa RPC.
 - La navegación inferior de `chat.html` muestra actualmente el botón **Grupos deshabilitado**. No hay todavía una pantalla de grupos integrada en esta rama.
 
 **Impacto:** el listado actual tiene contrato de chat uno-a-uno. No debe convertirse en una lista mixta ni debe pasarse una conversación grupal al flujo de llamadas directas.

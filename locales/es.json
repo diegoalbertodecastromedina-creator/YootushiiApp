@@ -146,6 +146,27 @@
         "title": "Verifica tu celular",
         "intro": "Escribe el código que enviamos a"
       }
+    },
+    "phone_placeholder": "+57 300 123 4567",
+    "handle_placeholder": "ejemplo: diego_86",
+    "otp_placeholder": "123456",
+    "messages": {
+      "generic_error": "No se pudo completar la solicitud.",
+      "invalid_credentials": "Correo o contraseña incorrectos.",
+      "already_registered": "Ese correo ya tiene una cuenta. Inicia sesión.",
+      "rate_limit": "Se alcanzó el límite temporal de intentos. Espera un momento.",
+      "sms_unavailable": "La verificación SMS no está disponible todavía. Puedes entrar con correo o contraseña mientras se habilita el proveedor de mensajes.",
+      "session_started": "Sesión iniciada correctamente.",
+      "account_created": "Cuenta creada. Revisa tu correo para confirmar el registro y vuelve a YootushiiApp.",
+      "account_ready": "¡Tu cuenta está lista!",
+      "reset_sent": "Si el correo corresponde a una cuenta, recibirás instrucciones para recuperar el acceso.",
+      "password_updated": "Contraseña actualizada. Ya puedes iniciar sesión.",
+      "phone_code_requested": "Código solicitado. Revisa tus mensajes SMS.",
+      "phone_signup_started": "Registro iniciado. Revisa tus mensajes SMS para confirmar el número.",
+      "phone_verified": "Número verificado. Abriendo tu comunidad…",
+      "request_code_first": "Primero solicita un código.",
+      "code_resent": "Solicitamos otro código. Revisa tus mensajes SMS.",
+      "session_closed": "Sesión cerrada correctamente."
     }
   },
   "home": {

@@ -146,6 +146,27 @@
         "title": "Verify your phone",
         "intro": "Enter the code sent to"
       }
+    },
+    "phone_placeholder": "+57 300 123 4567",
+    "handle_placeholder": "e.g. diego_86",
+    "otp_placeholder": "123456",
+    "messages": {
+      "generic_error": "Could not complete the request.",
+      "invalid_credentials": "Incorrect email or password.",
+      "already_registered": "That email already has an account. Please sign in.",
+      "rate_limit": "Too many attempts for now. Please wait a moment.",
+      "sms_unavailable": "SMS verification is not available yet. You can use email and password while the SMS provider is being enabled.",
+      "session_started": "You are signed in.",
+      "account_created": "Account created. Check your email to confirm registration, then return to YootushiiApp.",
+      "account_ready": "Your account is ready!",
+      "reset_sent": "If the email belongs to an account, recovery instructions will be sent to it.",
+      "password_updated": "Password updated. You can now sign in.",
+      "phone_code_requested": "Code requested. Check your SMS messages.",
+      "phone_signup_started": "Registration started. Check your SMS messages to verify your number.",
+      "phone_verified": "Phone verified. Opening your community…",
+      "request_code_first": "Request a code first.",
+      "code_resent": "A new code was requested. Check your SMS messages.",
+      "session_closed": "You have signed out."
     }
   },
   "home": {

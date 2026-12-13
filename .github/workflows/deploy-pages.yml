@@ -25,6 +25,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Run JavaScript syntax check
         run: node --check legacy-extraction/yootushii-auth-adapter.js
+      - name: Run auth adapter tests
+        run: node --test tests/yootushii-auth-adapter.test.cjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

@@ -155,7 +155,7 @@ grant execute on function public.vanluc_list_my_groups()
   to authenticated;
 
 -- D. Create a group. p_member_ids contains OTHER users only (not the creator).
--- Temporary MVP rule: 2..49 other users (3..50 total including creator).
+-- Temporary MVP rule: 1..49 other users (2..50 total including creator).
 -- This cap is provisional and must be approved before deployment.
 -- Each invited user must already be a reciprocal accepted contact.
 create or replace function public.vanluc_create_group(
@@ -190,8 +190,8 @@ begin
     into v_count, v_unique_count
   from unnest(p_member_ids) as ids(member_id);
 
-  if v_count < 2 or v_count > 49 or v_count <> v_unique_count then
-    raise exception 'Selecciona entre 2 y 49 contactos distintos.';
+  if v_count < 1 or v_count > 49 or v_count <> v_unique_count then
+    raise exception 'Selecciona entre 1 y 49 contactos distintos.';
   end if;
 
   if exists (

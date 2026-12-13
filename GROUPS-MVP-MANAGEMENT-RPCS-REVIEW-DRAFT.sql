@@ -420,6 +420,17 @@ begin
     raise exception 'El nuevo administrador debe ser un miembro actual.';
   end if;
 
+  -- The intended model has exactly one administrator. If historical or
+  -- manual changes left inconsistent roles, stop instead of compounding it.
+  if (
+    select count(*)
+    from public.vanluc_conversation_member_roles r
+    where r.conversation_id = p_conversation_id
+      and r.role = 'admin'
+  ) <> 1 then
+    raise exception 'La administración del grupo requiere revisión antes de transferirse.';
+  end if;
+
   update public.vanluc_conversation_member_roles
   set role = case
     when user_id = p_new_admin_id then 'admin'

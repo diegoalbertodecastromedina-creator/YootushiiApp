@@ -188,3 +188,10 @@ test("options menu uses consistent inline SVG icons and supports Escape dismissa
   assert.ok(runtime.includes('document.addEventListener("keydown",closeOnEscape)'));
   assert.ok(runtime.includes('event.key==="Escape"'));
 });
+
+
+test("menu page navigation is not dismissed when its clicked button is replaced", () => {
+  assert.ok(runtime.includes('setTimeout(()=>document.addEventListener("click",dismiss,true),0)'));
+  assert.ok(runtime.includes('document.removeEventListener("click",dismiss,true)'));
+  assert.ok(runtime.includes('eventPath.includes(menu)'));
+});

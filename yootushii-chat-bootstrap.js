@@ -41,6 +41,14 @@ async function start() {
   sessionLabel.textContent = "Sesión autenticada";
   await loadClassicScript("legacy-extraction/chat-runtime.js");
 
+  // Cámara superior: abre la cámara del dispositivo para adjuntar una foto al chat activo.
+  const topCameraButton = document.getElementById("chatTopCameraButton");
+  const cameraInput = document.getElementById("chatCameraPhotoInput");
+  if (topCameraButton && cameraInput) topCameraButton.addEventListener("click", () => cameraInput.click());
+  const addContactButton = document.getElementById("yooAddContactButton");
+  const searchInput = document.getElementById("chatSearchInput");
+  if (addContactButton && searchInput) addContactButton.addEventListener("click", () => { searchInput.focus(); searchInput.scrollIntoView({behavior:"smooth",block:"center"}); });
+
   // YootushiiApp: emoji picker attached to the real message composer.
   const emojiButton = document.getElementById("chatEmojiButton");
   const composeInput = document.getElementById("chatComposeInput");

@@ -29,9 +29,66 @@
 .chat-bubble.mine{border-color:#F2A90066;background:linear-gradient(135deg,#533022,#12314B)}
 .chat-compose{border-color:#D94E3444}
 
+
+/* YootushiiApp · interfaz limpia y premium */
+:root{--yoo-terracotta:#D94E34;--yoo-sun:#F2A900;--yoo-blue:#0F4C81;--yoo-sand:#FAF3E3}
+html,body{min-height:100%;background:#071b2d}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom));}
+body:before{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;border:7px solid transparent;border-image:repeating-linear-gradient(45deg,#F2A900 0 5px,#D94E34 5px 10px,#0F4C81 10px 15px,#FAF3E3 15px 18px) 7;opacity:.72}
+.yoo-top{position:sticky;top:0;z-index:40;min-height:62px;padding:8px 16px;background:rgba(15,76,129,.96);border:0;border-bottom:1px solid #F2A90055;backdrop-filter:blur(16px)}
+.yoo-brand{gap:9px;font-size:15px;letter-spacing:.2px}.yoo-brand img{width:35px;height:35px;object-fit:contain;border-radius:0}
+.yoo-top-actions{display:flex;align-items:center;gap:9px}
+.yoo-icon-button{width:42px;height:42px;display:grid;place-items:center;border:1px solid #F2A90066!important;border-radius:50%!important;padding:0!important;background:#ffffff0b!important;color:#FAF3E3!important;font-size:23px;line-height:1}
+.yoo-main{max-width:980px;padding:0 14px 12px}
+.chat-shell-clean{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:calc(100dvh - 148px)!important;margin:0}
+.chat-panel{min-width:0;border:0!important;border-radius:0!important;background:transparent!important;padding:10px 2px!important;box-shadow:none!important}
+.chat-contacts-panel{gap:13px}
+.chat-legacy-tools{display:block!important;padding:2px 0 4px}
+.chat-legacy-tools .player-screen-heading,.chat-legacy-tools>p.muted,.chat-legacy-tools>#chatEnableNotifications,.chat-legacy-tools>#chatNotificationStatus,.chat-legacy-tools>h2:first-of-type,.chat-legacy-tools>#chatHandleForm,.chat-legacy-tools>#chatHandleStatus{display:none!important}
+.chat-legacy-tools>h2{display:none}
+.chat-search-row{margin:3px 0 10px;gap:8px}
+.chat-search-row input{min-height:46px;border:1px solid #ffffff20!important;border-radius:999px!important;background:#ffffff0a!important;padding:0 17px!important}
+.chat-search-row button,.chat-compose button,.chat-invite-contacts{min-height:44px;border-radius:999px!important}
+.chat-search-row button{padding:0 18px!important}
+.chat-contact-section,.chat-request-section,.chat-conversations-section{padding:0 2px}
+.chat-section-heading{display:flex;align-items:center;justify-content:space-between;margin:8px 0 6px}
+.chat-section-heading h2{font-size:13px!important;letter-spacing:1.1px;margin:0!important;color:#FAF3E3!important}
+.chat-kicker{display:none}
+.chat-invite-contacts{width:auto;padding:0 16px!important;border:1px solid #F2A90055!important;background:#ffffff08!important;color:#F2A900!important;text-align:center}
+.chat-list,.chat-search-results{gap:0;max-height:none;overflow:visible}
+.chat-person{border:0!important;border-bottom:1px solid #ffffff12!important;border-radius:0!important;background:transparent!important;padding:12px 5px!important}
+.chat-avatar{width:46px;height:46px;flex-basis:46px;border:1px solid #F2A90066}
+.chat-conversation{display:flex;flex-direction:column;min-height:calc(100dvh - 145px)!important;padding:0!important}
+.chat-active-head{display:flex;align-items:center;gap:9px;padding:8px 4px 12px;border:0!important;border-bottom:1px solid #ffffff18!important}
+.chat-back-button,.chat-call-button,.chat-more-button{width:40px;height:40px;display:grid;place-items:center;border:1px solid #F2A90055!important;border-radius:50%!important;background:#ffffff08!important;color:#FAF3E3!important;padding:0!important}
+.chat-head-actions{display:flex;gap:7px;margin-left:auto}
+.chat-active-identity{min-width:0;flex:1}
+.chat-active-identity strong{font-size:14px}
+.chat-messages{flex:1;min-height:260px;max-height:none;gap:9px;padding:16px 3px!important}
+.chat-bubble{max-width:82%;padding:9px 14px!important;border:0!important;border-radius:19px 19px 19px 5px!important;background:#123d5c!important;box-shadow:none!important;font-size:14px}
+.chat-bubble.mine{border:0!important;border-radius:19px 19px 5px 19px!important;background:#245d78!important}
+.chat-bubble time{opacity:.68}
+.chat-rich-card,.chat-audio-card{border:0!important;border-radius:15px!important;background:#ffffff0b!important;box-shadow:none!important}
+.chat-compose{align-items:center;gap:7px;padding:10px 2px calc(10px + env(safe-area-inset-bottom))!important;border:0!important}
+.chat-compose input{min-height:46px;border:1px solid #ffffff20!important;border-radius:999px!important;background:#ffffff0b!important;padding:0 16px!important}
+.chat-compose button{min-width:42px!important;width:44px;height:44px;padding:0!important;border:1px solid #F2A90055!important;border-radius:50%!important;background:#0F4C81!important;color:#FAF3E3!important}
+.chat-compose #chatSendButton{background:#D94E34!important;border-color:#F2A900!important}
+.yoo-bottom-nav{position:fixed;z-index:60;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:center;min-height:66px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #F2A90035;background:rgba(7,27,45,.96);backdrop-filter:blur(18px)}
+.yoo-bottom-nav a,.yoo-bottom-nav button{min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:#b9cbd5;text-decoration:none;padding:3px 1px}
+.yoo-bottom-nav span{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:21px}
+.yoo-bottom-nav small{font-size:10px}
+.yoo-bottom-nav .active{color:#F2A900}.yoo-bottom-nav .active span{background:#F2A90018}
+.yoo-bottom-nav button:disabled{opacity:.65}
+.chat-section-heading h2{font-weight:800}
+#chatStatus{font-size:11px}
+#chatSection.chat-in-conversation .chat-contacts-panel{display:none}
+#chatSection.chat-in-conversation .chat-conversation{display:flex}
+@media(min-width:761px){.chat-shell-clean{max-width:760px;margin:0 auto}.chat-conversation{min-height:calc(100dvh - 150px)!important}.yoo-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(100%,760px);border-left:1px solid #F2A90025;border-right:1px solid #F2A90025;border-radius:18px 18px 0 0}}
+@media(max-width:760px){.yoo-main{padding:0 12px}.chat-shell-clean{display:flex;flex-direction:column}.chat-contacts-panel{order:0}.chat-conversation{order:1;min-height:calc(100dvh - 145px)!important}.chat-contacts-panel .chat-list{max-height:32vh;overflow:auto}}
+
 </style><link rel="icon" href="logo.svg" type="image/svg+xml">
 </head><body>
-<header class="yoo-top"><div class="yoo-brand"><img src="logo.svg" alt=""><span>YootushiiApp · Comunidad</span></div><div><span id="sessionLabel">Comprobando sesión…</span> <button id="exitChat" type="button">Salir</button></div></header>
+<header class="yoo-top"><div class="yoo-brand"><img src="logo.svg" alt="Emblema original de YootushiiApp"><span>YootushiiApp</span></div><div class="yoo-top-actions"><button id="chatTopCameraButton" class="yoo-icon-button" type="button" aria-label="Abrir cámara" title="Cámara">⌕</button><button id="chatMoreButton" class="yoo-icon-button" type="button" aria-label="Más opciones" aria-expanded="false" title="Más opciones">⋮</button><span id="sessionLabel" hidden>Comprobando sesión…</span><button id="exitChat" type="button" hidden>Salir</button></div></header>
 <main class="yoo-main">
 <section id="authGate" class="yoo-gate" hidden><h1>Inicia sesión para entrar al chat</h1><p>La mensajería está protegida y solo se abre con una cuenta autenticada.</p><a href="auth.html">Ir al acceso</a> <a href="./">Volver al inicio</a></section>
 <section id="chatError" class="yoo-gate" hidden><h1>No se pudo iniciar el chat</h1><p id="chatErrorText"></p><a href="./">Volver al inicio</a></section>
@@ -78,7 +135,7 @@
             <p id="chatStatus" class="chat-empty" role="status" aria-live="polite"></p>
           </aside>
           <section class="chat-panel chat-conversation" aria-label="Conversación" hidden>
-<div class="chat-active-head" id="chatActiveTitle"><button class="chat-back-button" id="chatBackButton" type="button" aria-label="Volver a conversaciones">‹</button><img id="chatPeerAvatar" class="chat-peer-avatar" alt="Foto del contacto" decoding="async" hidden><span id="chatPeerAvatarFallback" class="chat-peer-avatar-fallback">V</span><span class="chat-active-identity"><strong id="chatActiveName">YOOTUSHII CHAT</strong></span><span class="chat-head-actions"><button class="chat-call-button" id="chatAudioCallButton" type="button" aria-label="Llamada de voz" title="Llamada de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.8c0-.9.7-1.6 1.6-1.6h2.1c.7 0 1.3.5 1.5 1.2l.8 3.1c.2.7-.1 1.4-.7 1.8l-1.4 1a14 14 0 0 0 5.8 5.8l1-1.4c.4-.6 1.1-.9 1.8-.7l3.1.8c.7.2 1.2.8 1.2 1.5v2.1c0 .9-.7 1.6-1.6 1.6C11 21.6 2.4 13 2.4 4.8" /></svg></button><button class="chat-call-button video" id="chatVideoCallButton" type="button" aria-label="Videollamada" title="Videollamada"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></button><button class="chat-more-button" id="chatMoreButton" type="button" aria-label="Más opciones">⋮</button></span></div>
+<div class="chat-active-head" id="chatActiveTitle"><button class="chat-back-button" id="chatBackButton" type="button" aria-label="Volver a conversaciones">‹</button><img id="chatPeerAvatar" class="chat-peer-avatar" alt="Foto del contacto" decoding="async" hidden><span id="chatPeerAvatarFallback" class="chat-peer-avatar-fallback">V</span><span class="chat-active-identity"><strong id="chatActiveName">YOOTUSHII CHAT</strong></span><span class="chat-head-actions"><button class="chat-call-button" id="chatAudioCallButton" type="button" aria-label="Llamada de voz" title="Llamada de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.8c0-.9.7-1.6 1.6-1.6h2.1c.7 0 1.3.5 1.5 1.2l.8 3.1c.2.7-.1 1.4-.7 1.8l-1.4 1a14 14 0 0 0 5.8 5.8l1-1.4c.4-.6 1.1-.9 1.8-.7l3.1.8c.7.2 1.2.8 1.2 1.5v2.1c0 .9-.7 1.6-1.6 1.6C11 21.6 2.4 13 2.4 4.8" /></svg></button><button class="chat-call-button video" id="chatVideoCallButton" type="button" aria-label="Videollamada" title="Videollamada"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></button></span></div>
             <div id="chatMessages" class="chat-messages" aria-live="polite"><p class="chat-empty">Selecciona una conversación o busca una persona para comenzar.</p></div>
             <input id="chatAttachmentInput" type="file" accept="audio/*" hidden>
             <input id="chatPhotoInput" type="file" accept="image/*" hidden>
@@ -97,4 +154,4 @@
         </div>
       </div>
     </section>
-</main><script src="legacy-extraction/yootushii-supabase-config.js"></script><script type="module" src="yootushii-chat-bootstrap.js"></script></body></html>
+</main><nav class="yoo-bottom-nav" aria-label="Navegación principal"><a class="active" href="#chatContactsList" aria-label="Chats"><span>●</span><small>Chats</small></a><button type="button" disabled aria-label="Novedades"><span>◉</span><small>Novedades</small></button><button type="button" disabled aria-label="Grupos"><span>♧</span><small>Grupos</small></button><button type="button" disabled aria-label="Llamadas"><span>⌕</span><small>Llamadas</small></button><button id="yooAddContactButton" type="button" aria-label="Añadir contacto"><span>＋</span><small>Añadir</small></button></nav><script src="legacy-extraction/yootushii-supabase-config.js"></script><script type="module" src="yootushii-chat-bootstrap.js"></script></body></html>

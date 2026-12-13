@@ -577,11 +577,19 @@
           };
           const message=messages[action];if(message)chatShowActionDialog(message[0],message[1]);
         });
-        const dismiss=function(event){if(!menu.contains(event.target)&&event.target!==chatMoreButton){menu.remove();document.removeEventListener("click",dismiss);document.removeEventListener("keydown",closeOnEscape);chatMoreButton.setAttribute("aria-expanded","false");}};
-        const closeOnEscape=function(event){if(event.key==="Escape"){menu.remove();document.removeEventListener("click",dismiss);document.removeEventListener("keydown",closeOnEscape);chatMoreButton.setAttribute("aria-expanded","false");chatMoreButton.focus();}};
+        const dismiss=function(event){
+          const eventPath=typeof event.composedPath==="function"?event.composedPath():[];
+          const clickedInsideMenu=menu.contains(event.target)||eventPath.includes(menu);
+          if(!clickedInsideMenu&&event.target!==chatMoreButton){
+            menu.remove();document.removeEventListener("click",dismiss,true);document.removeEventListener("keydown",closeOnEscape);
+            chatMoreButton.setAttribute("aria-expanded","false");
+          }
+        };
+        const closeOnEscape=function(event){if(event.key==="Escape"){menu.remove();document.removeEventListener("click",dismiss,true);document.removeEventListener("keydown",closeOnEscape);chatMoreButton.setAttribute("aria-expanded","false");chatMoreButton.focus();}};
         document.addEventListener("keydown",closeOnEscape);
         menu.querySelector("button")?.focus();
-        setTimeout(()=>document.addEventListener("click",dismiss),0);
+        // Capture phase checks the original target before a page click replaces its parent node.
+        setTimeout(()=>document.addEventListener("click",dismiss,true),0);
       });
       async function chatOpenConversation(conversationId, title) {
         if (!chatRequireSession()) return;

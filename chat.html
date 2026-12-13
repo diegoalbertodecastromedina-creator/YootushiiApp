@@ -6,18 +6,18 @@
 .yoo-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#0F4C81;border-bottom:2px solid #F2A900}
 .yoo-brand{display:flex;align-items:center;gap:10px;font-weight:900}.yoo-brand img{width:38px;height:38px}.yoo-top button,.yoo-gate a{border:1px solid #F2A900;border-radius:10px;padding:9px 12px;background:#D94E34;color:white;font-weight:800;text-decoration:none}
 .yoo-main{max-width:1400px;margin:auto;padding:12px}.yoo-gate{max-width:560px;margin:10vh auto;padding:28px;background:#102d45;border:1px solid #F2A900;border-radius:18px;line-height:1.6}.yoo-gate[hidden]{display:none}
-#chatSection{display:block!important}.chat-shell-clean{min-height:calc(100dvh - 100px)!important}
+#chatSection{display:block!important}#chatSection[hidden]{display:none!important}.chat-shell-clean{min-height:calc(100dvh - 100px)!important}
 @media(max-width:760px){.yoo-main{padding:0}.yoo-top{padding:10px}.chat-shell-clean{min-height:calc(100dvh - 60px)!important}}
 </style></head><body>
 <header class="yoo-top"><div class="yoo-brand"><img src="logo.svg" alt=""><span>YootushiiApp · Mensajería</span></div><div><span id="sessionLabel">Comprobando sesión…</span> <button id="exitChat" type="button">Salir</button></div></header>
 <main class="yoo-main">
 <section id="authGate" class="yoo-gate" hidden><h1>Inicia sesión para entrar al chat</h1><p>La mensajería está protegida y solo se abre con una cuenta autenticada.</p><a href="auth.html">Ir al acceso</a> <a href="./">Volver al inicio</a></section>
 <section id="chatError" class="yoo-gate" hidden><h1>No se pudo iniciar el chat</h1><p id="chatErrorText"></p><a href="./">Volver al inicio</a></section>
-    <section id="chatSection" >
+    <section id="chatSection" class="hidden">
       <div class="section">
         <div class="chat-shell chat-shell-clean">
           <aside class="chat-panel chat-contacts-panel">
-            <div class="chat-legacy-tools" hidden>
+            <div class="chat-legacy-tools">
               <div class="player-screen-heading">
                 <button class="player-back-button" type="button" data-section="homeSection">← <span>INICIO</span></button>
                 <div><span>YOOTUSHII / COMUNIDAD</span><h1>MENSAJES</h1></div>
@@ -40,10 +40,10 @@
               <div id="chatSearchResults" class="chat-search-results"><p class="chat-empty">Busca por nombre o identificador Yootushii.</p></div>
             </div>
             <div class="chat-contact-section">
-              <div class="chat-section-heading"><span class="chat-kicker">YOOTUSHII</span><h2>CONTACTOS</h2></div>
+              <div class="chat-section-heading"><span class="chat-kicker">VANLUC</span><h2>CONTACTOS</h2></div>
               <button type="button" class="chat-invite-contacts" id="chatInviteContactsButton">＋ INVITAR CONTACTOS</button>
               <p id="chatInviteContactsStatus" class="chat-empty" role="status" aria-live="polite"></p>
-              <div id="chatContactsList" class="chat-list"><p class="chat-empty">Tus contactos de VANLUC aparecerán aquí.</p></div>
+              <div id="chatContactsList" class="chat-list"><p class="chat-empty">Tus contactos de YootushiiApp aparecerán aquí.</p></div>
             </div>
             <div class="chat-request-section" hidden>
               <span class="chat-kicker">SOLICITUDES RECIBIDAS</span>
@@ -72,6 +72,10 @@
               <button type="button" id="chatSendButton" disabled aria-label="Grabar nota de voz" title="Grabar nota de voz">🎙</button>
             </form>
           </section>
+        </div>
+      </div>
+    </section>
+
         </div>
       </div>
     </section>

@@ -32,8 +32,8 @@ El runtime original depende de elementos globales de VANLUC:
 ## Precaución de datos
 Los scripts SQL se copian como referencia. **No ejecutarlos otra vez ni renombrar tablas, funciones, buckets o políticas en esta etapa.** La base de datos y sus datos actuales deben seguir siendo compatibles con VANLUC mientras se verifica la nueva aplicación.
 
-## Qué no se debe dar por implementado
-Los botones de llamada de voz y videollamada aparecen en la interfaz, pero su presencia no demuestra que exista señalización ni una conexión WebRTC funcional. Deben auditarse y construirse/probarse por separado.
+## Llamadas: hallazgo de auditoría
+El runtime original sí incluye lógica WebRTC para llamadas de voz y vídeo. Sin embargo, los SQL extraídos no contienen la tabla `vanluc_call_signals` ni la RPC `vanluc_get_chat_peer` que esa lógica necesita. Por eso las llamadas todavía no están certificadas como funcionales. Ver `AUDIT.md`.
 
 ## Próxima etapa técnica
 1. Desacoplar el runtime de los globales de VANLUC mediante un adaptador de sesión y navegación.

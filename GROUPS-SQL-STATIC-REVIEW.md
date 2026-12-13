@@ -17,6 +17,7 @@ Los dos borradores mantienen una separación razonable entre chats directos y gr
 - La creación y las operaciones de administración comprueban `auth.uid()`; las funciones limitan las operaciones a conversaciones `is_group = true`.
 - Los RPC nuevos revocan ejecución a `PUBLIC/anon` y la conceden a `authenticated`; la tabla de roles no concede acceso directo a los roles cliente.
 - Las operaciones que modifican membresías o roles bloquean primero la fila de conversación, serializando las operaciones que siguen ese mismo protocolo.
+- El índice único parcial propuesto impide dos administradores por grupo; la transferencia usa dos UPDATE ordenados dentro de una sola transacción para respetar ese índice y revertir ambos pasos si falla el segundo.
 - El listado nuevo de chats directos conserva el contrato de salida esperado por el cliente y excluye grupos; el listado de grupos es independiente.
 - El borrador no cambia la firma ni el cuerpo de `vanluc_list_my_conversations()` ni modifica el flujo de llamadas directas.
 
@@ -27,7 +28,7 @@ El primer SQL inicialmente exigía dos contactos adicionales para crear un grupo
 ## Riesgos y decisiones que siguen abiertos
 
 1. **Owner y RLS de SECURITY DEFINER:** el propietario real de cada función nueva debe verificarse en un proyecto desechable. Que las funciones existentes pertenezcan a `postgres` y tengan `BYPASSRLS` no demuestra que el proceso de despliegue de estas nuevas funciones vaya a usar el mismo propietario o privilegios.
-2. **Invariante de administrador único:** el borrador valida el número de administradores en la transferencia y bloquea las operaciones de grupo, pero la tabla propuesta no tiene una restricción independiente que impida dos filas `admin`. La seguridad depende de que todas las escrituras sigan pasando por RPC revisadas y el bloqueo de la conversación. Revisar si se requiere una garantía adicional en base de datos antes de producción.
+2. **Invariante de administrador único:** se añadió al primer SQL un índice único parcial por `conversation_id` para impedir a nivel de base de datos que existan dos filas `admin`. La transferencia ahora degrada primero al administrador actual y luego promueve al nuevo, dentro de la misma transacción; esto evita chocar con el índice y garantiza rollback si falla la promoción. El índice garantiza *como máximo uno*, no por sí solo *al menos uno*: la permanencia de un administrador depende de las RPC que impiden la salida del único admin y de mantener cerradas las escrituras directas. Esta limitación debe cubrirse con pruebas y revisión antes de producción.
 3. **Compilación SQL pendiente:** la lectura visual no detecta todos los errores de parser, resolución de tipos, ACL o comportamiento de Postgres. Ninguno de los dos archivos se ha compilado ni ejecutado.
 4. **Concurrencia pendiente:** se necesitan pruebas reales de add/remove/transfer/leave concurrentes, incluidas dos sesiones con JWT diferentes.
 5. **Contrato del cliente pendiente:** el cliente actual todavía usa `vanluc_list_my_conversations()`. La transición a `vanluc_list_my_direct_conversations()` y el nuevo listado de grupos requiere un cambio de cliente coordinado y pruebas de regresión; no está implementado aquí.

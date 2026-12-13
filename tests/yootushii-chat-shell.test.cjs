@@ -271,9 +271,9 @@ test("group UI helpers render trusted participant identities and escape message 
     { user_id: "user-b", display_name: "Amiga", role: "member" }
   ], "user-a", doc);
   assert.equal(participants.children.length, 2);
-  assert.equal(participants.children[0].children[1].textContent, "Yo");
-  assert.equal(participants.children[0].children[2].textContent, "Tú");
-  assert.equal(participants.children[0].children[3].textContent, "Administrador");
+  assert.equal(participants.children[0].children[0].textContent, "Yo");
+  assert.equal(participants.children[0].children[1].textContent, "Tú");
+  assert.equal(participants.children[0].children[2].textContent, "Administrador");
 });
 
 test("groups UI module loads only after authenticated chat runtime and never opens direct-call APIs", () => {

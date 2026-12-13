@@ -46,7 +46,7 @@ El archivo `logo.svg` es el emblema vectorial inicial del proyecto. Reúne:
 
 ## Estado de esta versión
 
-El sitio publicado es actualmente un **prototipo visual interactivo**. Los mensajes de ejemplo se mantienen en el navegador y todavía no se envían a otras personas. Contactos, notificaciones, almacenamiento multimedia y llamadas requieren integración y pruebas con el backend.
+El sitio publicado incluye ahora una pantalla de acceso conectada al proyecto de autenticación compartido de Supabase, con inicio de sesión, registro, recuperación y actualización de contraseña. El chat todavía permanece como **prototipo visual interactivo**. Los mensajes de ejemplo se mantienen en el navegador y todavía no se envían a otras personas. Contactos, notificaciones, almacenamiento multimedia y llamadas requieren integración y pruebas con el backend.
 
 ## Origen
 

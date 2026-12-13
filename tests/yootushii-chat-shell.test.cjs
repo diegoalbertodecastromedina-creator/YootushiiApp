@@ -180,3 +180,11 @@ test("chat shell avoids diagonal stripe borders and keeps the approved logo asse
   assert.ok(html.includes('body:before{content:none!important}'));
   assert.ok(!html.includes('border-image:repeating-linear-gradient(45deg'));
 });
+
+
+test("options menu uses consistent inline SVG icons and supports Escape dismissal", () => {
+  assert.ok(runtime.includes("const menuIconSvg=(key)=>'<svg viewBox=\"0 0 24 24\""));
+  assert.ok(runtime.includes('glyph.innerHTML=menuIconSvg(icon)'));
+  assert.ok(runtime.includes('document.addEventListener("keydown",closeOnEscape)'));
+  assert.ok(runtime.includes('event.key==="Escape"'));
+});

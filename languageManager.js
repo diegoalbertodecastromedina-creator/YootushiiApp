@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const supported = ["es", "en", "guc"];
+  const supported = ["es", "en", "guc", "ar"];
   const catalogs = Object.create(null);
   const listeners = new Set();
   let current = "es";
@@ -58,11 +58,51 @@
     if (node.matches("[data-i18n-alt]")) node.setAttribute("alt", attributeForNode(node, node.dataset.i18nAlt, "alt", "i18nAltFallback"));
   }
 
+  function ensureLanguageOptions() {
+    document.querySelectorAll("#authLanguage,#chatLanguage,#homeLanguage,#dictionaryLanguage").forEach(function (select) {
+      if (!select.querySelector('option[value="ar"]')) {
+        const option = document.createElement("option");
+        option.value = "ar";
+        option.textContent = "العربية";
+        select.appendChild(option);
+      }
+    });
+  }
+
+  function applyDirection() {
+    const rtl = current === "ar";
+    if (!document.getElementById("yootushii-rtl-styles")) {
+      const style = document.createElement("style");
+      style.id = "yootushii-rtl-styles";
+      style.textContent = [
+        "html[dir='rtl']{direction:rtl}",
+        "html[dir='rtl'] body{text-align:right}",
+        "html[dir='rtl'] input,html[dir='rtl'] textarea,html[dir='rtl'] select{direction:rtl;text-align:right}",
+        "html[dir='rtl'] .nav,html[dir='rtl'] .nav-links,html[dir='rtl'] .yoo-top,html[dir='rtl'] .yoo-top-actions,html[dir='rtl'] .yoo-bottom-nav{direction:rtl}",
+        "html[dir='rtl'] .hero,html[dir='rtl'] .feature-grid{direction:rtl}",
+        "html[dir='rtl'] .chat-shell{direction:rtl}",
+        "html[dir='rtl'] .chat-compose,html[dir='rtl'] .yoo-group-compose{direction:rtl}",
+        "html[dir='rtl'] .chat-bubble{direction:rtl;text-align:right}",
+        "html[dir='rtl'] .yoo-groups-heading,html[dir='rtl'] .yoo-groups-toolbar{direction:rtl}",
+        "html[dir='rtl'] .brand,html[dir='rtl'] .field{direction:rtl;text-align:right}"
+      ].join("");
+      document.head.appendChild(style);
+    }
+    document.documentElement.lang = current;
+    document.documentElement.dir = rtl ? "rtl" : "ltr";
+    document.body.classList.toggle("yoo-rtl", rtl);
+    document.querySelectorAll(".yoo-top,.yoo-main,.yoo-bottom-nav,.card,.page,header,main,footer").forEach(function (element) {
+      if (element.closest("svg")) return;
+      element.dir = rtl ? "rtl" : "ltr";
+    });
+  }
+
   function apply(root) {
     const target = root && root.querySelectorAll ? root : document;
     if (target.nodeType === 1) translateNode(target);
     target.querySelectorAll("[data-i18n],[data-i18n-placeholder],[data-i18n-title],[data-i18n-aria],[data-i18n-value],[data-i18n-alt]").forEach(translateNode);
-    document.documentElement.lang = current;
+    ensureLanguageOptions();
+    applyDirection();
     document.querySelectorAll("#authLanguage,#chatLanguage,#homeLanguage,#dictionaryLanguage").forEach(function (select) {
       if (select.value !== current) select.value = current;
     });
@@ -92,6 +132,10 @@
       load("guc").catch(function (error) {
         console.warn("[Yootushii idioma Wayuunaiki]", error);
         catalogs.guc = {};
+      }),
+      load("ar").catch(function (error) {
+        console.warn("[Yootushii idioma árabe]", error);
+        catalogs.ar = {};
       })
     ]);
     let saved = "es";
@@ -120,7 +164,8 @@
       return [
         { code: "es", label: "Español" },
         { code: "en", label: "English" },
-        { code: "guc", label: "Wayuunaiki" }
+        { code: "guc", label: "Wayuunaiki" },
+        { code: "ar", label: "العربية" }
       ];
     },
     subscribe: function (callback) {

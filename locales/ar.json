@@ -1,0 +1,211 @@
+{
+  "app_name": "YootushiiApp",
+  "welcome_title": "مرحبًا بك في YootushiiApp",
+  "welcome_subtitle": "كلمتنا، وتواصلنا",
+  "welcome_description": "مساحة نلتقي فيها ونتحدث ونتشارك. مجتمع رقمي بهوية خاصة، انطلق من لا غواخيرا.",
+  "welcome_enter": "الدخول إلى Yootushii",
+  "welcome_discover": "اكتشف المجتمع",
+  "tabs": {
+    "chats": "المحادثات",
+    "groups": "المجموعات",
+    "status": "المستجدات",
+    "calls": "المكالمات",
+    "contacts": "جهات الاتصال"
+  },
+  "chat_screen": {
+    "search_placeholder": "بحث...",
+    "type_message": "اكتب رسالة...",
+    "send": "إرسال",
+    "online": "متصل",
+    "offline": "غير متصل",
+    "typing": "يكتب الآن...",
+    "last_seen": "آخر ظهور",
+    "login_required": "سجّل الدخول لفتح المحادثات",
+    "login_description": "المراسلة محمية ولا تُفتح إلا بحساب موثّق.",
+    "conversation": "محادثة",
+    "back_to_chats": "العودة إلى المحادثات"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "language": "اللغة",
+    "select_language": "اختر اللغة",
+    "profile": "الملف الشخصي",
+    "notifications": "الإشعارات",
+    "help": "المساعدة"
+  },
+  "common": {
+    "hello": "مرحبًا",
+    "thanks": "شكرًا",
+    "yes": "نعم",
+    "no": "لا",
+    "ok": "حسنًا",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "edit": "تعديل",
+    "done": "تم",
+    "loading": "جارٍ التحميل..."
+  },
+  "menu": {
+    "home_title": "ماذا تريد أن تفعل؟",
+    "chats": "المحادثات والرسائل",
+    "chats_hint": "ابحث في الرسائل وخصص المحادثة",
+    "privacy": "الخصوصية",
+    "privacy_hint": "إعدادات الأمان والرسائل",
+    "account": "الحساب",
+    "account_hint": "الهوية والوصول والجلسة",
+    "notifications_hint": "تنبيهات الرسائل والمكالمات",
+    "updates": "التحديثات",
+    "updates_hint": "آخر أخبار YootushiiApp",
+    "language_hint": "اختر لغة التطبيق",
+    "back": "‹ العودة إلى الخيارات",
+    "select_language": "اختر اللغة",
+    "language_note": "الوايووناكي قيد المراجعة المجتمعية؛ وتُعرض النصوص التي لم تُترجم بعد باللغة الإسبانية.",
+    "chat_title": "المحادثات والرسائل",
+    "customize": "تخصيص المحادثة",
+    "customize_hint": "تغيير مظهر هذه المحادثة",
+    "search_chat": "البحث في المحادثة",
+    "search_chat_hint": "العثور على كلمة ضمن الرسائل المحمّلة",
+    "latest": "الانتقال إلى أحدث رسالة",
+    "latest_hint": "العودة إلى نهاية المحادثة",
+    "privacy_title": "الخصوصية",
+    "blocked": "جهات الاتصال المحظورة",
+    "blocked_hint": "إعدادات الحظر: لم تُفعّل بعد",
+    "temporary": "الرسائل المؤقتة",
+    "temporary_hint": "الحذف التلقائي: لم يُفعّل بعد",
+    "account_title": "الحساب",
+    "username": "اسم المستخدم",
+    "username_hint": "تعديل المعرّف @ الخاص بك",
+    "password": "كلمة المرور",
+    "password_hint": "فتح الوصول الآمن إلى الحساب",
+    "phone": "تغيير رقم الهاتف",
+    "phone_hint": "تغيير الرقم بأمان: قيد الإعداد",
+    "passkey": "مفتاح المرور",
+    "passkey_hint": "تسجيل الدخول بمفتاح المرور: قيد الإعداد",
+    "security": "إشعارات الأمان",
+    "security_hint": "تنبيهات أمان الحساب: قيد الإعداد",
+    "logout": "تسجيل الخروج",
+    "logout_hint": "الخروج من هذا الحساب على هذا الجهاز",
+    "notifications_title": "الإشعارات",
+    "enable_notifications": "تفعيل الإشعارات",
+    "enable_notifications_hint": "السماح بالتنبيهات أثناء فتح YootushiiApp",
+    "updates_title": "التحديثات",
+    "updates_info": "أخبار التطبيق",
+    "updates_info_hint": "اطّلع على حالة الميزات والتحسينات"
+  },
+  "labels": {
+    "invite_contacts": "＋ دعوة جهات الاتصال",
+    "search_people": "ابحث بالاسم أو @اسم المستخدم...",
+    "search": "بحث",
+    "contacts": "جهات الاتصال",
+    "requests": "الطلبات الواردة",
+    "chats": "المحادثات",
+    "write_message": "اكتب رسالة...",
+    "add": "إضافة",
+    "updates": "المستجدات",
+    "groups": "المجموعات",
+    "calls": "المكالمات"
+  },
+  "auth": {
+    "page_title": "الدخول · YootushiiApp",
+    "phone_mode": "الدخول برقم الهاتف",
+    "email_mode": "الدخول بالبريد الإلكتروني",
+    "phone_label": "رقم الهاتف مع رمز الدولة",
+    "send_sms": "إرسال رمز SMS",
+    "full_name": "الاسم المعروض",
+    "handle_label": "اسم مستخدم فريد (3–20 حرفًا)",
+    "register_send": "التسجيل وإرسال الرمز",
+    "otp_label": "رمز التحقق المرسل برسالة SMS",
+    "verify_enter": "تحقق وتابع",
+    "resend": "إعادة إرسال الرمز",
+    "email_label": "البريد الإلكتروني",
+    "password_label": "كلمة المرور",
+    "login_email": "الدخول بالبريد الإلكتروني",
+    "new_password": "كلمة المرور (6 أحرف على الأقل)",
+    "create_account": "إنشاء حسابي",
+    "account_email": "البريد الإلكتروني للحساب",
+    "send_link": "إرسال الرابط",
+    "new_password_label": "كلمة مرور جديدة",
+    "save_password": "حفظ كلمة المرور",
+    "create_account_link": "إنشاء حساب",
+    "have_account": "لدي حساب بالفعل",
+    "forgot": "نسيت كلمة المرور",
+    "back_chat": "← العودة إلى المحادثات",
+    "back_access": "العودة إلى الدخول",
+    "back_home": "العودة إلى الصفحة الرئيسية",
+    "modes": {
+      "login": {
+        "title": "الدخول بالبريد الإلكتروني",
+        "intro": "استخدم البريد الإلكتروني وكلمة المرور لحسابك الحالي."
+      },
+      "signup": {
+        "title": "إنشاء حسابك",
+        "intro": "سجّل باستخدام بريد إلكتروني واسم مستخدم فريد."
+      },
+      "reset": {
+        "title": "استعادة الوصول إلى حسابك",
+        "intro": "سنرسل تعليمات الاستعادة إلى بريد حسابك."
+      },
+      "update": {
+        "title": "اختر كلمة مرور جديدة",
+        "intro": "أنشئ كلمة مرور جديدة لاستعادة الوصول."
+      },
+      "phoneLogin": {
+        "title": "ادخل إلى مجتمعك",
+        "intro": "أدخل رقم هاتفك مع رمز الدولة. سنرسل رمزًا يُستخدم مرة واحدة."
+      },
+      "phoneSignup": {
+        "title": "انضم إلى YootushiiApp",
+        "intro": "أدخل اسمك واسم المستخدم ورقم هاتفك. أكّد الرقم برمز SMS."
+      },
+      "otpVerify": {
+        "title": "تحقق من هاتفك",
+        "intro": "أدخل الرمز الذي أرسلناه إلى"
+      }
+    }
+  },
+  "groups_screen": {
+    "subtitle": "تحدث وشارك وابقَ قريبًا من مجتمعك.",
+    "shared_spaces": "مساحات مشتركة",
+    "new_group": "＋ إنشاء مجموعة",
+    "create_disabled": "سيُفعّل بعد التحقق من الخدمة",
+    "empty_title": "يبدأ مجتمعك من هنا",
+    "preparing": "نعمل على إعداد المجموعات بأمان",
+    "back": "العودة إلى المجموعات",
+    "conversation": "محادثة جماعية",
+    "participants": "المشاركون",
+    "messages_placeholder": "ستظهر رسائل هذه المجموعة هنا عند تفعيل المحادثة.",
+    "disabled_message": "المراسلة الجماعية غير متاحة بعد",
+    "write_group": "اكتب في المجموعة",
+    "message": "رسالة للمجموعة",
+    "safety_note": "سيُفعّل الوصول والإرسال بعد التحقق من أذونات كل مشارك."
+  },
+  "calls_screen": {
+    "voice_call": "مكالمة صوتية",
+    "video_call": "مكالمة فيديو",
+    "incoming_call": "مكالمة واردة",
+    "outgoing_call": "مكالمة صادرة",
+    "missed_call": "مكالمة فائتة",
+    "end_call": "إنهاء المكالمة"
+  },
+  "media": {
+    "attach": "إرفاق",
+    "camera": "الكاميرا",
+    "gallery": "المعرض",
+    "photo": "صورة",
+    "video": "فيديو",
+    "audio": "صوت",
+    "voice_note": "رسالة صوتية",
+    "document": "مستند",
+    "location": "الموقع",
+    "contact": "جهة اتصال"
+  },
+  "errors_and_alerts": {
+    "no_internet": "لا يوجد اتصال بالإنترنت",
+    "connecting": "جارٍ الاتصال بالإنترنت...",
+    "try_again": "حاول مرة أخرى",
+    "permission_denied": "تم رفض الإذن",
+    "block_user": "حظر المستخدم",
+    "unblock_user": "إلغاء حظر المستخدم",
+    "chat_start_failed": "تعذر بدء المحادثة"
+  }
+}

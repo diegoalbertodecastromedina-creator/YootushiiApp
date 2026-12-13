@@ -1,30 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
-<title id="title">YootushiiApp</title><desc id="desc">Burbuja de conversación rodeada por un marco geométrico inspirado en tejidos Wayuu, con sol, dunas, cactus y una vivienda tradicional.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="title desc">
+<title id="title">YootushiiApp — emblema</title>
+<desc id="desc">Emblema de conversación inspirado en la geometría de los tejidos Wayuu, con sol, dunas, cactus, ranchería y mochila.</desc>
 <defs>
- <pattern id="weave" width="24" height="24" patternUnits="userSpaceOnUse">
-  <path d="M0 12 12 0 24 12 12 24Z" fill="none" stroke="#F2A900" stroke-width="3"/>
-  <path d="M0 0 24 24M24 0 0 24" stroke="#FAF3E3" stroke-width="1.5" opacity=".9"/>
- </pattern>
- <clipPath id="bubble"><path d="M48 54Q48 42 62 42H178Q192 42 192 56V151Q192 165 178 165H117L83 193V165H62Q48 165 48 151Z"/></clipPath>
+  <pattern id="kanaasGeometry" width="32" height="32" patternUnits="userSpaceOnUse">
+    <path d="M16 1 31 16 16 31 1 16Z" fill="none" stroke="#F2A900" stroke-width="2.4"/>
+    <path d="M16 7 25 16 16 25 7 16Z" fill="none" stroke="#FAF3E3" stroke-width="1.4" opacity=".92"/>
+    <path d="M16 1V7M31 16H25M16 31V25M1 16H7" stroke="#FAF3E3" stroke-width="1.2"/>
+  </pattern>
+  <clipPath id="bubbleClip">
+    <path d="M77 83Q77 69 92 69H228Q243 69 243 84V205Q243 220 228 220H153L119 246V220H92Q77 220 77 205Z"/>
+  </clipPath>
+  <linearGradient id="terracotta" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#E56B4D"/><stop offset="1" stop-color="#B93829"/>
+  </linearGradient>
+  <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F7C56A"/><stop offset="1" stop-color="#D94E34"/>
+  </linearGradient>
 </defs>
-<rect x="5" y="5" width="230" height="230" rx="34" fill="#0F4C81"/>
-<rect x="13" y="13" width="214" height="214" rx="28" fill="none" stroke="#F2A900" stroke-width="4"/>
-<rect x="20" y="20" width="200" height="200" rx="22" fill="url(#weave)"/>
-<rect x="34" y="34" width="172" height="172" rx="23" fill="#D94E34" stroke="#FAF3E3" stroke-width="3"/>
-<path d="M48 54Q48 42 62 42H178Q192 42 192 56V151Q192 165 178 165H117L83 193V165H62Q48 165 48 151Z" fill="#FAF3E3" stroke="#F2A900" stroke-width="5"/>
-<g clip-path="url(#bubble)">
- <circle cx="151" cy="78" r="17" fill="#F2A900"/>
- <g stroke="#F2A900" stroke-width="3" stroke-linecap="round">
-  <path d="M151 51v-7M151 112v-7M124 78h-7M185 78h-7M132 59l-5-5M175 102l-5-5M170 59l5-5"/>
- </g>
- <path d="M38 143Q75 105 112 137T205 132V174H38Z" fill="#D94E34"/>
- <path d="M35 157Q85 126 124 153T207 147V177H35Z" fill="#0F4C81"/>
- <path d="M73 141V113l19-16 19 16v29Z" fill="#F2A900" stroke="#0F4C81" stroke-width="3" stroke-linejoin="round"/>
- <path d="M68 114 92 93l24 21Z" fill="#0F4C81" stroke="#0F4C81" stroke-width="2" stroke-linejoin="round"/>
- <rect x="88" y="122" width="10" height="19" fill="#FAF3E3"/>
- <path d="M48 150v-24m-8 9q8-10 16 0m-16 7q8-10 16 0" stroke="#0F4C81" stroke-width="5" stroke-linecap="round" fill="none"/>
- <path d="M172 144v-24m0 8q-12-9-12 1m12 7q12-9 12 1" stroke="#0F4C81" stroke-width="5" stroke-linecap="round" fill="none"/>
+<rect x="8" y="8" width="304" height="304" rx="54" fill="#0F4C81"/>
+<rect x="15" y="15" width="290" height="290" rx="48" fill="url(#terracotta)"/>
+<rect x="25" y="25" width="270" height="270" rx="39" fill="url(#kanaasGeometry)"/>
+<rect x="51" y="51" width="218" height="218" rx="31" fill="#0F4C81" stroke="#FAF3E3" stroke-width="3"/>
+<path d="M77 83Q77 69 92 69H228Q243 69 243 84V205Q243 220 228 220H153L119 246V220H92Q77 220 77 205Z" fill="#FAF3E3" stroke="#F2A900" stroke-width="5" stroke-linejoin="round"/>
+<g clip-path="url(#bubbleClip)">
+  <circle cx="205" cy="105" r="17" fill="#F2A900"/>
+  <g stroke="#F2A900" stroke-width="3" stroke-linecap="round">
+    <path d="M205 78V71M205 139V132M178 105H171M239 105H232M186 86 181 81M229 129 224 124M224 86 229 81"/>
+  </g>
+  <path d="M65 180Q105 144 145 174T260 166V232H65Z" fill="url(#land)"/>
+  <path d="M65 197Q112 164 155 193T260 184V236H65Z" fill="#D94E34"/>
+  <path d="M65 210Q115 185 159 210T260 201V244H65Z" fill="#0F4C81"/>
+  <path d="M104 175V145L125 128 146 145V175Z" fill="#F2A900" stroke="#0F4C81" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m98 147 27-24 27 24" fill="none" stroke="#0F4C81" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="120" y="155" width="11" height="20" rx="1" fill="#FAF3E3"/>
+  <path d="M83 195V164M83 174Q69 160 68 176M83 184Q97 170 98 186" fill="none" stroke="#0F4C81" stroke-width="5" stroke-linecap="round"/>
+  <path d="M224 197V164M224 175Q211 163 210 178M224 184Q237 172 239 187" fill="none" stroke="#0F4C81" stroke-width="5" stroke-linecap="round"/>
+  <path d="M164 202q13-11 26 0v22q-13 11-26 0Z" fill="#F2A900" stroke="#0F4C81" stroke-width="2"/>
+  <path d="m164 207 13 7 13-7M164 216l13 7 13-7" fill="none" stroke="#0F4C81" stroke-width="2"/>
 </g>
-<path d="M55 67h32m-32 11h22" stroke="#0F4C81" stroke-width="3" stroke-linecap="round" opacity=".65"/>
-<path d="M135 185h49" stroke="#F2A900" stroke-width="3" stroke-linecap="round"/>
+<path d="M91 91h31m-31 10h21" stroke="#0F4C81" stroke-width="3" stroke-linecap="round" opacity=".55"/>
 </svg>

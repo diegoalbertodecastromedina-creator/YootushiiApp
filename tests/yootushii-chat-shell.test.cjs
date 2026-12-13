@@ -71,3 +71,12 @@ test("phone and email access modes remain reachable and SMS resend does not re-r
   assert.ok(authBootstrap.includes('emailMode").hidden=!(mode==="phoneLogin"||mode==="phoneSignup")'));
   assert.ok(authBootstrap.includes('await phoneAuth.requestLoginCode(pendingPhone)'));
 });
+
+test("invite contacts button shares or copies the real app entry link without reading contacts", () => {
+  assert.ok(bootstrap.includes('id="chatInviteContactsButton"'));
+  assert.ok(bootstrap.includes('new URL("auth.html", window.location.href)'));
+  assert.ok(bootstrap.includes("navigator.share"));
+  assert.ok(bootstrap.includes("navigator.clipboard.writeText"));
+  assert.ok(bootstrap.includes('id="chatInviteContactsStatus"') || html.includes('id="chatInviteContactsStatus"'));
+  assert.ok(!bootstrap.includes("navigator.contacts"));
+});

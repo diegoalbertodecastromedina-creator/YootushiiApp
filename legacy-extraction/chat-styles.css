@@ -159,3 +159,17 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 #profilePhotoPreview,.chat-peer-avatar,.chat-avatar{cursor:zoom-in}
 .chat-avatar-photo{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;cursor:zoom-in}
 .chat-avatar:has(.chat-avatar-photo){overflow:hidden;padding:0;border:1px solid #ffd500;box-shadow:0 0 12px #087bff55}
+
+
+/* Yootushii groups: independent, compact identity and message primitives. */
+.yoo-group-message{display:flex;flex-direction:column;gap:5px;max-width:min(82%,560px);margin:9px 0;padding:10px 13px;border:1px solid rgba(242,169,0,.14);border-radius:15px;background:rgba(15,41,64,.78);color:#FAF3E3}
+.yoo-group-message.is-own{margin-left:auto;border-color:rgba(217,78,52,.28);background:rgba(217,78,52,.12)}
+.yoo-group-message-identity{display:flex;align-items:center;gap:7px;color:#F2A900;font-size:11px;letter-spacing:.02em}
+.yoo-group-message-avatar,.yoo-group-participant-avatar{width:25px;height:25px;flex:0 0 25px;border-radius:50%;object-fit:cover;border:1px solid rgba(242,169,0,.45)}
+.yoo-group-message-sender{font-weight:650}
+.yoo-group-message-body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+.yoo-group-message-time{align-self:flex-end;color:rgba(250,243,224,.55);font-size:10px}
+.yoo-group-participant{display:flex;align-items:center;gap:9px;min-height:44px;padding:7px 2px;border-bottom:1px solid rgba(250,243,224,.08)}
+.yoo-group-participant-name{flex:1;min-width:0;color:#FAF3E3;font-size:13px;overflow-wrap:anywhere}
+.yoo-group-participant-you,.yoo-group-participant-role{padding:3px 7px;border-radius:999px;background:rgba(242,169,0,.12);color:#F2A900;font-size:10px}
+@media(max-width:480px){.yoo-group-message{max-width:90%;padding:9px 11px}.yoo-group-participant{gap:7px}}

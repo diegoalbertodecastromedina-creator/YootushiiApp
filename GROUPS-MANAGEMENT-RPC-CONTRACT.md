@@ -147,3 +147,15 @@ The current chat UI treats every row from `vanluc_list_my_conversations()` as a 
 ## 8. Deployment status
 
 Nothing in this document is deployed. No production SQL has been run. The first-tranche SQL remains a review draft, and this document is a contract for the second tranche, not an executable migration. Before deployment, re-inspect the live schema/ACLs and verify the function owner in a disposable environment.
+
+## 9. Read-only function-owner check (2026-12-13)
+
+A read-only query of the three existing chat RPCs found:
+
+| Function | Owner | SECURITY DEFINER | Owner BYPASSRLS | search_path |
+|---|---|---:|---:|---|
+| `vanluc_get_chat_peer` | `postgres` | yes | yes | `public` |
+| `vanluc_list_my_conversations` | `postgres` | yes | yes | `public` |
+| `vanluc_start_direct_chat` | `postgres` | yes | yes | `public` |
+
+This confirms the owner of those existing functions currently has `BYPASSRLS`; it does **not** prove the new functions should copy their settings. The new RPCs still require an explicit least-privilege owner/ACL decision and testing in a disposable project. No function, grant, table, policy, or production data was changed by this inspection.

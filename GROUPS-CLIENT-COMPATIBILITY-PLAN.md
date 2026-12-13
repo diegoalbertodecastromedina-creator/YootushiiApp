@@ -25,7 +25,7 @@ Hallazgos verificables:
 3. Crear/usar `vanluc_list_my_groups()` como fuente exclusiva del listado de grupos, con `conversation_id`, título, último mensaje y rol propio; los detalles de participantes se obtienen mediante una RPC autorizada separada.
 4. En una versión coordinada del cliente, cambiar únicamente `chatLoadConversations()` para consumir la RPC nueva de directos. No implementar fallback silencioso a `vanluc_list_my_conversations()`: si la RPC nueva aún no existe, mostrar un estado de actualización/servicio temporal y mantener desactivada la entrada a Grupos, en vez de mezclar grupos en la lista directa.
 5. El botón Grupos permanece deshabilitado hasta que existan y se verifiquen las RPC, RLS y la pantalla completa.
-6. Las llamadas siguen siendo exclusivas de chats directos durante este MVP. La UI de grupo no debe mostrar llamadas ni invocar `vanluc_get_chat_peer` con un grupo. Las llamadas grupales requieren diseño WebRTC/señalización separado y pruebas posteriores.
+6. Las llamadas siguen siendo exclusivas de chats directos durante este MVP. La UI de grupo no debe reutilizar `chatOpenConversation()` ni invocar `vanluc_get_chat_peer` con un grupo, porque el método de apertura actual ya busca un único interlocutor. Los grupos necesitan su propio método de apertura, su propia carga de mensajes y su propia gestión de participantes; las llamadas grupales requieren diseño WebRTC/señalización separado y pruebas posteriores.
 
 ## 3. Condiciones de seguridad para la nueva RPC de directos
 

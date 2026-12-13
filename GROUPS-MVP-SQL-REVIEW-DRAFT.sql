@@ -48,6 +48,13 @@ create table public.vanluc_conversation_member_roles (
     on delete cascade
 );
 
+-- Database-level guard: no group can have two admin rows, even if a future
+-- write path accidentally bypasses the reviewed RPC checks. The RPC contract
+-- separately preserves at least one admin during normal member operations.
+create unique index vanluc_group_single_admin_uidx
+  on public.vanluc_conversation_member_roles (conversation_id)
+  where role = 'admin';
+
 alter table public.vanluc_conversation_member_roles enable row level security;
 -- Deliberately no direct SELECT/INSERT/UPDATE/DELETE policy. Access is via
 -- narrowly scoped RPCs only. No grants to client roles.

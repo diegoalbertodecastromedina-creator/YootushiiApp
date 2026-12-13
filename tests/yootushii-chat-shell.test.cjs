@@ -22,15 +22,15 @@ test("chat page mounts every required static runtime control", () => {
 });
 
 test("chat bootstrap exposes the existing runtime session contract", () => {
-  assert.match(bootstrap, /window\.supabaseClient\s*=\s*supabase/);
-  assert.match(bootstrap, /window\.currentSession\s*=\s*data\.session/);
-  assert.match(bootstrap, /window\.openAuth\s*=/);
-  assert.match(bootstrap, /auth\.getSession\(\)/);
-  assert.match(bootstrap, /loadClassicScript\("legacy-extraction\/chat-runtime\.js"\)/);
+  assert.ok(bootstrap.includes("window.supabaseClient = supabase"));
+  assert.ok(bootstrap.includes("window.currentSession = data.session"));
+  assert.ok(bootstrap.includes("window.openAuth ="));
+  assert.ok(bootstrap.includes("auth.getSession()"));
+  assert.ok(bootstrap.includes('loadClassicScript("legacy-extraction/chat-runtime.js")'));
 });
 
 test("runtime still uses the existing backend object prefixes", () => {
-  assert.match(runtime, /vanluc_messages/);
-  assert.match(runtime, /vanluc_conversations/);
-  assert.match(runtime, /vanluc_call_signals/);
+  assert.ok(runtime.includes("vanluc_messages"));
+  assert.ok(runtime.includes("vanluc_conversations"));
+  assert.ok(runtime.includes("vanluc_call_signals"));
 });

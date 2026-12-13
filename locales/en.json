@@ -6,7 +6,8 @@
     "chats": "Chats",
     "status": "Updates",
     "calls": "Calls",
-    "contacts": "Contacts"
+    "contacts": "Contacts",
+    "groups": "Groups"
   },
   "chat_screen": {
     "search_placeholder": "Search...",
@@ -187,5 +188,48 @@
   },
   "welcome_description": "A place to meet, talk and share. A digital community with its own identity, born in La Guajira.",
   "welcome_enter": "ENTER YOOTUSHII",
-  "welcome_discover": "DISCOVER THE COMMUNITY"
+  "welcome_discover": "DISCOVER THE COMMUNITY",
+  "chat_ui": {
+    "page_title": "Messaging · YootushiiApp",
+    "main_navigation": "Main navigation",
+    "open_dictionary": "Open Wayuunaiki dictionary",
+    "dictionary_title": "Wayuunaiki dictionary",
+    "open_camera": "Open camera",
+    "camera": "Camera",
+    "more_options": "More options",
+    "checking_session": "Checking session…",
+    "sign_out": "Sign out",
+    "community": "YOOTUSHII · COMMUNITY",
+    "connection": "YOOTUSHII · CONNECTION",
+    "home": "HOME",
+    "messages": "MESSAGES",
+    "privacy_intro": "Connect with other people on YootushiiApp. Your email and private details never appear in searches.",
+    "enable_notifications": "ENABLE NOTIFICATIONS",
+    "notifications_intro": "Turn on alerts to receive message notifications while YootushiiApp is open.",
+    "yootushii_identity": "YOUR YOOTUSHII IDENTITY",
+    "handle_placeholder": "Create your @username",
+    "handle_label": "Your Yootushii username",
+    "handle_privacy": "Your username is unique. It does not reveal your email or phone number.",
+    "find_people": "FIND PEOPLE",
+    "search_hint": "Search by name or Yootushii username.",
+    "contacts_empty": "Your YootushiiApp contacts will appear here.",
+    "requests_empty": "You have no pending requests.",
+    "conversations_empty": "Your conversations will appear here.",
+    "contact_photo": "Contact photo",
+    "chat_title": "YOOTUSHII CHAT",
+    "select_conversation": "Select a conversation or search for someone to get started.",
+    "emojis": "Emojis",
+    "add_contact": "Add contact"
+  },
+  "groups_screen": {
+    "empty_description": "When groups are enabled, you will be able to gather contacts, share messages, and take part in group conversations.",
+    "footnote": "Your individual conversations continue to work separately."
+  },
+  "calls_screen": {
+    "description": "A dedicated space to start voice calls and video calls.",
+    "selected_contact": "SELECTED CONTACT",
+    "none_selected": "No contact selected",
+    "select_contact_hint": "Open the conversation of the person you want to call first, then return here.",
+    "can_call_hint": "You can call or start a video call with this contact."
+  }
 }

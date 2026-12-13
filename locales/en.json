@@ -1,0 +1,64 @@
+{
+  "app_name": "YootushiiApp",
+  "welcome_title": "Welcome to YootushiiApp",
+  "welcome_subtitle": "Our word, our connection",
+  "tabs": {
+    "chats": "Chats",
+    "status": "Updates",
+    "calls": "Calls",
+    "contacts": "Contacts"
+  },
+  "chat_screen": {
+    "search_placeholder": "Search...",
+    "type_message": "Type a message...",
+    "send": "Send",
+    "online": "Online",
+    "typing": "Typing...",
+    "last_seen": "Last seen"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "select_language": "Select language",
+    "profile": "Profile",
+    "notifications": "Notifications",
+    "help": "Help"
+  },
+  "common": {
+    "hello": "Hello",
+    "thanks": "Thank you",
+    "yes": "Yes",
+    "no": "No",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "menu": {
+    "home_title": "What would you like to do?",
+    "chats": "Chats and conversation",
+    "chats_hint": "Search messages and customize the chat",
+    "privacy": "Privacy",
+    "privacy_hint": "Security and messaging controls",
+    "account": "Account",
+    "account_hint": "Identity, access and session",
+    "notifications_hint": "Message and call alerts",
+    "updates": "Updates",
+    "updates_hint": "YootushiiApp news",
+    "language_hint": "Choose the app language",
+    "back": "‹  Back to options",
+    "select_language": "Select a language",
+    "language_note": "Wayuunaiki is being reviewed with the community; untranslated text is shown in Spanish."
+  },
+  "labels": {
+    "invite_contacts": "＋ INVITE CONTACTS",
+    "search_people": "Search name or @username...",
+    "search": "SEARCH",
+    "contacts": "CONTACTS",
+    "requests": "RECEIVED REQUESTS",
+    "chats": "CHATS",
+    "write_message": "Type a message...",
+    "add": "Add",
+    "updates": "Updates",
+    "groups": "Groups",
+    "calls": "Calls"
+  }
+}

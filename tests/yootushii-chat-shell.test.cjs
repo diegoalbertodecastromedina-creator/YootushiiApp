@@ -115,3 +115,13 @@ test("conversation watermark uses the official Yootushii logo without obscuring 
   assert.ok(styles.includes(".chat-messages>*{position:relative;z-index:1}"));
   assert.ok(!styles.includes('content:"VANLUC"'));
 });
+test("access screen carries the same official logo and Yootushii visual system", () => {
+  const auth = fs.readFileSync("auth.html", "utf8");
+  assert.ok(auth.includes('src="logo.svg"'));
+  assert.ok(auth.includes("--terra:#D94E34"));
+  assert.ok(auth.includes("--sun:#F2A900"));
+  assert.ok(auth.includes("linear-gradient(155deg,rgba(16,51,77,.97)"));
+  for (const id of ["phoneLogin", "phoneSignup", "otpVerify", "login", "signup", "reset", "update", "notice"]) {
+    assert.ok(auth.includes('id="' + id + '"'), "Se conserva el flujo de acceso #" + id);
+  }
+});

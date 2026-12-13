@@ -64,3 +64,10 @@ test("phone-first access UI loads the OTP adapter and exposes phone verification
   assert.ok(authBootstrap.includes("phoneAuth.verifyCode"));
   assert.ok(authBootstrap.includes('createClient(config.url,config.publishableKey'));
 });
+
+test("phone and email access modes remain reachable and SMS resend does not re-run signup", () => {
+  const authBootstrap = fs.readFileSync("auth-bootstrap.js", "utf8");
+  assert.ok(authBootstrap.includes('phoneMode").hidden=!(mode==="login"||mode==="signup")'));
+  assert.ok(authBootstrap.includes('emailMode").hidden=!(mode==="phoneLogin"||mode==="phoneSignup")'));
+  assert.ok(authBootstrap.includes('await phoneAuth.requestLoginCode(pendingPhone)'));
+});

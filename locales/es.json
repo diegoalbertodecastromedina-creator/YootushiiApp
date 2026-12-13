@@ -320,7 +320,11 @@
     "record_voice": "Grabar nota de voz",
     "stop_recording": "Detener grabación",
     "discarding_recording": "Desechando grabación...",
-    "processing_voice": "Procesando nota de voz..."
+    "processing_voice": "Procesando nota de voz...",
+    "messages_load_failed": "No se pudieron cargar los mensajes: ",
+    "messaging_unavailable": "La mensajería todavía no está habilitada para esta cuenta. Contacta con soporte.",
+    "file_send_failed": "No se pudo enviar el archivo: ",
+    "check_connection_storage": "comprueba la conexión y los permisos de almacenamiento."
   },
   "room": {
     "title": "ESTILO DE TU CHAT",
@@ -460,6 +464,26 @@
   },
   "contacts": {
     "accept": "ACEPTAR",
-    "reject": "RECHAZAR"
+    "reject": "RECHAZAR",
+    "photo_of": "Foto de ",
+    "contact": "contacto",
+    "open": "ABRIR",
+    "open_chat_failed": "No se pudo abrir el chat: ",
+    "public_handle": "Tu identificador público es @",
+    "no_handle": "Todavía no tienes identificador. Crea uno para que otros puedan encontrarte.",
+    "handle_saved": "Identificador guardado: @",
+    "requests_load_failed": "No se pudieron cargar las solicitudes. Ejecuta la configuración de contactos en Supabase.",
+    "accept_failed": "No se pudo aceptar: ",
+    "accepted": "Contacto aceptado. Ya pueden escribirse y llamarse cuando las llamadas estén activadas.",
+    "reject_failed": "No se pudo rechazar: ",
+    "rejected": "Solicitud rechazada.",
+    "search_min_chars": "Escribe al menos 2 caracteres para buscar.",
+    "search_failed": "No se pudo buscar: ",
+    "open_chat": "ABRIR CHAT",
+    "request_sent": "Solicitud enviada. Podrás conversar cuando la otra persona la acepte.",
+    "request_sent_label": "SOLICITUD ENVIADA",
+    "view_request": "VER SOLICITUD",
+    "request": "SOLICITAR",
+    "sending": "ENVIANDO..."
   }
 }

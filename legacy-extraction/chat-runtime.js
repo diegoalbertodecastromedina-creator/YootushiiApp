@@ -497,12 +497,23 @@
             privacy:{title:"Privacidad",items:[["blocked","⊘","Contactos bloqueados","Control de bloqueo: todavía no conectado"],["temporary","◷","Mensajes temporales","Duración automática: todavía no conectada"]]},
             account:{title:"Cuenta",items:[["username","＠","Nombre de usuario","Editar tu identificador @"],["password","⌑","Contraseña","Abrir el acceso seguro de la cuenta"],["phone","☎","Cambiar número","Cambio seguro de número: en preparación"],["passkey","⌘","Clave de acceso","Inicio con passkey: en preparación"],["security","盾","Notificaciones de seguridad","Avisos de seguridad: en preparación"],["logout","↪","Cerrar sesión","Salir de esta cuenta en este dispositivo"]]},
             notifications:{title:"Notificaciones",items:[["enable-notifications","♧","Activar notificaciones","Permitir avisos mientras YootushiiApp esté abierto"]]},
-            updates:{title:"Actualizaciones",items:[["updates-info","✦","Novedades de la aplicación","Consulta el estado de las funciones y mejoras"]]},\n            language:{title:tr("settings.language","Idioma"),items:[]}
+            updates:{title:"Actualizaciones",items:[["updates-info","✦","Novedades de la aplicación","Consulta el estado de las funciones y mejoras"]]},
+            language:{title:tr("settings.language","Idioma"),items:[]}
           };
           const data=pages[page];if(!data)return;
           const back=document.createElement("button");back.type="button";back.className="yoo-menu-back";back.textContent="‹  Volver a opciones";back.addEventListener("click",renderHome);content.appendChild(back);
           const eyebrow=document.createElement("span");eyebrow.className="yoo-menu-eyebrow";eyebrow.textContent="YOOTUSHIIAPP";content.appendChild(eyebrow);
           const title=document.createElement("h3");title.className="yoo-menu-title";title.textContent=data.title;content.appendChild(title);
+          if(page==="language"){
+            const label=document.createElement("label");label.textContent=tr("menu.select_language","Selecciona el idioma");label.style.cssText="display:block;margin:8px 0;color:#FAF3E3;font-size:13px;font-weight:800";
+            const select=document.createElement("select");select.id="yooLanguageSelect";select.style.cssText="width:100%;padding:13px;border:1px solid #F2A90066;border-radius:12px;background:#0b2235;color:#FAF3E3;font:inherit";
+            (window.YootushiiI18n?.getLanguages()||[{code:"es",label:"Español"},{code:"en",label:"English"},{code:"guc",label:"Wayuunaiki"}]).forEach(item=>{const option=document.createElement("option");option.value=item.code;option.textContent=item.label;select.appendChild(option);});
+            select.value=window.YootushiiI18n?.getLanguage()||"es";
+            select.addEventListener("change",async()=>{await window.YootushiiI18n?.setLanguage(select.value);renderPage("language");});
+            label.appendChild(select);content.appendChild(label);
+            const note=document.createElement("p");note.className="yoo-menu-foot";note.textContent=tr("menu.language_note","Wayuunaiki está en revisión comunitaria; lo no traducido aparece en español.");content.appendChild(note);
+            menu.appendChild(content);return;
+          }
           const list=document.createElement("div");list.className="yoo-menu-list";
           data.items.forEach(([action,icon,label,description])=>{
             const button=document.createElement("button");button.type="button";button.dataset.action=action;

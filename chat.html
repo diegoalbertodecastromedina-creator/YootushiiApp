@@ -122,9 +122,26 @@ body{font-family:Inter,"Aptos","Segoe UI",Roboto,Arial,sans-serif;letter-spacing
 
 /* YootushiiApp · Groups screen foundation (UI only; backend intentionally not connected) */
 .yoo-groups-screen{max-width:760px;min-height:calc(100dvh - 145px);margin:0 auto;padding:26px 4px 100px;color:#FAF3E3}.yoo-groups-screen[hidden]{display:none!important}.yoo-groups-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 8px 25px}.yoo-groups-eyebrow{font-size:9px;letter-spacing:1.8px;font-weight:800;color:#F2A900}.yoo-groups-heading h1{margin:8px 0 5px;font-size:26px;letter-spacing:-.6px;font-weight:750}.yoo-groups-heading p{margin:0;color:#aebfc9;font-size:12px;line-height:1.6}.yoo-groups-mark{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border:1px solid #F2A90055;border-radius:18px;background:linear-gradient(145deg,#123e5e,#0b263b);color:#F2A900}.yoo-groups-mark svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.yoo-groups-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 9px;border-top:1px solid #ffffff16;border-bottom:1px solid #ffffff16}.yoo-groups-toolbar>span{font-size:9px;letter-spacing:1.2px;font-weight:800;color:#aebfc9}.yoo-groups-toolbar button{border:1px solid #F2A90055;border-radius:999px;padding:10px 15px;background:#ffffff08;color:#FAF3E3;font-size:11px;font-weight:700}.yoo-groups-toolbar button:disabled{opacity:.55}.yoo-groups-empty{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:390px;margin:clamp(55px,12vh,110px) auto 30px;padding:0 20px}.yoo-groups-empty-icon{width:68px;height:68px;display:grid;place-items:center;border:1px solid #D94E3466;border-radius:24px;background:linear-gradient(145deg,#173e59,#10283d);color:#F2A900;box-shadow:0 12px 38px #0003}.yoo-groups-empty-icon svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}.yoo-groups-empty h2{margin:20px 0 8px;font-size:17px;font-weight:700}.yoo-groups-empty p{margin:0;color:#aebfc9;font-size:12px;line-height:1.75}.yoo-groups-status{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:9px 13px;border:1px solid #F2A90030;border-radius:999px;color:#e9c982;font-size:10px}.yoo-groups-status i{width:6px;height:6px;border-radius:50%;background:#F2A900;box-shadow:0 0 10px #F2A900}.yoo-groups-footnote{margin:24px 8px 0;padding-top:15px;border-top:1px solid #ffffff12;text-align:center;color:#8399a8;font-size:10px}
+.yoo-calls-screen{max-width:760px;min-height:calc(100dvh - 145px);margin:0 auto;padding:30px 8px 110px;color:#FAF3E3}
+.yoo-calls-screen[hidden]{display:none!important}
+.yoo-calls-heading{padding:12px 8px 26px}
+.yoo-calls-eyebrow{color:#F2A900;font-size:9px;font-weight:800;letter-spacing:1.8px}
+.yoo-calls-heading h1{margin:9px 0 7px;font-size:27px;letter-spacing:-.6px;font-weight:750}
+.yoo-calls-heading p{max-width:420px;margin:0;color:#aebfc9;font-size:12px;line-height:1.7}
+.yoo-calls-card{padding:22px;border:1px solid rgba(242,169,0,.24);border-radius:22px;background:linear-gradient(145deg,#12314b,#0b1d2c);box-shadow:0 16px 45px #0003}
+.yoo-calls-label{display:block;margin-bottom:9px;color:#F2A900;font-size:9px;font-weight:800;letter-spacing:1.4px}
+.yoo-calls-card>strong{display:block;font-size:17px;font-weight:700}
+.yoo-calls-card>p{margin:8px 0 20px;color:#aebfc9;font-size:12px;line-height:1.6}
+.yoo-calls-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yoo-calls-actions button{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid #F2A90055;border-radius:17px;background:linear-gradient(145deg,#17486a,#0c2a42);color:#FAF3E3}
+.yoo-calls-actions button span{font-size:24px;color:#F2A900}
+.yoo-calls-actions button small{font-size:11px;font-weight:700}
+.yoo-calls-actions button:disabled{opacity:.38;cursor:not-allowed}
+.chat-head-actions{display:none!important}
+@media(max-width:420px){.yoo-calls-screen{padding:24px 6px 100px}.yoo-calls-card{padding:18px}.yoo-calls-actions{gap:8px}}
 </style><link rel="icon" href="logo.svg" type="image/svg+xml">
 </head><body>
-<header class="yoo-top"><div class="yoo-brand"><img src="logo.svg" alt="Emblema original de YootushiiApp"><span data-i18n="app_name">YootushiiApp</span></div><div class="yoo-top-actions"><label for="chatLanguage" class="yoo-language-label" data-i18n="settings.language" style="font-size:10px;color:#FAF3E3">Idioma</label><select id="chatLanguage" aria-label="Idioma de la aplicación" data-i18n-aria="settings.language" style="max-width:112px;padding:8px 7px;border:1px solid #F2A90066;border-radius:10px;background:#092B45;color:#FAF3E3;font:inherit;font-size:11px"><option value="es">Español</option><option value="en">English</option><option value="guc">Wayuunaiki</option></select><a class="yoo-icon-button" href="diccionario.html" aria-label="Abrir diccionario Wayuunaiki" title="Diccionario Wayuunaiki" style="text-decoration:none;display:grid;place-items:center">文</a><button id="chatTopCameraButton" class="yoo-icon-button" type="button" aria-label="Abrir cámara" title="Cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.5-2h7l1.5 2h3v10H4z"/><circle cx="12" cy="13.5" r="3.2"/></svg></button><button id="chatMoreButton" class="yoo-icon-button" type="button" aria-label="Más opciones" aria-expanded="false" title="Más opciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/></svg></button><span id="sessionLabel" hidden>Comprobando sesión…</span><button id="exitChat" type="button" hidden>Salir</button></div></header>
+<header class="yoo-top"><div class="yoo-brand"><img src="logo.svg" alt="Emblema original de YootushiiApp"><span data-i18n="app_name">YootushiiApp</span></div><div class="yoo-top-actions"><label for="chatLanguage" class="yoo-language-label" data-i18n="settings.language" style="font-size:10px;color:#FAF3E3">Idioma</label><select id="chatLanguage" aria-label="Idioma de la aplicación" data-i18n-aria="settings.language" style="max-width:112px;padding:8px 7px;border:1px solid #F2A90066;border-radius:10px;background:#092B45;color:#FAF3E3;font:inherit;font-size:11px"><option value="es">Español</option><option value="en">English</option><option value="guc">Wayuunaiki</option><option value="ar">Árabe</option></select><a class="yoo-icon-button" href="diccionario.html" aria-label="Abrir diccionario Wayuunaiki" title="Diccionario Wayuunaiki" style="text-decoration:none;display:grid;place-items:center">文</a><button id="chatTopCameraButton" class="yoo-icon-button" type="button" aria-label="Abrir cámara" title="Cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.5-2h7l1.5 2h3v10H4z"/><circle cx="12" cy="13.5" r="3.2"/></svg></button><button id="chatMoreButton" class="yoo-icon-button" type="button" aria-label="Más opciones" aria-expanded="false" title="Más opciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/></svg></button><span id="sessionLabel" hidden>Comprobando sesión…</span><button id="exitChat" type="button" hidden>Salir</button></div></header>
 <main class="yoo-main">
 <section id="authGate" class="yoo-gate" hidden><h1 data-i18n="chat_screen.login_required">Inicia sesión para entrar al chat</h1><p data-i18n="chat_screen.login_description">La mensajería está protegida y solo se abre con una cuenta autenticada.</p><a href="auth.html" data-i18n="auth.back_access">Ir al acceso</a> <a href="./" data-i18n="auth.back_home">Volver al inicio</a></section>
 <section id="chatError" class="yoo-gate" hidden><h1 data-i18n="errors_and_alerts.chat_start_failed">No se pudo iniciar el chat</h1><p id="chatErrorText"></p><a href="./">Volver al inicio</a></section>
@@ -155,6 +172,22 @@ body{font-family:Inter,"Aptos","Segoe UI",Roboto,Arial,sans-serif;letter-spacing
     <p class="yoo-group-safety-note" data-i18n="groups_screen.safety_note">El acceso y el envío se habilitarán después de validar los permisos de cada participante.</p>
   </section>
   <p class="yoo-groups-footnote">Tus conversaciones individuales siguen funcionando por separado.</p>
+</section>
+<section id="callsScreen" class="yoo-calls-screen" hidden aria-labelledby="callsTitle">
+  <div class="yoo-calls-heading">
+    <span class="yoo-calls-eyebrow">YOOTUSHII · CONEXIÓN</span>
+    <h1 id="callsTitle" data-i18n="tabs.calls">Llamadas</h1>
+    <p>Un espacio independiente para iniciar llamadas de voz y videollamadas.</p>
+  </div>
+  <div class="yoo-calls-card">
+    <span class="yoo-calls-label">CONTACTO SELECCIONADO</span>
+    <strong id="callsTargetName">Ningún contacto seleccionado</strong>
+    <p id="callsTargetHint">Primero abre la conversación de la persona a la que quieres llamar.</p>
+    <div class="yoo-calls-actions">
+      <button id="callsAudioButton" type="button" disabled><span aria-hidden="true">☎</span><small>Llamada de voz</small></button>
+      <button id="callsVideoButton" type="button" disabled><span aria-hidden="true">▣</span><small>Videollamada</small></button>
+    </div>
+  </div>
 </section>
 <section id="chatSection">
       <div class="section">
@@ -222,6 +255,6 @@ body{font-family:Inter,"Aptos","Segoe UI",Roboto,Arial,sans-serif;letter-spacing
 <a class="active" id="chatTabButton" href="#chatContactsList" aria-label="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 3z"/><path d="M8 9h8M8 13h5"/></svg><small data-i18n="tabs.chats">Chats</small></a>
 <button type="button" disabled aria-label="Novedades"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><small data-i18n="tabs.status">Novedades</small></button>
 <button type="button" id="groupsTabButton" aria-label="Grupos" aria-controls="groupsScreen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 19c.4-3 2.3-4.7 5.5-4.7s5.1 1.7 5.5 4.7M14.5 15c3.4-.8 5.6.7 6 3.4"/></svg><small data-i18n="tabs.groups">Grupos</small></button>
-<button type="button" disabled aria-label="Llamadas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.8 10 7l-2 2.2a14 14 0 0 0 6.8 6.8l2.2-2 3.2 3c.4.4.4 1 0 1.4l-1.7 1.7c-.7.7-1.7 1-2.7.7A18.5 18.5 0 0 1 3.2 9.1c-.3-1 .0-2 .7-2.7l1.7-1.7c.4-.4 1-.4 1.4 0Z"/></svg><small data-i18n="tabs.calls">Llamadas</small></button>
+<button type="button" id="callsTabButton" aria-label="Llamadas" aria-controls="callsScreen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.8 10 7l-2 2.2a14 14 0 0 0 6.8 6.8l2.2-2 3.2 3c.4.4.4 1 0 1.4l-1.7 1.7c-.7.7-1.7 1-2.7.7A18.5 18.5 0 0 1 3.2 9.1c-.3-1 .0-2 .7-2.7l1.7-1.7c.4-.4 1-.4 1.4 0Z"/></svg><small data-i18n="tabs.calls">Llamadas</small></button>
 <button id="yooAddContactButton" type="button" aria-label="Añadir contacto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.4-3 2.3-4.7 5.5-4.7s5.1 1.7 5.5 4.7M18 8v7M14.5 11.5h7"/></svg><small data-i18n="labels.add">Añadir</small></button>
-</nav><script src="languageManager.js"></script><script src="legacy-extraction/yootushii-supabase-config.js"></script><script type="module" src="yootushii-chat-bootstrap.js"></script></body></html>
+</nav><script src="languageManager.js?v=20261213-languages-calls"></script><script src="legacy-extraction/yootushii-supabase-config.js"></script><script type="module" src="yootushii-chat-bootstrap.js"></script></body></html>

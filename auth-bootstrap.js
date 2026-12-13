@@ -21,7 +21,7 @@ function setMode(mode){
 }
 function sessionChanged(session,event){
  if(event==="PASSWORD_RECOVERY"){setMode("update");return;}
- if(session?.user){$("title").textContent="¡Bienvenido a YootushiiApp!";$("intro").textContent="Tu sesión está activa con la identidad compartida de Supabase.";formIds.forEach(id=>$(id).hidden=true);$("mode").hidden=true;$("forgot").hidden=true;inform("Sesión iniciada: "+(session.user.email||"cuenta activa"));return;}
+ if(session?.user){$("title").textContent="¡Bienvenido a YootushiiApp!";$("intro").textContent="Tu sesión está activa con la identidad compartida de Supabase.";$("logout").hidden=false;formIds.forEach(id=>$(id).hidden=true);$("mode").hidden=true;$("forgot").hidden=true;inform("Sesión iniciada: "+(session.user.email||"cuenta activa"));return;}
 }
 function friendly(error){
  const msg=String(error?.message||"No se pudo completar la solicitud.");
@@ -37,6 +37,7 @@ $("reset").addEventListener("submit",e=>{e.preventDefault();run(async()=>{await 
 $("update").addEventListener("submit",e=>{e.preventDefault();run(async()=>{await auth.updatePassword($("updatedPassword").value);history.replaceState({},document.title,appUrl);setMode("login");inform("Contraseña actualizada. Ya puedes iniciar sesión.");});});
 $("mode").addEventListener("click",()=>setMode(currentMode==="signup"?"login":"signup"));
 $("forgot").addEventListener("click",()=>setMode("reset"));
+$("logout").addEventListener("click",()=>run(async()=>{await auth.signOut();$("logout").hidden=true;setMode("login");inform("Sesión cerrada correctamente.");}));
 async function boot(){
  if(!config?.url||!config?.publishableKey||!adapterFactory?.create)throw new Error("Falta la configuración pública de Supabase.");
  const supabase=createClient(config.url,config.publishableKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,flowType:"pkce"}});

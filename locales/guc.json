@@ -50,7 +50,9 @@
     "remove_member": "Ajuittaa wayuu",
     "admin": "Laülaa",
     "exit_group": "O'unaa sünainjee outkajawaa",
-    "group_info": "Kasachiki outkajawaa"
+    "group_info": "Kasachiki outkajawaa",
+    "title": "Outkajawaa",
+    "create_group": "Outkajawaa jeketü"
   },
   "calls_screen": {
     "voice_call": "Aashajawaa",
@@ -94,5 +96,8 @@
     "done": "Aja'ttüsü",
     "loading": "Achajawaa..."
   },
-  "_notice": "Catálogo provisional incorporado desde materiales aportados por el usuario. Las variantes recibidas para welcome_title, online, typing y thanks difieren entre sí; se seleccionó la variante del catálogo JSON más completo. Validar con hablantes competentes antes de publicar."
+  "_notice": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español. Catálogo provisional elaborado con materiales aportados; las variantes lingüísticas deben validarse con hablantes competentes antes de considerarse definitivas.",
+  "menu": {
+    "language_note": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español."
+  }
 }

@@ -283,3 +283,43 @@ test("groups UI module loads only after authenticated chat runtime and never ope
   assert.ok(!groupsUi.includes("vanluc_create_group"));
   assert.ok(!groupsUi.includes("vanluc_list_my_groups"));
 });
+
+
+test("group conversation shell is separate, has no direct-call controls and keeps sending disabled", () => {
+  const screen = html.match(/<section id="groupsConversationScreen"[\\s\\S]*?<\\/section>/);
+  assert.ok(screen, "Debe existir una pantalla independiente de conversación grupal");
+  assert.ok(screen[0].includes('id="groupsMessages"'));
+  assert.ok(screen[0].includes('id="groupsParticipantsList"'));
+  assert.ok(screen[0].includes('id="groupsBackButton"'));
+  assert.ok(screen[0].includes('id="groupsParticipantsButton"'));
+  assert.ok(screen[0].includes('id="groupsComposeInput"') && /id="groupsComposeInput"[^>]*disabled/.test(screen[0]));
+  assert.ok(screen[0].includes('id="groupsSendButton"') && /id="groupsSendButton"[^>]*disabled/.test(screen[0]));
+  assert.ok(!screen[0].includes("chatAudioCallButton"));
+  assert.ok(!screen[0].includes("chatVideoCallButton"));
+  assert.ok(bootstrap.includes('groupsBackButton?.addEventListener("click"'));
+  assert.ok(bootstrap.includes('groupsInfoButton?.addEventListener("click"'));
+});
+
+test("group conversation helper opens only with an identified group and closes locally", () => {
+  const source = fs.readFileSync("legacy-extraction/groups-ui.js", "utf8");
+  const fakeWindow = { location: { href: "https://yootushii.example/chat.html" } };
+  vm.runInNewContext(source, { window: fakeWindow, URL, Map, Object, Array, Date, Number, String });
+  const ui = fakeWindow.YootushiiGroupsUI;
+  const list = { hidden: false };
+  const conversation = { hidden: true, dataset: {} };
+  const title = { textContent: "" };
+  const meta = { textContent: "" };
+  const participants = { replaceChildren() {}, appendChild() {} };
+  const messages = { replaceChildren() {}, appendChild() {} };
+  const elements = { list, conversation, title, meta, participants, messages };
+  assert.equal(ui.openConversation(elements, {}, [], [], {}, "me", null), false);
+  assert.equal(list.hidden, false);
+  assert.equal(ui.openConversation(elements, { id: "group-1", title: "Familia" }, [], [], {}, "me", null), true);
+  assert.equal(title.textContent, "Familia");
+  assert.equal(conversation.dataset.groupId, "group-1");
+  assert.equal(list.hidden, true);
+  assert.equal(conversation.hidden, false);
+  assert.equal(ui.closeConversation(elements), true);
+  assert.equal(list.hidden, false);
+  assert.equal(conversation.hidden, true);
+});

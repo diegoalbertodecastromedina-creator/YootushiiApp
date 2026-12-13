@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const supported = ["es", "en", "guc"];
+  const supported = ["es", "en", "guc", "ar"];
   const catalogs = Object.create(null);
   const listeners = new Set();
   let current = "es";
@@ -58,11 +58,34 @@
     if (node.matches("[data-i18n-alt]")) node.setAttribute("alt", attributeForNode(node, node.dataset.i18nAlt, "alt", "i18nAltFallback"));
   }
 
+  function ensureLanguageOptions() {
+    document.querySelectorAll("#authLanguage,#chatLanguage,#homeLanguage,#dictionaryLanguage").forEach(function (select) {
+      if (!select.querySelector('option[value="ar"]')) {
+        const option = document.createElement("option");
+        option.value = "ar";
+        option.textContent = "العربية";
+        select.appendChild(option);
+      }
+    });
+  }
+
+  function applyDirection() {
+    const rtl = current === "ar";
+    document.documentElement.lang = current;
+    document.documentElement.dir = rtl ? "rtl" : "ltr";
+    document.body.classList.toggle("yoo-rtl", rtl);
+    document.querySelectorAll(".yoo-top,.yoo-main,.yoo-bottom-nav,.card,.page,header,main,footer").forEach(function (element) {
+      if (element.closest("svg")) return;
+      element.dir = rtl ? "rtl" : "ltr";
+    });
+  }
+
   function apply(root) {
     const target = root && root.querySelectorAll ? root : document;
     if (target.nodeType === 1) translateNode(target);
     target.querySelectorAll("[data-i18n],[data-i18n-placeholder],[data-i18n-title],[data-i18n-aria],[data-i18n-value],[data-i18n-alt]").forEach(translateNode);
-    document.documentElement.lang = current;
+    ensureLanguageOptions();
+    applyDirection();
     document.querySelectorAll("#authLanguage,#chatLanguage,#homeLanguage,#dictionaryLanguage").forEach(function (select) {
       if (select.value !== current) select.value = current;
     });
@@ -92,6 +115,10 @@
       load("guc").catch(function (error) {
         console.warn("[Yootushii idioma Wayuunaiki]", error);
         catalogs.guc = {};
+      }),
+      load("ar").catch(function (error) {
+        console.warn("[Yootushii idioma árabe]", error);
+        catalogs.ar = {};
       })
     ]);
     let saved = "es";
@@ -120,7 +147,8 @@
       return [
         { code: "es", label: "Español" },
         { code: "en", label: "English" },
-        { code: "guc", label: "Wayuunaiki" }
+        { code: "guc", label: "Wayuunaiki" },
+        { code: "ar", label: "العربية" }
       ];
     },
     subscribe: function (callback) {

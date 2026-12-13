@@ -27,7 +27,7 @@
     const selected = readPath(catalogs[current] || {}, path);
     if (typeof selected === "string" && selected.trim()) return selected;
     const fallback = readPath(catalogs.es || {}, path);
-    return typeof fallback === "string" && fallback.trim() ? fallback : path;
+    return typeof fallback === "string" && fallback.trim() ? fallback : undefined;
   }
 
   function valueForNode(node, key, fallbackProperty) {

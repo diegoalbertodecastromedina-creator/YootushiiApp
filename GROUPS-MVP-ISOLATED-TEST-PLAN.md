@@ -59,6 +59,8 @@ El borrador se alineó para aceptar **1–49 contactos adicionales**, es decir, 
 - Un miembro actual puede consultar y enviar mensajes; un no-miembro y un miembro retirado no pueden leer ni insertar mensajes.
 - Realtime entrega nuevos mensajes a los miembros autorizados; al retirar a un usuario, probar la sesión ya abierta y la reconexión/renovación.
 - En adjuntos, comprobar lectura y carga en `vanluc-chat-media` para miembro actual, no-miembro y miembro retirado. Si Storage no autoriza grupos correctamente, mantener adjuntos de grupo desactivados; no abrir el bucket ni ampliar políticas de forma general.
+- Verificar el formato de ruta `<user_id>/<conversation_id>/<archivo>`: la política actual de INSERT comprueba el primer segmento contra `auth.uid()` y el segundo contra una membresía vigente; SELECT comprueba la membresía usando el segundo segmento. Confirmar estas condiciones con JWT reales, no solo inspección de políticas.
+- Probar un archivo de grupo con URL firmada ya emitida antes de retirar al miembro: la política evita nuevas autorizaciones después de la retirada, pero una URL firmada previa puede seguir siendo válida hasta expirar. El runtime actual solicita 3600 segundos; medir el riesgo y decidir una duración menor antes de activar grupos. No afirmar revocación instantánea.
 - La apertura de un grupo no invoca `vanluc_get_chat_peer()`, ni muestra ni activa llamadas de audio/vídeo directas.
 - Cambiar rápidamente entre un chat directo y un grupo no mezcla mensajes, participantes, canales Realtime ni estados de carga.
 

@@ -102,6 +102,7 @@ async function start() {
     groupsTabButton?.classList.remove("active");
     groupsTabButton?.setAttribute("aria-pressed","false");
     chatTabButton?.classList.add("active");
+    chatTabButton?.setAttribute("aria-pressed","true");
   };
   const showGroupsTab = () => {
     if (!groupsScreen) return;
@@ -110,7 +111,7 @@ async function start() {
     chatTabButton?.classList.remove("active");
     groupsTabButton?.classList.add("active");
     groupsTabButton?.setAttribute("aria-pressed","true");
-    window.scrollTo({top:0,behavior:"instant"});
+    window.scrollTo({top:0,behavior:"auto"});
   };
   groupsTabButton?.addEventListener("click", showGroupsTab);
   chatTabButton?.addEventListener("click", (event) => { event.preventDefault(); showChatTab(); });

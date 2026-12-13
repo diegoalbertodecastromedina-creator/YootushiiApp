@@ -102,29 +102,62 @@ async function start() {
     syncEmoji();
   }
 
-  // Navegación entre Chats y la nueva pantalla de Grupos (sin llamadas al backend).
+  // Navegación independiente entre Chats, Grupos y Llamadas.
   const groupsTabButton = document.getElementById("groupsTabButton");
   const chatTabButton = document.getElementById("chatTabButton");
+  const callsTabButton = document.getElementById("callsTabButton");
   const groupsScreen = document.getElementById("groupsScreen");
+  const callsScreen = document.getElementById("callsScreen");
+  const callsTargetName = document.getElementById("callsTargetName");
+  const callsTargetHint = document.getElementById("callsTargetHint");
+  const callsAudioButton = document.getElementById("callsAudioButton");
+  const callsVideoButton = document.getElementById("callsVideoButton");
+  const syncCallsTarget = () => {
+    const target = window.YootushiiGetActiveCallTarget?.() || "";
+    if (callsTargetName) callsTargetName.textContent = target || "Ningún contacto seleccionado";
+    if (callsTargetHint) callsTargetHint.textContent = target
+      ? "Puedes llamar o iniciar una videollamada con este contacto."
+      : "Primero abre la conversación de la persona a la que quieres llamar y vuelve aquí.";
+    [callsAudioButton,callsVideoButton].forEach(button => { if (button) button.disabled = !target; });
+  };
+  const clearTabStates = () => {
+    [chatTabButton,groupsTabButton,callsTabButton].forEach(button => {
+      button?.classList.remove("active");
+      button?.setAttribute("aria-pressed","false");
+    });
+  };
   const showChatTab = () => {
     if (groupsScreen) groupsScreen.hidden = true;
+    if (callsScreen) callsScreen.hidden = true;
     chatSection.hidden = false;
-    groupsTabButton?.classList.remove("active");
-    groupsTabButton?.setAttribute("aria-pressed","false");
+    clearTabStates();
     chatTabButton?.classList.add("active");
     chatTabButton?.setAttribute("aria-pressed","true");
   };
   const showGroupsTab = () => {
     if (!groupsScreen) return;
     chatSection.hidden = true;
+    if (callsScreen) callsScreen.hidden = true;
     groupsScreen.hidden = false;
-    chatTabButton?.classList.remove("active");
-    chatTabButton?.setAttribute("aria-pressed","false");
+    clearTabStates();
     groupsTabButton?.classList.add("active");
     groupsTabButton?.setAttribute("aria-pressed","true");
     window.scrollTo({top:0,behavior:"auto"});
   };
+  const showCallsTab = () => {
+    chatSection.hidden = true;
+    if (groupsScreen) groupsScreen.hidden = true;
+    if (callsScreen) callsScreen.hidden = false;
+    clearTabStates();
+    callsTabButton?.classList.add("active");
+    callsTabButton?.setAttribute("aria-pressed","true");
+    syncCallsTarget();
+    window.scrollTo({top:0,behavior:"auto"});
+  };
   groupsTabButton?.addEventListener("click", showGroupsTab);
+  callsTabButton?.addEventListener("click", showCallsTab);
+  callsAudioButton?.addEventListener("click", () => window.YootushiiStartCall?.("audio"));
+  callsVideoButton?.addEventListener("click", () => window.YootushiiStartCall?.("video"));
 
   // El botón Atrás cierra únicamente la vista grupal local; no consulta ni modifica el backend.
   const groupsBackButton = document.getElementById("groupsBackButton");

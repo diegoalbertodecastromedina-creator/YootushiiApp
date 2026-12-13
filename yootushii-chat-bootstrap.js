@@ -3,6 +3,11 @@ const config = window.YootushiiSupabaseConfig;
 const gate = document.getElementById("authGate");
 const errorPanel = document.getElementById("chatError");
 const errorText = document.getElementById("chatErrorText");
+const chatTr = key => window.YootushiiI18n?.t(key) || key;
+const wayuuNotice = document.getElementById("chatWayuuNotice");
+function syncChatLanguage(code) {
+  if (wayuuNotice) wayuuNotice.hidden = code !== "guc";
+}
 const chatSection = document.getElementById("chatSection");
 const sessionLabel = document.getElementById("sessionLabel");
 const exitButton = document.getElementById("exitChat");
@@ -111,12 +116,15 @@ async function start() {
   const callsVideoButton = document.getElementById("callsVideoButton");
   const syncCallsTarget = () => {
     const target = window.YootushiiGetActiveCallTarget?.() || "";
-    if (callsTargetName) callsTargetName.textContent = target || "Ningún contacto seleccionado";
+    if (callsTargetName) callsTargetName.textContent = target || chatTr("calls_screen.none_selected");
     if (callsTargetHint) callsTargetHint.textContent = target
-      ? "Puedes llamar o iniciar una videollamada con este contacto."
-      : "Primero abre la conversación de la persona a la que quieres llamar y vuelve aquí.";
+      ? chatTr("calls_screen.can_call_hint")
+      : chatTr("calls_screen.select_contact_hint");
     [callsAudioButton,callsVideoButton].forEach(button => { if (button) button.disabled = !target; });
   };
+  window.YootushiiI18n?.subscribe(function (code) { syncChatLanguage(code); syncCallsTarget(); });
+  syncChatLanguage(window.YootushiiI18n?.getLanguage() || "es");
+  syncCallsTarget();
   const clearTabStates = () => {
     [chatTabButton,groupsTabButton,callsTabButton].forEach(button => {
       button?.classList.remove("active");

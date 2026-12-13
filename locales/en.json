@@ -320,7 +320,11 @@
     "record_voice": "Record voice note",
     "stop_recording": "Stop recording",
     "discarding_recording": "Discarding recording...",
-    "processing_voice": "Processing voice note..."
+    "processing_voice": "Processing voice note...",
+    "messages_load_failed": "Could not load messages: ",
+    "messaging_unavailable": "Messaging is not enabled for this account yet. Contact support.",
+    "file_send_failed": "Could not send the file: ",
+    "check_connection_storage": "check your connection and storage permissions."
   },
   "room": {
     "title": "CHAT APPEARANCE",
@@ -460,6 +464,26 @@
   },
   "contacts": {
     "accept": "ACCEPT",
-    "reject": "DECLINE"
+    "reject": "DECLINE",
+    "photo_of": "Photo of ",
+    "contact": "contact",
+    "open": "OPEN",
+    "open_chat_failed": "Could not open chat: ",
+    "public_handle": "Your public username is @",
+    "no_handle": "You don't have a username yet. Create one so others can find you.",
+    "handle_saved": "Username saved: @",
+    "requests_load_failed": "Could not load requests. Run the contacts setup in Supabase.",
+    "accept_failed": "Could not accept: ",
+    "accepted": "Contact accepted. You can now message each other and call when calling is enabled.",
+    "reject_failed": "Could not decline: ",
+    "rejected": "Request declined.",
+    "search_min_chars": "Enter at least 2 characters to search.",
+    "search_failed": "Could not search: ",
+    "open_chat": "OPEN CHAT",
+    "request_sent": "Request sent. You can chat when the other person accepts it.",
+    "request_sent_label": "REQUEST SENT",
+    "view_request": "VIEW REQUEST",
+    "request": "REQUEST",
+    "sending": "SENDING..."
   }
 }

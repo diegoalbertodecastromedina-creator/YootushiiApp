@@ -224,3 +224,12 @@ test("groups screen is isolated from direct conversations and starts safely disa
   assert.ok(!bootstrap.includes('rpc("vanluc_create_group"'));
   assert.ok(!bootstrap.includes('rpc("vanluc_list_my_groups"'));
 });
+
+
+test("chat and groups navigation updates accessible selected state and uses supported scrolling", () => {
+  assert.ok(bootstrap.includes('chatTabButton?.setAttribute("aria-pressed","true")'));
+  assert.ok(bootstrap.includes('groupsTabButton?.setAttribute("aria-pressed","true")'));
+  assert.ok(bootstrap.includes('chatTabButton?.setAttribute("aria-pressed","false")'));
+  assert.ok(bootstrap.includes('window.scrollTo({top:0,behavior:"auto"})'));
+  assert.ok(!bootstrap.includes('behavior:"instant"'));
+});

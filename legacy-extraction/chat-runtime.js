@@ -481,13 +481,34 @@
         menu.setAttribute("aria-label","Opciones de YootushiiApp");
         menu.style.cssText = "position:fixed;z-index:950;top:calc(66px + env(safe-area-inset-top));right:10px;width:min( min(340px, calc(100vw - 20px)), 340px);max-height:calc(100dvh - 92px);overflow:auto;padding:14px;border:1px solid rgba(242,169,0,.42);border-radius:20px;background:linear-gradient(155deg,#12314B,#071827 78%);box-shadow:0 18px 54px #000c;color:#FAF3E3";
         const style=document.createElement("style");
-        style.textContent="#vanlucChatMoreMenu .yoo-menu-eyebrow{display:block;color:#F2A900;font-size:10px;font-weight:900;letter-spacing:2px;margin:2px 0 8px}#vanlucChatMoreMenu .yoo-menu-title{font-size:18px;font-weight:900;margin:0 0 12px}#vanlucChatMoreMenu .yoo-menu-list{display:grid;gap:7px}#vanlucChatMoreMenu button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff09;color:#FAF3E3;font:inherit;font-size:13px;font-weight:750}#vanlucChatMoreMenu button:active{background:#D94E3433}#vanlucChatMoreMenu button .yoo-menu-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#F2A90018;color:#F2A900;font-size:16px}#vanlucChatMoreMenu button .yoo-menu-copy{display:grid;gap:2px}#vanlucChatMoreMenu button small{font-size:10px;font-weight:500;color:#a9c0cf}#vanlucChatMoreMenu .yoo-menu-back{margin-bottom:12px;border-color:#F2A90035;color:#F2A900}#vanlucChatMoreMenu .yoo-menu-foot{margin:12px 2px 0;color:#8fa9b9;font-size:10px;line-height:1.5}";
+        style.textContent="#vanlucChatMoreMenu .yoo-menu-eyebrow{display:block;color:#F2A900;font-size:10px;font-weight:900;letter-spacing:2px;margin:2px 0 8px}#vanlucChatMoreMenu .yoo-menu-title{font-size:18px;font-weight:900;margin:0 0 12px}#vanlucChatMoreMenu .yoo-menu-list{display:grid;gap:7px}#vanlucChatMoreMenu .yoo-menu-icon svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#vanlucChatMoreMenu button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff09;color:#FAF3E3;font:inherit;font-size:13px;font-weight:750}#vanlucChatMoreMenu button:active{background:#D94E3433}#vanlucChatMoreMenu button .yoo-menu-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:50%;background:#F2A90018;color:#F2A900}#vanlucChatMoreMenu button .yoo-menu-copy{display:grid;gap:2px}#vanlucChatMoreMenu button small{font-size:10px;font-weight:500;color:#a9c0cf}#vanlucChatMoreMenu .yoo-menu-back{margin-bottom:12px;border-color:#F2A90035;color:#F2A900}#vanlucChatMoreMenu .yoo-menu-foot{margin:12px 2px 0;color:#8fa9b9;font-size:10px;line-height:1.5}";
         menu.appendChild(style);
         const tr=(key,fallback)=>window.YootushiiI18n?.t(key)||fallback;
+        const menuIconPaths={
+          "☰":'<path d="M4 5.5h16v11H9l-5 3z"/><path d="M8 9h8M8 13h5"/>',
+          "◈":'<path d="M12 3 20 7v5c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V7z"/><path d="m9 12 2 2 4-4"/>',
+          "◎":'<circle cx="12" cy="8" r="3.2"/><path d="M5 20c.5-3.2 2.8-5 7-5s6.5 1.8 7 5"/>',
+          "♧":'<path d="M18 9a6 6 0 0 0-12 0c0 7-2 7-2 8h16c0-1-2-1-2-8"/><path d="M10 21h4"/>',
+          "文":'<circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
+          "✦":'<path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+          "⌕":'<circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+          "↓":'<path d="M12 3v13M7 11l5 5 5-5M4 21h16"/>',
+          "⊘":'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
+          "◷":'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+          "＠":'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M15.5 12v2a2 2 0 0 0 4 0v-2"/>',
+          "⌑":'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
+          "☎":'<path d="M7 3.8 10 7l-2 2.2a14 14 0 0 0 6.8 6.8l2.2-2 3.2 3c.4.4.4 1 0 1.4l-1.7 1.7c-.7.7-1.7 1-2.7.7A18.5 18.5 0 0 1 3.2 9.1c-.3-1 0-2 .7-2.7l1.7-1.7c.4-.4 1-.4 1.4 0Z"/>',
+          "⌘":'<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/><path d="M10 7h4M7 10v4M17 10v4M10 17h4"/>',
+          "盾":'<path d="M12 3 20 6v6c0 4.2-3.1 7.3-8 9-4.9-1.7-8-4.8-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+          "↪":'<path d="M10 7 15 12l-5 5"/><path d="M15 12H4"/><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/>',
+          "default":'<circle cx="12" cy="12" r="7"/>'
+        };
+        const menuIconSvg=(key)=>'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(menuIconPaths[key]||menuIconPaths.default)+'</svg>';
         const renderHome=()=>{
           menu.querySelector(".yoo-menu-content")?.remove();
           const content=document.createElement("div");content.className="yoo-menu-content";
           content.innerHTML='<span class="yoo-menu-eyebrow">YOOTUSHIIAPP · AJUSTES</span><h3 class="yoo-menu-title">'+tr("menu.home_title","¿Qué quieres hacer?")+'</h3><div class="yoo-menu-list"><button data-page="chat"><span class="yoo-menu-icon">☰</span><span class="yoo-menu-copy">'+tr("menu.chats","Chats y conversación")+'<small>'+tr("menu.chats_hint","Buscar mensajes y personalizar la sala")+'</small></span></button><button data-page="privacy"><span class="yoo-menu-icon">◈</span><span class="yoo-menu-copy">'+tr("menu.privacy","Privacidad")+'<small>'+tr("menu.privacy_hint","Controles de seguridad y mensajes")+'</small></span></button><button data-page="account"><span class="yoo-menu-icon">◎</span><span class="yoo-menu-copy">'+tr("menu.account","Cuenta")+'<small>'+tr("menu.account_hint","Identidad, acceso y sesión")+'</small></span></button><button data-page="notifications"><span class="yoo-menu-icon">♧</span><span class="yoo-menu-copy">'+tr("settings.notifications","Notificaciones")+'<small>'+tr("menu.notifications_hint","Avisos de mensajes y llamadas")+'</small></span></button><button data-page="language"><span class="yoo-menu-icon">文</span><span class="yoo-menu-copy">'+tr("settings.language","Idioma")+'<small>'+tr("menu.language_hint","Elige el idioma de la aplicación")+'</small></span></button><button data-page="updates"><span class="yoo-menu-icon">✦</span><span class="yoo-menu-copy">'+tr("menu.updates","Actualizaciones")+'<small>'+tr("menu.updates_hint","Novedades de YootushiiApp")+'</small></span></button></div><p class="yoo-menu-foot">'+tr("menu.language_note","Wayuunaiki está en revisión comunitaria; lo no traducido aparece en español.")+'</p>';
+          content.querySelectorAll(".yoo-menu-icon").forEach(node=>{const key=node.textContent.trim();node.innerHTML=menuIconSvg(key);});
           menu.appendChild(content);
         };
         const renderPage=(page)=>{
@@ -518,7 +539,7 @@
           const list=document.createElement("div");list.className="yoo-menu-list";
           data.items.forEach(([action,icon,label,description])=>{
             const button=document.createElement("button");button.type="button";button.dataset.action=action;
-            const glyph=document.createElement("span");glyph.className="yoo-menu-icon";glyph.textContent=icon;
+            const glyph=document.createElement("span");glyph.className="yoo-menu-icon";glyph.innerHTML=menuIconSvg(icon);
             const copy=document.createElement("span");copy.className="yoo-menu-copy";
             const name=document.createElement("span");name.textContent=label;
             const hint=document.createElement("small");hint.textContent=description;
@@ -527,6 +548,7 @@
           content.appendChild(list);menu.appendChild(content);
         };
         renderHome();document.body.appendChild(menu);chatMoreButton.setAttribute("aria-expanded","true");
+        menu.setAttribute("aria-modal","true");
         menu.addEventListener("click",function(event){
           const page=event.target.closest("[data-page]")?.dataset.page;
           if(page){renderPage(page);return;}
@@ -555,7 +577,10 @@
           };
           const message=messages[action];if(message)chatShowActionDialog(message[0],message[1]);
         });
-        const dismiss=function(event){if(!menu.contains(event.target)&&event.target!==chatMoreButton){menu.remove();document.removeEventListener("click",dismiss);chatMoreButton.setAttribute("aria-expanded","false");}};
+        const dismiss=function(event){if(!menu.contains(event.target)&&event.target!==chatMoreButton){menu.remove();document.removeEventListener("click",dismiss);document.removeEventListener("keydown",closeOnEscape);chatMoreButton.setAttribute("aria-expanded","false");}};
+        const closeOnEscape=function(event){if(event.key==="Escape"){menu.remove();document.removeEventListener("click",dismiss);document.removeEventListener("keydown",closeOnEscape);chatMoreButton.setAttribute("aria-expanded","false");chatMoreButton.focus();}};
+        document.addEventListener("keydown",closeOnEscape);
+        menu.querySelector("button")?.focus();
         setTimeout(()=>document.addEventListener("click",dismiss),0);
       });
       async function chatOpenConversation(conversationId, title) {

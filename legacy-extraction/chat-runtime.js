@@ -159,7 +159,7 @@
         const token = ++chatLoadToken;
         const result = await supabaseClient.from("vanluc_messages").select("id,conversation_id,sender_id,body,created_at").eq("conversation_id", conversationId).order("created_at", {ascending:true}).limit(100);
         if (token !== chatLoadToken || activeChatId !== conversationId) return;
-        if (result.error) { chatSetStatus("No se pudieron cargar los mensajes: " + result.error.message); return; }
+        if (result.error) { chatSetStatus(chatTranslate("chat_runtime.messages_load_failed","No se pudieron cargar los mensajes: ")+result.error.message); return; }
         chatMessages.replaceChildren();
         if (!result.data || !result.data.length) {
           const empty = document.createElement("p"); empty.className="chat-empty"; empty.textContent=chatTranslate("chat_runtime.first_message_prompt","Esta conversación está lista. ¡Envía el primer mensaje!"); chatMessages.appendChild(empty);
@@ -644,7 +644,7 @@
       async function chatLoadConversations() {
         if (!chatRequireSession()) return;
         const result = await supabaseClient.rpc("vanluc_list_my_conversations");
-        if (result.error) { chatConversationList.textContent = "La mensajería todavía no está habilitada para esta cuenta. Contacta con soporte."; chatSetStatus(result.error.message); return; }
+        if (result.error) { chatConversationList.textContent = chatTranslate("chat_runtime.messaging_unavailable","La mensajería todavía no está habilitada para esta cuenta. Contacta con soporte."); chatSetStatus(result.error.message); return; }
         chatConversationList.replaceChildren();
         if (!result.data || !result.data.length) {
           const empty=document.createElement("p"); empty.className="chat-empty"; empty.textContent=chatTranslate("chat_runtime.no_conversations","Todavía no tienes conversaciones. Busca a alguien arriba."); chatConversationList.appendChild(empty); return;
@@ -704,7 +704,7 @@
           if (contactPhotoUrl) {
             const photo = document.createElement("img");
             photo.src = contactPhotoUrl;
-            photo.alt = "Foto de " + (person.display_name || "contacto");
+            photo.alt = chatTranslate("contacts.photo_of","Foto de ")+(person.display_name||chatTranslate("contacts.contact","contacto"));
             photo.className = "chat-avatar-photo";
             photo.loading = "lazy";
             photo.onerror = function(){ photo.remove(); avatar.textContent = (person.display_name || "V").trim().charAt(0).toUpperCase(); };
@@ -720,7 +720,7 @@
           handle.textContent = person.handle ? "@" + person.handle : "Contacto Yootushii";
           copy.append(name, handle);
           const action = document.createElement("small");
-          action.textContent = "ABRIR";
+          action.textContent = chatTranslate("contacts.open","ABRIR");
           action.style.cssText = "margin-left:auto;color:var(--yellow);font-weight:900";
           button.append(avatar, copy, action);
           button.addEventListener("click", async function() {
@@ -728,7 +728,7 @@
             const started = await supabaseClient.rpc("vanluc_start_direct_chat", {p_target_user_id:person.contact_user_id});
             button.disabled = false;
             if (started.error) {
-              chatSetStatus("No se pudo abrir el chat: " + started.error.message);
+              chatSetStatus(chatTranslate("contacts.open_chat_failed","No se pudo abrir el chat: ")+started.error.message);
               return;
             }
             await chatLoadConversations();
@@ -744,7 +744,7 @@
         const result = await supabaseClient.rpc("vanluc_get_my_handle");
         if (result.error) { chatHandleStatus.textContent = chatTranslate("chat_runtime.handle_failed","No se pudo activar tu identificador. Inténtalo más tarde."); return; }
         chatHandleInput.value = result.data || "";
-        chatHandleStatus.textContent = result.data ? "Tu identificador público es @" + result.data : "Todavía no tienes identificador. Crea uno para que otros puedan encontrarte.";
+        chatHandleStatus.textContent = result.data ? chatTranslate("contacts.public_handle","Tu identificador público es @")+result.data : chatTranslate("contacts.no_handle","Todavía no tienes identificador. Crea uno para que otros puedan encontrarte.");
       }
 
       chatHandleForm.addEventListener("submit", async function(event) {
@@ -761,13 +761,13 @@
         save.disabled = false;
         if (result.error) { chatHandleStatus.textContent = result.error.message; return; }
         chatHandleInput.value = result.data;
-        chatHandleStatus.textContent = "Identificador guardado: @" + result.data;
+        chatHandleStatus.textContent = chatTranslate("contacts.handle_saved","Identificador guardado: @")+result.data;
       });
 
       async function chatLoadContactRequests() {
         if (!chatRequireSession()) return;
         const result = await supabaseClient.rpc("vanluc_list_contact_requests");
-        if (result.error) { chatContactRequests.textContent = "No se pudieron cargar las solicitudes. Ejecuta la configuración de contactos en Supabase."; return; }
+        if (result.error) { chatContactRequests.textContent = chatTranslate("contacts.requests_load_failed","No se pudieron cargar las solicitudes. Ejecuta la configuración de contactos en Supabase."); return; }
         chatContactRequests.replaceChildren();
         if (!result.data || !result.data.length) {
           const empty=document.createElement("p"); empty.className="chat-empty"; empty.textContent=chatTranslate("chat_runtime.no_requests","No tienes solicitudes pendientes."); chatContactRequests.appendChild(empty); return;
@@ -785,16 +785,16 @@
           accept.addEventListener("click",async function(){
             accept.disabled=true;reject.disabled=true;
             const response=await supabaseClient.rpc("vanluc_respond_contact_request",{p_request_id:request.request_id,p_accept:true});
-            if(response.error){chatSetStatus("No se pudo aceptar: "+response.error.message);accept.disabled=false;reject.disabled=false;return;}
-            chatSetStatus("Contacto aceptado. Ya pueden escribirse y llamarse cuando las llamadas estén activadas.");
+            if(response.error){chatSetStatus(chatTranslate("contacts.accept_failed","No se pudo aceptar: ")+response.error.message);accept.disabled=false;reject.disabled=false;return;}
+            chatSetStatus(chatTranslate("contacts.accepted","Contacto aceptado. Ya pueden escribirse y llamarse cuando las llamadas estén activadas."));
             await chatLoadContactRequests(); await chatLoadContacts(); await chatLoadConversations();
             if(chatSearchInput.value.trim().length>=2) chatSearchForm.requestSubmit();
           });
           reject.addEventListener("click",async function(){
             accept.disabled=true;reject.disabled=true;
             const response=await supabaseClient.rpc("vanluc_respond_contact_request",{p_request_id:request.request_id,p_accept:false});
-            if(response.error){chatSetStatus("No se pudo rechazar: "+response.error.message);accept.disabled=false;reject.disabled=false;return;}
-            chatSetStatus("Solicitud rechazada."); await chatLoadContactRequests();
+            if(response.error){chatSetStatus(chatTranslate("contacts.reject_failed","No se pudo rechazar: ")+response.error.message);accept.disabled=false;reject.disabled=false;return;}
+            chatSetStatus(chatTranslate("contacts.rejected","Solicitud rechazada.")); await chatLoadContactRequests();
           });
           actions.append(accept,reject);card.append(avatar,copy,actions);chatContactRequests.appendChild(card);
         });
@@ -804,11 +804,11 @@
         event.preventDefault();
         if (!chatRequireSession()) return;
         const query=chatSearchInput.value.trim();
-        if(query.length<2){chatSetStatus("Escribe al menos 2 caracteres para buscar.");return;}
+        if(query.length<2){chatSetStatus(chatTranslate("contacts.search_min_chars","Escribe al menos 2 caracteres para buscar."));return;}
         chatSearchResults.replaceChildren();
         const loading=document.createElement("p");loading.className="chat-empty";loading.textContent=chatTranslate("chat_runtime.searching_members","Buscando miembros...");chatSearchResults.appendChild(loading);
         const result=await supabaseClient.rpc("vanluc_find_people",{p_query:query});
-        if(result.error){chatSearchResults.textContent="No se pudo buscar: "+result.error.message;return;}
+        if(result.error){chatSearchResults.textContent=chatTranslate("contacts.search_failed","No se pudo buscar: ")+result.error.message;return;}
         chatSearchResults.replaceChildren();
         if(!result.data || !result.data.length){const empty=document.createElement("p");empty.className="chat-empty";empty.textContent=chatTranslate("chat_runtime.no_search_results","No encontramos miembros con ese nombre o identificador.");chatSearchResults.appendChild(empty);return;}
         result.data.forEach(function(person){
@@ -820,7 +820,7 @@
           copy.append(name,handle);
           const action=document.createElement("button");action.type="button";action.className="small-button";action.style.cssText="padding:8px;font-size:9px;margin-left:auto;white-space:nowrap";
           if(person.relationship_status==="contact"){
-            action.textContent="ABRIR CHAT";
+            action.textContent=chatTranslate("contacts.open_chat","ABRIR CHAT");
             action.addEventListener("click",async function(){
               action.disabled=true;
               const started=await supabaseClient.rpc("vanluc_start_direct_chat",{p_target_user_id:person.user_id});
@@ -829,17 +829,17 @@
               await chatLoadConversations();await chatOpenConversation(started.data,person.display_name);chatSetStatus("");
             });
           } else if(person.relationship_status==="outgoing_pending"){
-            action.textContent="SOLICITUD ENVIADA";action.disabled=true;
+            action.textContent=chatTranslate("contacts.request_sent_label","SOLICITUD ENVIADA");action.disabled=true;
           } else if(person.relationship_status==="incoming_pending"){
-            action.textContent="VER SOLICITUD";
+            action.textContent=chatTranslate("contacts.view_request","VER SOLICITUD");
             action.addEventListener("click",function(){chatLoadContactRequests();chatSetStatus("Acepta o rechaza la solicitud en SOLICITUDES RECIBIDAS.");});
           } else {
-            action.textContent="SOLICITAR";
+            action.textContent=chatTranslate("contacts.request","SOLICITAR");
             action.addEventListener("click",async function(){
-              action.disabled=true;action.textContent="ENVIANDO...";
+              action.disabled=true;action.textContent=chatTranslate("contacts.sending","ENVIANDO...");
               const sent=await supabaseClient.rpc("vanluc_send_contact_request",{p_target_user_id:person.user_id});
               if(sent.error){action.disabled=false;action.textContent="SOLICITAR";chatSetStatus(sent.error.message);return;}
-              action.textContent="SOLICITUD ENVIADA";chatSetStatus("Solicitud enviada. Podrás conversar cuando la otra persona la acepte.");
+              action.textContent="SOLICITUD ENVIADA";chatSetStatus(chatTranslate("contacts.request_sent","Solicitud enviada. Podrás conversar cuando la otra persona la acepte."));
             });
           }
           card.append(avatar,copy,action);chatSearchResults.appendChild(card);
@@ -884,7 +884,7 @@
           chatLoadConversations(); chatSetStatus(chatTranslate("chat_runtime.content_sent","Contenido enviado."));
         } catch(error) {
           console.error("VANLUC multimedia:",error);
-          chatSetStatus("No se pudo enviar el archivo: " + (error.message || "comprueba la conexión y los permisos de almacenamiento."));
+          chatSetStatus(chatTranslate("chat_runtime.file_send_failed","No se pudo enviar el archivo: ")+(error.message||chatTranslate("chat_runtime.check_connection_storage","comprueba la conexión y los permisos de almacenamiento.")));
         } finally {
           [chatAttachButton, chatEmojiButton].forEach(function(button){if(button)button.disabled=!activeChatId;});
         }

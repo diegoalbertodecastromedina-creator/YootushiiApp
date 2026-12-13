@@ -2,6 +2,7 @@
   "use strict";
 
   const supported = ["es", "en", "guc", "ar"];
+  const scriptBase = document.currentScript && document.currentScript.src ? new URL(".", document.currentScript.src) : new URL("./", window.location.href);
   const catalogs = Object.create(null);
   const listeners = new Set();
   let current = "es";
@@ -15,7 +16,7 @@
 
   async function load(code) {
     if (catalogs[code]) return catalogs[code];
-    const response = await fetch("locales/" + code + ".json", { cache: "no-cache" });
+    const response = await fetch(new URL("locales/" + code + ".json", scriptBase).href, { cache: "no-store" });
     if (!response.ok) throw new Error("No se pudo cargar el idioma " + code);
     const catalog = await response.json();
     if (!catalog || typeof catalog !== "object") throw new Error("Catálogo de idioma inválido: " + code);
@@ -59,12 +60,19 @@
   }
 
   function ensureLanguageOptions() {
+    const labels = { es: "Español", en: "English", guc: "Wayuunaiki", ar: "العربية" };
     document.querySelectorAll("#authLanguage,#chatLanguage,#homeLanguage,#dictionaryLanguage").forEach(function (select) {
-      if (!select.querySelector('option[value="ar"]')) {
-        const option = document.createElement("option");
-        option.value = "ar";
-        option.textContent = "العربية";
-        select.appendChild(option);
+      supported.forEach(function (code) {
+        if (!select.querySelector('option[value="' + code + '"]')) {
+          const option = document.createElement("option");
+          option.value = code;
+          option.textContent = labels[code];
+          select.appendChild(option);
+        }
+      });
+      if (!select.dataset.yooLanguageBound) {
+        select.addEventListener("change", function () { setLanguage(select.value); });
+        select.dataset.yooLanguageBound = "true";
       }
     });
   }
@@ -117,7 +125,10 @@
       if (next !== "es") await load("es");
     }
     current = next;
-    try { localStorage.setItem("yootushii.language", current); } catch (_) {}
+    try {
+      localStorage.setItem("yootushii.language", current);
+      localStorage.setItem("yootushii.language.updatedAt", String(Date.now()));
+    } catch (_) {}
     apply(document);
     listeners.forEach(function (callback) {
       try { callback(current); } catch (error) { console.error("[Yootushii idioma]", error); }

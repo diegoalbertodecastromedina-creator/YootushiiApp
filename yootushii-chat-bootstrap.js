@@ -40,6 +40,7 @@ async function start() {
   window.openAuth = () => { window.location.href = "auth.html"; };
   sessionLabel.textContent = "Sesión autenticada";
   await loadClassicScript("legacy-extraction/chat-runtime.js");
+  await loadClassicScript("legacy-extraction/groups-ui.js");
 
   // Cámara superior: abre la cámara del dispositivo para adjuntar una foto al chat activo.
   const topCameraButton = document.getElementById("chatTopCameraButton");

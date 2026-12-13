@@ -46,7 +46,7 @@
     translateNode(target.documentElement || target);
     target.querySelectorAll("[data-i18n],[data-i18n-placeholder],[data-i18n-title],[data-i18n-aria],[data-i18n-value],[data-i18n-alt]").forEach(translateNode);
     document.documentElement.lang = current;
-    document.querySelectorAll("#authLanguage,#chatLanguage").forEach(function (select) {
+    document.querySelectorAll("#authLanguage,#chatLanguage,#homeLanguage,#dictionaryLanguage").forEach(function (select) {
       if (select.value !== current) select.value = current;
     });
   }

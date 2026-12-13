@@ -34,7 +34,7 @@
 :root{--yoo-terracotta:#D94E34;--yoo-sun:#F2A900;--yoo-blue:#0F4C81;--yoo-sand:#FAF3E3}
 html,body{min-height:100%;background:#071b2d}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom));}
-body:before{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;border:7px solid transparent;border-image:repeating-linear-gradient(45deg,#F2A900 0 5px,#D94E34 5px 10px,#0F4C81 10px 15px,#FAF3E3 15px 18px) 7;opacity:.72}
+body:before{content:none!important}
 .yoo-top{position:sticky;top:0;z-index:40;min-height:62px;padding:8px 16px;background:rgba(15,76,129,.96);border:0;border-bottom:1px solid #F2A90055;backdrop-filter:blur(16px)}
 .yoo-brand{gap:9px;font-size:15px;letter-spacing:.2px}.yoo-brand img{width:35px;height:35px;object-fit:contain;border-radius:0}
 .yoo-top-actions{display:flex;align-items:center;gap:9px}
@@ -88,18 +88,18 @@ body:before{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;bo
 
 
 /* Yootushii visual refinement — compact, calm and consistent */
-body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:0}
+body{font-family:Inter,"Aptos","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:0}
 .yoo-brand{font-family:Inter,"Segoe UI",sans-serif;font-size:14px;font-weight:750;letter-spacing:.15px}
-.yoo-brand img{width:32px;height:32px}
+.yoo-brand img{width:34px;height:34px;object-fit:cover;border-radius:9px}
 .yoo-icon-button{width:38px;height:38px;font-size:0;box-shadow:none}
 .yoo-icon-button svg,.yoo-bottom-nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .yoo-icon-button svg{width:18px;height:18px}
 .chat-contacts-panel .chat-section-heading h2{font-size:12px!important;letter-spacing:1.15px;font-weight:750}
 .chat-person{gap:11px!important;padding:10px 5px!important}
-.chat-avatar{width:40px!important;height:40px!important;flex:0 0 40px!important;border:1px solid rgba(242,169,0,.45)!important;background:linear-gradient(145deg,#D94E34,#9D382B)!important;color:#fff!important;font-size:13px!important;font-weight:700!important}
+.chat-avatar{width:38px!important;height:38px!important;flex:0 0 38px!important;border:1px solid rgba(242,169,0,.45)!important;background:linear-gradient(145deg,#D94E34,#9D382B)!important;color:#fff!important;font-size:13px!important;font-weight:700!important}
 .chat-person-copy strong{font-size:13px!important;font-weight:650!important;letter-spacing:.05px}
 .chat-person-copy small{font-size:11px!important;color:#aebfc9!important}
-.chat-peer-avatar,.chat-peer-avatar-fallback{width:38px!important;height:38px!important;flex:0 0 38px!important;border:1px solid rgba(242,169,0,.58)!important;box-shadow:0 2px 10px #0004!important}
+.chat-peer-avatar,.chat-peer-avatar-fallback{width:36px!important;height:36px!important;flex:0 0 36px!important;border:1px solid rgba(242,169,0,.58)!important;box-shadow:0 2px 10px #0004!important}
 .chat-peer-avatar-fallback{font-size:14px!important;font-weight:650!important;background:linear-gradient(145deg,#D94E34,#A43B2C)!important}
 .chat-active-identity strong{font-size:13px!important;font-weight:650!important;letter-spacing:.1px}
 .chat-active-identity small{font-size:10px!important;letter-spacing:.65px}
@@ -108,7 +108,7 @@ body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:0}
 .chat-call-button.video{color:#8DBBD5!important}
 .chat-bubble{font-size:13px!important;line-height:1.5!important}
 .chat-compose input{font-size:13px!important}
-.yoo-bottom-nav{min-height:64px!important;background:rgba(7,27,45,.97)!important;border-top:1px solid rgba(242,169,0,.2)!important}
+.yoo-bottom-nav{min-height:62px!important;background:rgba(7,27,45,.97)!important;border-top:1px solid rgba(242,169,0,.2)!important}
 .yoo-bottom-nav a,.yoo-bottom-nav button{gap:4px!important;color:#a9bac5!important}
 .yoo-bottom-nav svg{width:19px!important;height:19px!important;opacity:.88}
 .yoo-bottom-nav small{font-size:9px!important;letter-spacing:.1px;font-weight:550}

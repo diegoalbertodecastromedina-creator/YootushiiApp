@@ -149,7 +149,7 @@ test("chat includes persistent Spanish, English and Wayuunaiki language selectio
   const guc = JSON.parse(fs.readFileSync("locales/guc.json", "utf8"));
   assert.match(page, /src="languageManager\.js(?:\?[^\"]*)?"/);
   assert.ok(page.includes('id="chatLanguage"'));
-  assert.ok(bootstrap.includes('window.YootushiiI18n?.setLanguage(event.target.value)'));
+  assert.ok(manager.includes('select.addEventListener("change", function () { setLanguage(select.value); });'));
   assert.equal(es.chat_screen.type_message, "Escribe un mensaje...");
   assert.equal(en.chat_screen.type_message, "Type a message...");
   assert.equal(guc.tabs.chats, "Yootoo");

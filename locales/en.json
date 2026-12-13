@@ -452,6 +452,14 @@
     "permission_help": "Check camera and microphone permissions.",
     "connecting_peer": "Connecting to the other person…",
     "accept_failed_title": "Could not accept the call",
-    "device_permission_help": "Check your device permissions."
+    "device_permission_help": "Check your device permissions.",
+    "default_contact": "Yootushii user",
+    "video_call": "VIDEO CALL",
+    "audio_call": "VOICE CALL",
+    "connecting": "Connecting…"
+  },
+  "contacts": {
+    "accept": "ACCEPT",
+    "reject": "DECLINE"
   }
 }

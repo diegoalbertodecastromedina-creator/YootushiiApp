@@ -1,7 +1,7 @@
 name: Check Yootushii chat integration branch
 on:
   push:
-    branches: ["feature/yootushii-real-chat-shell"]
+    branches: ["feature/yootushii-real-chat-shell", "feature/groups-screen-ui"]
   pull_request:
     branches: ["main"]
 permissions:

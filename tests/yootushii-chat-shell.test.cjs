@@ -21,6 +21,13 @@ test("chat page mounts every required static runtime control", () => {
   for (const id of required) assert.ok(ids.has(id), "Falta el elemento #" + id);
 });
 
+test("incoming contact requests are visible in the contacts panel", () => {
+  assert.ok(html.includes('<div class="chat-request-section">'));
+  assert.ok(!html.includes('<div class="chat-request-section" hidden>'));
+  assert.ok(html.includes('<h2>SOLICITUDES RECIBIDAS</h2>'));
+  assert.ok(runtime.includes('vanluc_list_contact_requests'));
+});
+
 test("chat remains hidden until a valid session and search controls are visible", () => {
   const page = fs.readFileSync("chat.html", "utf8");
   assert.ok(page.includes("#chatSection[hidden]{display:none!important}"));

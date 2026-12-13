@@ -894,7 +894,7 @@
       function chatOpenAttachSheet(){
         chatCloseComposePopups();
         const sheet=document.createElement("div");sheet.id="vanlucAttachSheet";sheet.className="vanluc-compose-backdrop";
-        sheet.innerHTML='<div class="vanluc-compose-sheet"><div class="vanluc-sheet-handle"></div><div class="vanluc-sheet-title">Compartir en Yootushii</div><div class="vanluc-attach-grid"><button data-pick="gallery"><b>▧</b><span>Galería</span></button><button data-pick="camera"><b>▣</b><span>Cámara</span></button><button data-pick="audio"><b>♫</b><span>Audio</span></button><button data-pick="document"><b>▤</b><span>Documento</span></button><button data-pick="location"><b>⌖</b><span>Ubicación</span></button><button data-pick="contact"><b>♙</b><span>Contacto</span></button><button data-pick="poll"><b>☷</b><span>Encuesta</span></button><button data-pick="event"><b>▦</b><span>Evento</span></button><button data-pick="ai"><b>✧</b><span>Imágenes de IA</span></button></div></div>';
+        sheet.innerHTML='<div class="vanluc-compose-sheet"><div class="vanluc-sheet-handle"></div><div class="vanluc-sheet-title">'+chatTranslate("composer.share_title","Compartir en Yootushii")+'</div><div class="vanluc-attach-grid"><button data-pick="gallery"><b>▧</b><span>'+chatTranslate("composer.gallery","Galería")+'</span></button><button data-pick="camera"><b>▣</b><span>'+chatTranslate("composer.camera","Cámara")+'</span></button><button data-pick="audio"><b>♫</b><span>'+chatTranslate("composer.audio","Audio")+'</span></button><button data-pick="document"><b>▤</b><span>'+chatTranslate("composer.document","Documento")+'</span></button><button data-pick="location"><b>⌖</b><span>'+chatTranslate("composer.location","Ubicación")+'</span></button><button data-pick="contact"><b>♙</b><span>'+chatTranslate("composer.contact","Contacto")+'</span></button><button data-pick="poll"><b>☷</b><span>'+chatTranslate("composer.poll","Encuesta")+'</span></button><button data-pick="event"><b>▦</b><span>'+chatTranslate("composer.event","Evento")+'</span></button><button data-pick="ai"><b>✧</b><span>'+chatTranslate("composer.ai_images","Imágenes de IA")+'</span></button></div></div>';
         document.body.appendChild(sheet);
         sheet.addEventListener("click",function(e){
           if(e.target===sheet){sheet.remove();return;}
@@ -913,49 +913,49 @@
       const chatDocumentInput=document.getElementById("chatDocumentInput");
       if(chatDocumentInput)chatDocumentInput.addEventListener("change",function(){const file=chatDocumentInput.files&&chatDocumentInput.files[0];if(file)chatUploadMedia(file,"document");chatDocumentInput.value="";});
       async function chatSendRichMessage(text){
-        if(!chatRequireSession()||!activeChatId){chatSetStatus("Abre una conversación antes de compartir.");return false;}
+        if(!chatRequireSession()||!activeChatId){chatSetStatus(chatTranslate("composer.open_chat_first","Abre una conversación antes de compartir."));return false;}
         const result=await supabaseClient.from("vanluc_messages").insert({conversation_id:activeChatId,sender_id:currentSession.user.id,body:text}).select("id,conversation_id,sender_id,body,created_at").single();
         if(result.error){chatSetStatus("No se pudo enviar: "+result.error.message);return false;}
-        const empty=chatMessages.querySelector(".chat-empty");if(empty)empty.remove();chatRenderMessage(result.data);chatMessages.scrollTop=chatMessages.scrollHeight;chatLoadConversations();chatSetStatus("Compartido en la conversación.");return true;
+        const empty=chatMessages.querySelector(".chat-empty");if(empty)empty.remove();chatRenderMessage(result.data);chatMessages.scrollTop=chatMessages.scrollHeight;chatLoadConversations();chatSetStatus(chatTranslate("composer.shared_in_chat","Compartido en la conversación."));return true;
       }
       async function chatShareLocation(){
-        if(!navigator.geolocation){chatSetStatus("Este navegador no permite compartir ubicación.");return;}
+        if(!navigator.geolocation){chatSetStatus(chatTranslate("composer.location_unsupported","Este navegador no permite compartir ubicación."));return;}
         if(!chatRequireSession()||!activeChatId)return;
-        chatSetStatus("Solicitando permiso de ubicación…");
+        chatSetStatus(chatTranslate("composer.location_request","Solicitando permiso de ubicación…"));
         navigator.geolocation.getCurrentPosition(async function(pos){
           const lat=pos.coords.latitude,lon=pos.coords.longitude;
           await chatSendRichMessage("VANLUC_LOCATION:"+JSON.stringify({lat:lat,lon:lon,maps:"https://www.google.com/maps?q="+lat+","+lon}));
-        },function(err){chatSetStatus(err.code===1?"No autorizaste el acceso a la ubicación.":"No se pudo obtener la ubicación. Activa el GPS e inténtalo de nuevo.");},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+        },function(err){chatSetStatus(err.code===1?chatTranslate("composer.location_denied","No autorizaste el acceso a la ubicación."):chatTranslate("composer.location_failed","No se pudo obtener la ubicación. Activa el GPS e inténtalo de nuevo."));},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
       }
       async function chatShareContact(){
         if(!chatRequireSession()||!activeChatId)return;
-        let name=prompt("Nombre del contacto que quieres compartir:");if(!name||!name.trim())return;
-        let phone=prompt("Número de teléfono (opcional):")||"";
-        let email=prompt("Correo electrónico (opcional):")||"";
+        let name=prompt(chatTranslate("composer.contact_name_prompt","Nombre del contacto que quieres compartir:"));if(!name||!name.trim())return;
+        let phone=prompt(chatTranslate("composer.contact_phone_prompt","Número de teléfono (opcional):"))||"";
+        let email=prompt(chatTranslate("composer.contact_email_prompt","Correo electrónico (opcional):"))||"";
         await chatSendRichMessage("VANLUC_CONTACT:"+JSON.stringify({name:name.trim(),phone:phone.trim(),email:email.trim()}));
       }
       async function chatCreatePoll(){
         if(!chatRequireSession()||!activeChatId)return;
-        const question=prompt("¿Cuál es la pregunta de la encuesta?");if(!question||!question.trim())return;
-        const raw=prompt("Escribe 2 a 5 opciones separadas por coma:");if(!raw)return;
+        const question=prompt(chatTranslate("composer.poll_question_prompt","¿Cuál es la pregunta de la encuesta?"));if(!question||!question.trim())return;
+        const raw=prompt(chatTranslate("composer.poll_options_prompt","Escribe 2 a 5 opciones separadas por coma:"));if(!raw)return;
         const options=raw.split(",").map(x=>x.trim()).filter(Boolean).slice(0,5);
-        if(options.length<2){chatSetStatus("La encuesta necesita al menos dos opciones.");return;}
+        if(options.length<2){chatSetStatus(chatTranslate("composer.poll_min_options","La encuesta necesita al menos dos opciones."));return;}
         await chatSendRichMessage("VANLUC_POLL:"+JSON.stringify({question:question.trim(),options:options}));
       }
       async function chatCreateEvent(){
         if(!chatRequireSession()||!activeChatId)return;
-        const title=prompt("Nombre del evento:");if(!title||!title.trim())return;
-        const date=prompt("Fecha y hora (ej. 20/12/2026 18:00):")||"";
-        const place=prompt("Lugar o enlace (opcional):")||"";
+        const title=prompt(chatTranslate("composer.event_title_prompt","Nombre del evento:"));if(!title||!title.trim())return;
+        const date=prompt(chatTranslate("composer.event_date_prompt","Fecha y hora (ej. 20/12/2026 18:00):"))||"";
+        const place=prompt(chatTranslate("composer.event_place_prompt","Lugar o enlace (opcional):"))||"";
         await chatSendRichMessage("VANLUC_EVENT:"+JSON.stringify({title:title.trim(),date:date.trim(),place:place.trim()}));
       }
       function chatOpenAIImagePrompt(){
-        const promptText=prompt("Describe la imagen que quieres crear con IA:");
-        if(promptText&&promptText.trim())chatSetStatus("Solicitud preparada: la generación de imágenes necesita conectar un servicio de IA seguro. Aún no se enviará como imagen.");
+        const promptText=prompt(chatTranslate("composer.ai_prompt","Describe la imagen que quieres crear con IA:"));
+        if(promptText&&promptText.trim())chatSetStatus(chatTranslate("composer.ai_not_connected","Solicitud preparada: la generación de imágenes necesita conectar un servicio de IA seguro. Aún no se enviará como imagen."));
       }
       function chatOpenCameraModes(){
         const sheet=document.createElement("div");sheet.className="vanluc-compose-backdrop";
-        sheet.innerHTML='<div class="vanluc-compose-sheet vanluc-camera-sheet"><div class="vanluc-sheet-handle"></div><div class="vanluc-sheet-title">Cámara</div><div class="vanluc-camera-modes"><button data-mode="video">▣<span>Vídeo</span></button><button data-mode="photo">◉<span>Foto</span></button><button data-mode="note">▰<span>Nota de vídeo</span></button></div><button class="vanluc-sheet-cancel" data-mode="cancel">Cancelar</button></div>';
+        sheet.innerHTML='<div class="vanluc-compose-sheet vanluc-camera-sheet"><div class="vanluc-sheet-handle"></div><div class="vanluc-sheet-title">'+chatTranslate("composer.camera","Cámara")+'</div><div class="vanluc-camera-modes"><button data-mode="video">▣<span>'+chatTranslate("composer.video","Vídeo")+'</span></button><button data-mode="photo">◉<span>'+chatTranslate("composer.photo","Foto")+'</span></button><button data-mode="note">▰<span>'+chatTranslate("composer.video_note","Nota de vídeo")+'</span></button></div><button class="vanluc-sheet-cancel" data-mode="cancel">'+chatTranslate("common.cancel","Cancelar")+'</button></div>';
         document.body.appendChild(sheet);
         sheet.addEventListener("click",function(e){if(e.target===sheet){sheet.remove();return;}const mode=e.target.closest("[data-mode]")?.dataset.mode;if(!mode)return;sheet.remove();if(mode==="photo")chatCameraPhotoInput.click();if(mode==="video"||mode==="note")chatVideoInput.click();});
       }
@@ -965,17 +965,17 @@
         const existing=document.getElementById("vanlucEmojiSheet");
         if(existing){existing.remove();return;}
         const groups=[
-          ["Frecuentes","😀 😃 😄 😁 😆 😅 😂 🙂 🙃 😉 😊 😍 🥰 😘 😎 🤩 🥳 😭 😢 😡 🤔 🫡"],
-          ["Gestos","👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 👍 👎 👏 🙌 🙏 💪"],
-          ["Corazones","❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❤️‍🔥 💕 💞 💓 💗 💖 💘 💝"],
-          ["Símbolos","🔥 ✨ ⭐ 🌟 💫 ⚡ 💥 🎉 🎊 🎵 🎶 🎧 🎤 🎸 🖤 💯 🚀"],
-          ["Animales","🐶 🐱 🐻 🦁 🐯 🐸 🐵 🦊 🐼 🐨 🐷 🐮 🐔 🦋 🐢 🐬"]
+          [chatTranslate("composer.emoji_frequent","Frecuentes"),"😀 😃 😄 😁 😆 😅 😂 🙂 🙃 😉 😊 😍 🥰 😘 😎 🤩 🥳 😭 😢 😡 🤔 🫡"],
+          [chatTranslate("composer.emoji_gestures","Gestos"),"👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 👍 👎 👏 🙌 🙏 💪"],
+          [chatTranslate("composer.emoji_hearts","Corazones"),"❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❤️‍🔥 💕 💞 💓 💗 💖 💘 💝"],
+          [chatTranslate("composer.emoji_symbols","Símbolos"),"🔥 ✨ ⭐ 🌟 💫 ⚡ 💥 🎉 🎊 🎵 🎶 🎧 🎤 🎸 🖤 💯 🚀"],
+          [chatTranslate("composer.emoji_animals","Animales"),"🐶 🐱 🐻 🦁 🐯 🐸 🐵 🦊 🐼 🐨 🐷 🐮 🐔 🦋 🐢 🐬"]
         ];
         const backdrop=document.createElement("div");backdrop.id="vanlucEmojiSheet";backdrop.className="vanluc-emoji-backdrop";
-        const sheet=document.createElement("section");sheet.className="vanluc-emoji-sheet";sheet.setAttribute("aria-label","Selector de emojis");
+        const sheet=document.createElement("section");sheet.className="vanluc-emoji-sheet";sheet.setAttribute("aria-label",chatTranslate("composer.emoji_selector","Selector de emojis"));
         const head=document.createElement("div");head.className="vanluc-emoji-head";
-        const title=document.createElement("span");title.textContent="EMOJIS · YOOTUSHII";
-        const close=document.createElement("button");close.type="button";close.className="vanluc-emoji-close";close.setAttribute("aria-label","Cerrar");close.textContent="×";
+        const title=document.createElement("span");title.textContent=chatTranslate("composer.emoji_title","EMOJIS · YOOTUSHII");
+        const close=document.createElement("button");close.type="button";close.className="vanluc-emoji-close";close.setAttribute("aria-label",chatTranslate("common.close","Cerrar"));close.textContent="×";
         head.append(title,close);sheet.appendChild(head);
         const grid=document.createElement("div");grid.className="vanluc-emoji-native-grid";
         groups.forEach(function(group){

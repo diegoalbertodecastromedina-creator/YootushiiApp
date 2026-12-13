@@ -1,0 +1,960 @@
+      // VANLUC CHAT · Mensajería directa con Supabase y actualización en tiempo real.
+      const chatSearchForm = document.getElementById("chatSearchForm");
+      const chatSearchInput = document.getElementById("chatSearchInput");
+      const chatSearchResults = document.getElementById("chatSearchResults");
+      const chatHandleForm = document.getElementById("chatHandleForm");
+      const chatHandleInput = document.getElementById("chatHandleInput");
+      const chatHandleStatus = document.getElementById("chatHandleStatus");
+      const chatContactRequests = document.getElementById("chatContactRequests");
+      const chatContactsList = document.getElementById("chatContactsList");
+      const chatConversationList = document.getElementById("chatConversationList");
+      const chatMessages = document.getElementById("chatMessages");
+      const chatActiveTitle = document.getElementById("chatActiveTitle");
+      const chatStatus = document.getElementById("chatStatus");
+      const chatComposeForm = document.getElementById("chatComposeForm");
+      const chatComposeInput = document.getElementById("chatComposeInput");
+      const chatSendButton = document.getElementById("chatSendButton");
+      let activeChatId = null;
+      let activeChatChannel = null;
+      let activeChatTitle = "";
+      let chatLoadToken = 0;
+      let chatNotificationChannel = null;
+      const chatEnableNotifications = document.getElementById("chatEnableNotifications");
+      const chatNotificationStatus = document.getElementById("chatNotificationStatus");
+
+      function chatUpdateNotificationStatus(message) {
+        if (chatNotificationStatus) chatNotificationStatus.textContent = message || "";
+      }
+      async function chatRequestNotifications() {
+        if (!("Notification" in window)) {
+          chatUpdateNotificationStatus("Este navegador no admite notificaciones. Prueba con Chrome actualizado.");
+          return;
+        }
+        if (!currentSession || !currentSession.user) {
+          chatUpdateNotificationStatus("Inicia sesión antes de activar las notificaciones.");
+          return;
+        }
+        try {
+          const permission = await Notification.requestPermission();
+          if (permission === "granted") {
+            if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+              throw new Error("Este navegador no admite notificaciones push. Actualiza Chrome.");
+            }
+            // Reutiliza el trabajador único registrado al iniciar la aplicación.
+            await navigator.serviceWorker.ready;
+            chatUpdateNotificationStatus("Permiso concedido y receptor de notificaciones instalado. Estamos conectando los avisos de llamadas.");
+            if (chatEnableNotifications) chatEnableNotifications.textContent = "NOTIFICACIONES ACTIVADAS";
+            chatStartNotificationListener();
+            new Notification("VANLUC", {body:"Permiso concedido. Estamos preparando los avisos de llamadas y mensajes."});
+          } else {
+            chatUpdateNotificationStatus("No se concedió permiso. Actívalo desde los ajustes del sitio en Chrome.");
+          }
+        } catch (error) {
+          chatUpdateNotificationStatus("No se pudo activar: " + (error.message || "revisa los permisos del navegador."));
+        }
+      }
+      function chatStartNotificationListener() {
+        if (!supabaseClient || !currentSession || !currentSession.user || !("Notification" in window) || Notification.permission !== "granted") return;
+        if (chatNotificationChannel) supabaseClient.removeChannel(chatNotificationChannel);
+        const myUserId = currentSession.user.id;
+        chatNotificationChannel = supabaseClient.channel("vanluc-notifications-" + myUserId)
+          .on("postgres_changes", {event:"INSERT", schema:"public", table:"vanluc_messages"}, function(payload) {
+            const message = payload.new;
+            if (!message || message.sender_id === myUserId) return;
+            const isViewingThisChat = activeChatId === message.conversation_id && !document.hidden;
+            const isMedia = (message.body || "").startsWith("VANLUC_MEDIA:");
+            const preview = isMedia ? "Te enviaron un archivo o una nota de voz." : (message.body || "Tienes un mensaje nuevo.").slice(0, 110);
+            if (!document.hidden) {
+              const oldToast = document.getElementById("vanlucIncomingToast"); if (oldToast) oldToast.remove();
+              const toast = document.createElement("div"); toast.id = "vanlucIncomingToast"; toast.className = "chat-incoming-toast";
+              const mark = document.createElement("strong"); mark.textContent = "VANLUC";
+              const copy = document.createElement("span"); copy.textContent = "Nuevo mensaje: " + preview;
+              toast.append(mark, copy); document.body.appendChild(toast);
+              window.setTimeout(function () { toast.remove(); }, 5500);
+            } else if ("Notification" in window && Notification.permission === "granted") {
+              try { new Notification("Nuevo mensaje · VANLUC", {body:preview,tag:"vanluc-" + message.conversation_id,icon:"./favicon.ico"}); }
+              catch (error) { console.warn("No se pudo mostrar la notificación:", error); }
+            }
+            if (typeof chatLoadConversations === "function") chatLoadConversations();
+          }).subscribe(function(status) {
+            if (status === "SUBSCRIBED") chatUpdateNotificationStatus("Avisos activos en este dispositivo mientras VANLUC esté abierto.");
+          });
+      }
+      if (chatEnableNotifications) chatEnableNotifications.addEventListener("click", chatRequestNotifications);
+
+      function chatSetStatus(message) { if (chatStatus) chatStatus.textContent = message || ""; }
+      function chatRequireSession() {
+        if (!supabaseClient || !currentSession || !currentSession.user) {
+          chatSetStatus("Inicia sesión para usar VANLUC CHAT.");
+          openAuth();
+          return false;
+        }
+        return true;
+      }
+      function chatRenderMessage(message) {
+        const bubble = document.createElement("div");
+        bubble.className = "chat-bubble" + (message.sender_id === currentSession.user.id ? " mine" : "");
+        bubble.dataset.messageId = message.id || "";
+        const raw = message.body || "";
+        const time = document.createElement("time");
+        time.textContent = message.created_at ? new Date(message.created_at).toLocaleString("es-CO", {hour:"2-digit", minute:"2-digit", day:"2-digit", month:"short"}) : "";
+        if (raw.startsWith("VANLUC_MEDIA:")) {
+          let media = null;
+          try { media = JSON.parse(raw.slice(13)); } catch (error) {}
+          if (!media || !media.path || !["audio","image","video","document"].includes(media.kind)) {
+            const fallback = document.createElement("div"); fallback.textContent = "Archivo multimedia no disponible."; bubble.append(fallback);
+          } else {
+            const loading = document.createElement("div"); loading.textContent = media.name || "Contenido multimedia"; bubble.append(loading);
+            supabaseClient.storage.from("vanluc-chat-media").createSignedUrl(media.path, 3600).then(function(result) {
+              if (result.error || !result.data || !result.data.signedUrl) { loading.textContent = "No se pudo cargar este archivo. Vuelve a abrir la conversación."; return; }
+              loading.remove();
+              let element;
+              if (media.kind === "image") { element = document.createElement("img"); element.alt = media.name || "Fotografía compartida"; element.src = result.data.signedUrl; }
+              else if (media.kind === "video") { element = document.createElement("video"); element.src = result.data.signedUrl; element.controls = true; element.playsInline = true; }
+              else if (media.kind === "document") { element = document.createElement("a"); element.href = result.data.signedUrl; element.target = "_blank"; element.rel = "noopener"; element.download = media.name || "documento"; element.textContent = "▤  " + (media.name || "Abrir documento"); element.className = "chat-attachment-name"; }
+              else {
+                const card = document.createElement("div"); card.className = "chat-audio-card";
+                element = document.createElement("audio"); element.src = result.data.signedUrl; element.preload = "metadata";
+                const play = document.createElement("button"); play.type = "button"; play.className = "chat-audio-play"; play.textContent = "▶"; play.setAttribute("aria-label", "Reproducir nota de voz");
+                const meta = document.createElement("div"); meta.className = "chat-audio-meta";
+                const name = document.createElement("span"); name.textContent = media.name || "Nota de voz";
+                const state = document.createElement("small"); state.textContent = "Toca ▶ para escuchar";
+                meta.append(name, state);
+                const menu = document.createElement("details"); menu.className = "chat-audio-menu";
+                const summary = document.createElement("summary"); summary.textContent = "⋮"; summary.setAttribute("aria-label", "Más opciones de audio");
+                const panel = document.createElement("div"); panel.className = "chat-audio-menu-panel";
+                const download = document.createElement("a"); download.href = result.data.signedUrl; download.download = media.name || "nota-de-voz"; download.textContent = "Descargar audio";
+                const open = document.createElement("a"); open.href = result.data.signedUrl; open.target = "_blank"; open.rel = "noopener"; open.textContent = "Abrir audio";
+                panel.append(download, open); menu.append(summary, panel);
+                play.addEventListener("click", async function () {
+                  if (element.paused) {
+                    document.querySelectorAll(".chat-bubble audio").forEach(function (other) { if (other !== element) other.pause(); });
+                    try { await element.play(); } catch (error) { state.textContent = "No se pudo reproducir. Intenta de nuevo."; }
+                  } else element.pause();
+                });
+                element.addEventListener("play", function () { play.textContent = "Ⅱ"; play.setAttribute("aria-label", "Pausar nota de voz"); state.textContent = "Reproduciendo…"; });
+                element.addEventListener("pause", function () { play.textContent = "▶"; play.setAttribute("aria-label", "Reproducir nota de voz"); if (!element.ended) state.textContent = "Pausada"; });
+                element.addEventListener("ended", function () { play.textContent = "▶"; state.textContent = "Nota de voz finalizada"; });
+                element.addEventListener("loadedmetadata", function () { const seconds = Math.floor(element.duration || 0); if (seconds) state.textContent = "Nota de voz · " + Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0"); });
+                card.append(play, meta, menu, element); bubble.insertBefore(card, time);
+              }
+            }).catch(function() { loading.textContent = "No se pudo cargar el archivo multimedia."; });
+          }
+        } else if(raw.startsWith("VANLUC_LOCATION:")||raw.startsWith("VANLUC_CONTACT:")||raw.startsWith("VANLUC_POLL:")||raw.startsWith("VANLUC_EVENT:")){
+          let data={};try{data=JSON.parse(raw.slice(raw.indexOf(":")+1));}catch(e){}
+          const card=document.createElement("div");card.className="chat-rich-card";
+          if(raw.startsWith("VANLUC_LOCATION:")){const a=document.createElement("a");a.href=data.maps||"#";a.target="_blank";a.rel="noopener";a.textContent="⌖  Ver ubicación compartida en el mapa";card.append(a);}
+          else if(raw.startsWith("VANLUC_CONTACT:")){const strong=document.createElement("strong");strong.textContent="♙  "+(data.name||"Contacto");card.append(strong);if(data.phone){const p=document.createElement("div");p.textContent="Teléfono: "+data.phone;card.append(p);}if(data.email){const p=document.createElement("div");p.textContent="Correo: "+data.email;card.append(p);}}
+          else if(raw.startsWith("VANLUC_POLL:")){const strong=document.createElement("strong");strong.textContent="☷  "+(data.question||"Encuesta");card.append(strong);(data.options||[]).forEach(function(option){const p=document.createElement("div");p.textContent="• "+option;card.append(p);});const note=document.createElement("small");note.textContent="Encuesta compartida · votaciones aún no habilitadas";card.append(note);}
+          else {const strong=document.createElement("strong");strong.textContent="▦  "+(data.title||"Evento");card.append(strong);[data.date,data.place].filter(Boolean).forEach(function(v){const p=document.createElement("div");p.textContent=v;card.append(p);});}
+          bubble.append(card);
+        } else {
+          const body = document.createElement("div"); body.textContent = raw; bubble.append(body);
+        }
+        bubble.append(time);
+        chatMessages.appendChild(bubble);
+      }
+      async function chatLoadMessages(conversationId) {
+        const token = ++chatLoadToken;
+        const result = await supabaseClient.from("vanluc_messages").select("id,conversation_id,sender_id,body,created_at").eq("conversation_id", conversationId).order("created_at", {ascending:true}).limit(100);
+        if (token !== chatLoadToken || activeChatId !== conversationId) return;
+        if (result.error) { chatSetStatus("No se pudieron cargar los mensajes: " + result.error.message); return; }
+        chatMessages.replaceChildren();
+        if (!result.data || !result.data.length) {
+          const empty = document.createElement("p"); empty.className="chat-empty"; empty.textContent="Esta conversación está lista. ¡Envía el primer mensaje!"; chatMessages.appendChild(empty);
+        } else result.data.forEach(chatRenderMessage);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+      const chatSectionElement = document.getElementById("chatSection");
+      const chatBackButton = document.getElementById("chatBackButton");
+      const chatAudioCallButton = document.getElementById("chatAudioCallButton");
+      const chatVideoCallButton = document.getElementById("chatVideoCallButton");
+      const chatMoreButton = document.getElementById("chatMoreButton");
+      const chatActiveName = document.getElementById("chatActiveName");
+      if (chatBackButton) chatBackButton.addEventListener("click", async function () {
+        chatSectionElement.classList.remove("chat-in-conversation");
+        document.querySelector("#chatSection .chat-conversation")?.setAttribute("hidden","");
+        if (activeChatChannel) { await supabaseClient.removeChannel(activeChatChannel); activeChatChannel = null; }
+        activeChatId = null;
+        chatComposeInput.disabled = true; chatSendButton.disabled = true;
+        [chatAttachButton, chatEmojiButton].forEach(function(button){if(button)button.disabled=true;});
+        await chatLoadConversations();
+      });
+      function chatShowActionDialog(title, message) {
+        let modal = document.getElementById("vanlucChatActionDialog");
+        if (!modal) {
+          modal = document.createElement("div");
+          modal.id = "vanlucChatActionDialog";
+          modal.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,5,14,.78);backdrop-filter:blur(10px)";
+          modal.innerHTML = '<div style="width:min(100%,360px);padding:22px;border:1px solid #287ac0;border-radius:20px;background:linear-gradient(145deg,#122b48,#07111f);box-shadow:0 18px 60px #000b;color:#fff"><div style="color:#ffd500;font-size:11px;letter-spacing:2px;margin-bottom:10px">VANLUC CONNECT</div><h3 id="vanlucChatDialogTitle" style="margin:0 0 10px;font-size:18px"></h3><p id="vanlucChatDialogMessage" style="margin:0 0 20px;color:#b8cce0;font-size:13px;line-height:1.6"></p><button id="vanlucChatDialogClose" type="button" style="width:100%;padding:13px;border:0;border-radius:12px;background:#ffd500;color:#080b10;font-weight:800">ENTENDIDO</button></div>';
+          document.body.appendChild(modal);
+          modal.addEventListener("click", function(e){ if(e.target===modal) modal.remove(); });
+          modal.querySelector("#vanlucChatDialogClose").addEventListener("click", function(){modal.remove();});
+        }
+        modal.querySelector("#vanlucChatDialogTitle").textContent=title;
+        modal.querySelector("#vanlucChatDialogMessage").textContent=message;
+      }
+      // VANLUC CONNECT: señalización y medios en tiempo real mediante WebRTC + Supabase.
+      let vanlucCallChannel = null;
+      let vanlucCall = null;
+      let vanlucPendingCandidates = [];
+      let vanlucOutgoingCandidates = [];
+      let vanlucIceReady = false;
+      let vanlucCallBusy = false;
+
+      function vanlucCallStatus(message) {
+        const node = document.getElementById("vanlucCallStatus");
+        if (node) node.textContent = message || "";
+      }
+      function vanlucCallOverlay() {
+        let root=document.getElementById("vanlucCallOverlay");
+        if(root)return root;
+        root=document.createElement("div");root.id="vanlucCallOverlay";root.className="vanluc-call-overlay";
+        root.innerHTML='<div class="vanluc-call-top"><b>VANLUC <span>CONNECT</span></b><span id="vanlucCallMode">LLAMADA</span></div><div class="vanluc-call-stage"><div id="vanlucCallAvatar" class="vanluc-call-avatar">V</div><h2 id="vanlucCallName">Usuario VANLUC</h2><p id="vanlucCallStatus">Conectando…</p><div id="vanlucCallVideos" class="vanluc-call-videos"><video id="vanlucRemoteVideo" autoplay playsinline></video><video id="vanlucLocalVideo" autoplay muted playsinline></video><span class="vanluc-video-hint">Toca una ventana para ampliarla</span></div></div><div id="vanlucCallIncomingActions" class="vanluc-call-incoming"><button id="vanlucCallAccept" type="button">✓ ACEPTAR</button><button id="vanlucCallReject" type="button">✕ RECHAZAR</button></div><div class="vanluc-call-controls"><button id="vanlucCallMute" class="vanluc-call-control" type="button"><span>🎙</span><small>Silenciar</small></button><button id="vanlucCallCamera" class="vanluc-call-control" type="button"><span>▣</span><small>Cámara</small></button><button id="vanlucCallSwitchCamera" class="vanluc-call-control" type="button"><span>↻</span><small>Girar</small></button><button id="vanlucCallHangup" class="vanluc-call-end" type="button"><span>☎</span><small>Finalizar</small></button></div>';
+        document.body.appendChild(root);
+        root.querySelector("#vanlucCallHangup").addEventListener("click",()=>vanlucEndCall(true));
+        root.querySelector("#vanlucCallMute").addEventListener("click",function(){
+          if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getAudioTracks();if(!tracks.length)return;
+          const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);this.querySelector("small").textContent=enabled?"Silenciar":"Micrófono off";
+        });
+        root.querySelector("#vanlucCallCamera").addEventListener("click",function(){
+          if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getVideoTracks();if(!tracks.length)return;
+          const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);this.querySelector("small").textContent=enabled?"Cámara":"Cámara off";
+        });
+        root.querySelector("#vanlucCallSwitchCamera").addEventListener("click",vanlucSwitchCamera);
+        root.querySelector("#vanlucCallAccept").addEventListener("click",vanlucAcceptIncoming);
+        root.querySelector("#vanlucCallReject").addEventListener("click",vanlucRejectIncoming);
+        root.querySelector("#vanlucRemoteVideo").addEventListener("click",vanlucSwapVideoViews);
+        root.querySelector("#vanlucLocalVideo").addEventListener("click",vanlucSwapVideoViews);
+        return root;
+      }
+      function vanlucSwapVideoViews(){const stage=document.getElementById("vanlucCallVideos");if(stage)stage.classList.toggle("local-large");}
+      async function vanlucSwitchCamera(){
+        if(!vanlucCall||!vanlucCall.localStream||vanlucCall.mode!=="video")return;
+        const oldTrack=vanlucCall.localStream.getVideoTracks()[0];if(!oldTrack)return;
+        const nextFacing=(vanlucCall.cameraFacing||"user")==="user"?"environment":"user";
+        try{
+          const fresh=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:nextFacing},width:{ideal:1280},height:{ideal:720}},audio:false});
+          const nextTrack=fresh.getVideoTracks()[0];const sender=vanlucCall.pc&&vanlucCall.pc.getSenders().find(item=>item.track&&item.track.kind==="video");
+          if(sender)await sender.replaceTrack(nextTrack);vanlucCall.localStream.removeTrack(oldTrack);vanlucCall.localStream.addTrack(nextTrack);oldTrack.stop();vanlucCall.cameraFacing=nextFacing;
+          const local=document.getElementById("vanlucLocalVideo");if(local){local.srcObject=vanlucCall.localStream;local.play().catch(()=>{});}
+        }catch(error){vanlucCallStatus("No se pudo cambiar la cámara: "+error.message);}
+      }
+      async function vanlucGetPeerProfile(userId){
+        try{
+          const result=await supabaseClient.from("profiles").select("display_name,avatar_url").eq("user_id",userId).maybeSingle();
+          if(result.error)throw result.error;
+          return result.data||{};
+        }catch(error){console.warn("No se pudo cargar el perfil del contacto:",error);return {};}
+      }
+      function vanlucCallShow(name,mode,status,incoming,avatarUrl){
+        const root=vanlucCallOverlay();root.style.display="flex";root.classList.toggle("audio-only",mode!=="video");
+        root.querySelector("#vanlucCallName").textContent=name||"Usuario VANLUC";
+        const avatar=root.querySelector("#vanlucCallAvatar");
+        avatar.style.display=mode==="video"?"none":"grid";
+        avatar.replaceChildren();
+        if(avatarUrl){
+          const photo=document.createElement("img");photo.src=avatarUrl;photo.alt="Foto de perfil";
+          photo.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%;";
+          photo.onerror=function(){photo.remove();avatar.textContent=(name||"V").trim().charAt(0).toUpperCase();};
+          avatar.appendChild(photo);
+        }else avatar.textContent=(name||"V").trim().charAt(0).toUpperCase();
+        root.querySelector("#vanlucCallVideos").style.display=mode==="video"?"block":"none";
+        root.querySelector("#vanlucCallIncomingActions").style.display=incoming?"flex":"none";
+        root.querySelector("#vanlucCallHangup").style.display=incoming?"none":"flex";
+        root.querySelector("#vanlucCallMute").style.display=incoming?"none":"flex";
+        root.querySelector("#vanlucCallCamera").style.display=mode==="video"&&!incoming?"flex":"none";
+        root.querySelector("#vanlucCallSwitchCamera").style.display=mode==="video"&&!incoming?"flex":"none";
+      }
+      function vanlucCallHide() {
+        const root=document.getElementById("vanlucCallOverlay");
+        if(root)root.remove();
+      }
+      async function vanlucSendSignal(type, payload) {
+        if(!vanlucCall || !currentSession) throw new Error("No hay una llamada activa.");
+        const result=await supabaseClient.from("vanluc_call_signals").insert({
+          call_id:vanlucCall.id,conversation_id:vanlucCall.conversationId,
+          sender_id:currentSession.user.id,recipient_id:vanlucCall.peerId,
+          signal_type:type,payload:payload||{}
+        });
+        if(result.error)throw result.error;
+      }
+      async function vanlucCreatePeerConnection() {
+        const pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"}]});
+        vanlucCall.pc=pc;
+        pc.onicecandidate=function(event){
+          if(!event.candidate || !vanlucCall)return;
+          const candidate=event.candidate.toJSON();
+          if(!vanlucIceReady){vanlucOutgoingCandidates.push(candidate);return;}
+          vanlucSendSignal("ice",candidate).catch(function(error){vanlucCallStatus("No se pudo enviar la conexión: "+error.message);});
+        };
+        pc.ontrack=function(event){
+          const stream=event.streams && event.streams[0];
+          if(!stream)return;
+          if(vanlucCall && vanlucCall.mode==="video"){
+            const remoteVideo=document.getElementById("vanlucRemoteVideo");
+            if(remoteVideo){remoteVideo.srcObject=stream;remoteVideo.play().catch(function(){});}
+          }else{
+            let audio=document.getElementById("vanlucRemoteAudio");
+            if(!audio){audio=document.createElement("audio");audio.id="vanlucRemoteAudio";audio.autoplay=true;document.body.appendChild(audio);}
+            audio.srcObject=stream;audio.play().catch(function(){});
+          }
+        };
+        pc.onconnectionstatechange=function(){
+          if(!vanlucCall)return;
+          if(pc.connectionState==="connected")vanlucCallStatus("Conexión establecida. Disfruta la llamada.");
+          if(pc.connectionState==="failed")vanlucCallStatus("No se pudo conectar. La red puede necesitar un servidor TURN.");
+          if(pc.connectionState==="disconnected")vanlucCallStatus("Conexión interrumpida. Intentando recuperar…");
+        };
+        if(vanlucCall && vanlucCall.localStream)vanlucCall.localStream.getTracks().forEach(function(track){pc.addTrack(track,vanlucCall.localStream);});
+        return pc;
+      }
+      async function vanlucApplyQueuedCandidates() {
+        if(!vanlucCall || !vanlucCall.pc || !vanlucCall.pc.remoteDescription)return;
+        const queued=vanlucPendingCandidates.splice(0);
+        for(const candidate of queued){try{await vanlucCall.pc.addIceCandidate(new RTCIceCandidate(candidate));}catch(error){console.warn("ICE pendiente:",error);}}
+      }
+      async function vanlucFlushOutgoingCandidates() {
+        vanlucIceReady=true;
+        const queued=vanlucOutgoingCandidates.splice(0);
+        for(const candidate of queued){if(vanlucCall)await vanlucSendSignal("ice",candidate);}
+      }
+      async function vanlucHandleSignal(signal) {
+        if(!signal || !currentSession || signal.recipient_id!==currentSession.user.id)return;
+        if(signal.signal_type==="offer"){
+          if(vanlucCallBusy || vanlucCall){
+            const busy={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id};
+            vanlucCall=busy;
+            await vanlucSendSignal("busy",{});
+            vanlucCall=null;
+            return;
+          }
+          const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:signal.conversation_id});
+          if(peer.error || peer.data!==signal.sender_id)return;
+          const profile=await vanlucGetPeerProfile(signal.sender_id);
+          vanlucCall={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id,peerName:profile.display_name||"Contacto VANLUC",peerAvatarUrl:profile.avatar_url||"",mode:(signal.payload&&signal.payload.mode)||"audio",incomingOffer:signal.payload&&signal.payload.description};
+          vanlucCallBusy=true;
+          vanlucCallShow(vanlucCall.peerName,vanlucCall.mode,"Te están llamando por VANLUC.",true,vanlucCall.peerAvatarUrl);
+          return;
+        }
+        if(!vanlucCall || signal.call_id!==vanlucCall.id || signal.sender_id!==vanlucCall.peerId)return;
+        if(signal.signal_type==="reject" || signal.signal_type==="busy"){
+          vanlucCallStatus(signal.signal_type==="busy"?"La persona está ocupada.":"La llamada fue rechazada.");
+          setTimeout(function(){vanlucEndCall(false);},1300);return;
+        }
+        if(signal.signal_type==="hangup"){vanlucCallStatus("La otra persona terminó la llamada.");setTimeout(function(){vanlucEndCall(false);},900);return;}
+        if(signal.signal_type==="answer" && vanlucCall.pc){
+          await vanlucCall.pc.setRemoteDescription(new RTCSessionDescription(signal.payload.description));
+          await vanlucApplyQueuedCandidates();
+        }
+        if(signal.signal_type==="ice"){
+          if(vanlucCall.pc && vanlucCall.pc.remoteDescription){
+            try{await vanlucCall.pc.addIceCandidate(new RTCIceCandidate(signal.payload));}catch(error){console.warn("No se pudo añadir ICE:",error);}
+          }else vanlucPendingCandidates.push(signal.payload);
+        }
+      }
+      function vanlucStartCallSignalListener() {
+        if(!supabaseClient || !currentSession || !currentSession.user)return;
+        if(vanlucCallChannel)supabaseClient.removeChannel(vanlucCallChannel);
+        const uid=currentSession.user.id;
+        vanlucCallChannel=supabaseClient.channel("vanluc-call-signals-"+uid)
+          .on("postgres_changes",{event:"INSERT",schema:"public",table:"vanluc_call_signals",filter:"recipient_id=eq."+uid},function(payload){
+            vanlucHandleSignal(payload.new).catch(function(error){console.error("Señal de llamada:",error);chatShowActionDialog("VANLUC CONNECT",error.message||"No se pudo procesar la llamada.");});
+          }).subscribe();
+      }
+      async function vanlucBeginCall(mode) {
+        if(!chatRequireSession())return;
+        if(!activeChatId){chatShowActionDialog("Abre una conversación","Para llamar, primero entra al chat de la persona.");return;}
+        if(vanlucCallBusy || vanlucCall){chatShowActionDialog("Llamada en curso","Ya existe una llamada activa en este dispositivo.");return;}
+        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.RTCPeerConnection){
+          chatShowActionDialog("Dispositivo no compatible","Este navegador no permite acceder a cámara/micrófono o no admite WebRTC. Abre VANLUC desde Chrome actualizado y mediante HTTPS.");return;
+        }
+        vanlucCallBusy=true;
+        try{
+          const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:activeChatId});
+          if(peer.error)throw peer.error;
+          const profile=await vanlucGetPeerProfile(peer.data);
+          vanlucCall={id:crypto.randomUUID(),conversationId:activeChatId,peerId:peer.data,peerName:profile.display_name||activeChatTitle||"Contacto VANLUC",peerAvatarUrl:profile.avatar_url||"",mode:mode,localStream:null,pc:null};
+          vanlucCallShow(vanlucCall.peerName,mode,"Solicitando permiso de "+(mode==="video"?"cámara y micrófono…":"micrófono…"),false,vanlucCall.peerAvatarUrl);
+          vanlucCall.localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:mode==="video"?{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
+          if(mode==="video"){
+            const local=document.getElementById("vanlucLocalVideo");
+            if(local){local.srcObject=vanlucCall.localStream;local.play().catch(function(){});}
+          }
+          const pc=await vanlucCreatePeerConnection();
+          const offer=await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          await vanlucSendSignal("offer",{mode:mode,description:pc.localDescription.toJSON()});
+          await vanlucFlushOutgoingCandidates();
+          vanlucCallStatus("Llamando a "+activeChatTitle+"… Esperando respuesta.");
+        }catch(error){
+          await vanlucEndCall(false);
+          chatShowActionDialog("No se pudo iniciar la llamada",error.message||"Revisa los permisos de cámara y micrófono.");
+        }
+      }
+      async function vanlucAcceptIncoming() {
+        if(!vanlucCall || !vanlucCall.incomingOffer)return;
+        const call=vanlucCall;
+        try{
+          vanlucCallBusy=true;
+          vanlucCallShow(call.peerName||"Conectando…",call.mode,"Solicitando permiso de "+(call.mode==="video"?"cámara y micrófono…":"micrófono…"),false,call.peerAvatarUrl);
+          call.localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:call.mode==="video"?{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
+          call.cameraFacing="user";
+          if(call.mode==="video"){
+            const local=document.getElementById("vanlucLocalVideo");
+            if(local){local.srcObject=call.localStream;local.play().catch(function(){});}
+          }
+          const pc=await vanlucCreatePeerConnection();
+          await pc.setRemoteDescription(new RTCSessionDescription(call.incomingOffer));
+          await vanlucApplyQueuedCandidates();
+          const answer=await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await vanlucSendSignal("answer",{description:pc.localDescription.toJSON()});
+          await vanlucFlushOutgoingCandidates();
+          vanlucCallStatus("Conectando con la otra persona…");
+        }catch(error){
+          chatShowActionDialog("No se pudo aceptar",error.message||"Revisa los permisos del dispositivo.");
+          await vanlucEndCall(true);
+        }
+      }
+      async function vanlucRejectIncoming() {
+        if(!vanlucCall)return;
+        try{await vanlucSendSignal("reject",{});}catch(error){console.warn(error);}
+        await vanlucEndCall(false);
+      }
+      async function vanlucEndCall(notifyPeer) {
+        const call=vanlucCall;
+        vanlucCall=null;vanlucCallBusy=false;vanlucPendingCandidates=[];vanlucOutgoingCandidates=[];vanlucIceReady=false;
+        if(call && notifyPeer && currentSession){
+          vanlucCall={id:call.id,conversationId:call.conversationId,peerId:call.peerId};
+          try{await vanlucSendSignal("hangup",{});}catch(error){console.warn(error);}
+          vanlucCall=null;
+        }
+        if(call && call.pc){call.pc.onicecandidate=null;call.pc.ontrack=null;call.pc.close();}
+        if(call && call.localStream)call.localStream.getTracks().forEach(function(track){track.stop();});
+        const audio=document.getElementById("vanlucRemoteAudio");if(audio){audio.pause();audio.srcObject=null;audio.remove();}
+        vanlucCallHide();
+      }
+
+      if (chatAudioCallButton) chatAudioCallButton.addEventListener("click", function(){vanlucBeginCall("audio");});
+      if (chatVideoCallButton) chatVideoCallButton.addEventListener("click", function(){vanlucBeginCall("video");});
+
+
+      function chatRoomPreferences(){try{return JSON.parse(localStorage.getItem("vanlucChatRoomPreferences")||"{}");}catch(e){return {};}}
+      function chatApplyRoomSettings(){
+        const p=chatRoomPreferences(),font=p.font||"Arial, Helvetica, sans-serif",size=p.size||"15",bg=p.background||"#050912",accent=p.accent||"#ffd500",wall=p.wallpaper||"signature";
+        chatMessages.style.setProperty("--vanluc-chat-font",font);chatMessages.style.setProperty("--vanluc-chat-size",size+"px");chatMessages.style.setProperty("--vanluc-chat-bg",bg);chatMessages.style.setProperty("--vanluc-chat-accent",accent);chatMessages.dataset.wallpaper=wall;
+        const conversation=document.querySelector("#chatSection .chat-conversation");if(conversation)conversation.style.background=bg;
+      }
+      function chatShowRoomSettings(){
+        let modal=document.getElementById("vanlucRoomSettings");if(modal){modal.remove();return;}
+        const p=chatRoomPreferences();modal=document.createElement("div");modal.id="vanlucRoomSettings";
+        modal.style.cssText="position:fixed;inset:0;z-index:800;display:flex;align-items:center;justify-content:center;padding:14px;background:#000c;backdrop-filter:blur(10px);overflow:auto";
+        modal.innerHTML=`<div style="width:min(100%,390px);max-height:92dvh;overflow:auto;padding:18px;border:1px solid #287ac0;border-radius:18px;background:linear-gradient(145deg,#122943,#07111f);color:#fff;box-shadow:0 18px 50px #000b">
+        <h3 style="margin:0 0 5px;color:#ffd500">ESTILO DE TU CHAT</h3><p style="margin:0 0 14px;color:#a9c9e9;font-size:12px">Diseños VANLUC integrados detrás de tus mensajes.</p>
+        <label style="display:block;margin:12px 0 7px;font-weight:800">DISEÑO DEL FONDO</label>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px" id="vanlucWallpaperChoices"><button type="button" data-wall="signature" class="vl-wall-choice">✦ Firma VANLUC</button><button type="button" data-wall="soundwave" class="vl-wall-choice">〰 Ondas sonoras</button><button type="button" data-wall="aurora" class="vl-wall-choice">◉ Aurora eléctrica</button><button type="button" data-wall="orbit" class="vl-wall-choice">◎ Órbita musical</button></div>
+        <label style="display:block;margin:14px 0 7px;font-weight:800">COLOR DEL DISEÑO</label>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px" id="vanlucRoomColors">
+        <button type="button" class="vl-room-color" data-bg="#050912" data-accent="#ffd500" aria-label="Negro y amarillo" style="background:linear-gradient(135deg,#050912 50%,#ffd500 50%)"></button><button type="button" class="vl-room-color" data-bg="#10243a" data-accent="#43c8ff" aria-label="Azul eléctrico" style="background:linear-gradient(135deg,#10243a 50%,#43c8ff 50%)"></button><button type="button" class="vl-room-color" data-bg="#24152f" data-accent="#c69aff" aria-label="Violeta" style="background:linear-gradient(135deg,#24152f 50%,#c69aff 50%)"></button><button type="button" class="vl-room-color" data-bg="#202020" data-accent="#f4f4f4" aria-label="Grafito" style="background:linear-gradient(135deg,#202020 50%,#f4f4f4 50%)"></button><button type="button" class="vl-room-color" data-bg="#183027" data-accent="#71d6a2" aria-label="Verde profundo" style="background:linear-gradient(135deg,#183027 50%,#71d6a2 50%)"></button><button type="button" class="vl-room-color" data-bg="#321b19" data-accent="#ff9878" aria-label="Cobre" style="background:linear-gradient(135deg,#321b19 50%,#ff9878 50%)"></button><button type="button" class="vl-room-color" data-bg="#20213b" data-accent="#9daaff" aria-label="Índigo" style="background:linear-gradient(135deg,#20213b 50%,#9daaff 50%)"></button><button type="button" class="vl-room-color" data-bg="#30251a" data-accent="#f3c77b" aria-label="Ámbar" style="background:linear-gradient(135deg,#30251a 50%,#f3c77b 50%)"></div>
+        <label style="display:block;margin:14px 0 7px;font-weight:800">TIPOGRAFÍA</label><select id="vanlucRoomFont" style="width:100%;padding:12px;border-radius:10px;background:#0a1728;color:#fff;border:1px solid #287ac0"><option value="Arial, Helvetica, sans-serif">Arial · Limpia</option><option value="system-ui, sans-serif">Sistema · Moderna</option><option value="Verdana, Geneva, sans-serif">Verdana · Amplia</option><option value="Tahoma, Geneva, sans-serif">Tahoma · Compacta</option><option value="Trebuchet MS, sans-serif">Trebuchet · Suave</option><option value="Georgia, serif">Georgia · Elegante</option><option value="Palatino Linotype, Book Antiqua, serif">Palatino · Editorial</option><option value="Times New Roman, serif">Times · Clásica</option><option value="Courier New, monospace">Courier · Técnica</option><option value="Lucida Console, monospace">Lucida · Digital</option><option value="cursive">Manuscrita · Sistema</option></select>
+        <label style="display:block;margin:14px 0 7px;font-weight:800">TAMAÑO DE LETRA</label><select id="vanlucRoomSize" style="width:100%;padding:12px;border-radius:10px;background:#0a1728;color:#fff;border:1px solid #287ac0"><option value="11">11 px</option><option value="12">12 px</option><option value="13">13 px</option><option value="14">14 px</option><option value="15">15 px · Normal</option><option value="16">16 px</option><option value="18">18 px</option><option value="20">20 px</option><option value="22">22 px</option><option value="24">24 px</option></select>
+        <div class="vl-room-preview" id="vanlucRoomPreview"><div style="font-weight:900;color:#ffd500;letter-spacing:3px">VANLUC</div><div id="vanlucRoomPreviewText" style="margin-top:6px">La música nos conecta.</div></div>
+        <div style="display:flex;gap:8px;margin-top:16px"><button id="vanlucRoomSave" type="button" style="flex:1;padding:13px;border:0;border-radius:10px;background:#ffd500;color:#080b10;font-weight:900">GUARDAR CAMBIOS</button><button id="vanlucRoomCancel" type="button" style="padding:13px;border:1px solid #4a83b5;border-radius:10px;background:transparent;color:#fff">CERRAR</button></div></div>`;
+        document.body.appendChild(modal);
+        const font=modal.querySelector("#vanlucRoomFont"),size=modal.querySelector("#vanlucRoomSize"),preview=modal.querySelector("#vanlucRoomPreviewText"),previewBox=modal.querySelector("#vanlucRoomPreview");
+        let background=p.background||"#050912",accent=p.accent||"#ffd500",wallpaper=p.wallpaper||"signature";
+        font.value=p.font||"Arial, Helvetica, sans-serif";size.value=p.size||"15";
+        const updatePreview=()=>{preview.style.fontFamily=font.value;preview.style.fontSize=size.value+"px";previewBox.style.background=background;previewBox.style.borderColor=accent;previewBox.style.boxShadow="0 0 22px "+accent+"22";};
+        modal.querySelectorAll("[data-wall]").forEach(btn=>{btn.classList.toggle("selected",btn.dataset.wall===wallpaper);btn.addEventListener("click",()=>{wallpaper=btn.dataset.wall;modal.querySelectorAll("[data-wall]").forEach(b=>b.classList.toggle("selected",b===btn));});});
+        modal.querySelectorAll("[data-bg]").forEach(btn=>{btn.setAttribute("aria-pressed",String(btn.dataset.bg===background));btn.addEventListener("click",()=>{background=btn.dataset.bg;accent=btn.dataset.accent;modal.querySelectorAll("[data-bg]").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));updatePreview();});});
+        font.addEventListener("change",updatePreview);size.addEventListener("change",updatePreview);updatePreview();
+        modal.querySelector("#vanlucRoomSave").addEventListener("click",()=>{localStorage.setItem("vanlucChatRoomPreferences",JSON.stringify({font:font.value,size:size.value,background,accent,wallpaper}));chatApplyRoomSettings();modal.remove();});
+        modal.querySelector("#vanlucRoomCancel").addEventListener("click",()=>modal.remove());modal.addEventListener("click",e=>{if(e.target===modal)modal.remove();});
+      }
+      if (chatMoreButton) chatMoreButton.addEventListener("click", function () {
+        let menu = document.getElementById("vanlucChatMoreMenu");
+        if (menu) { menu.remove(); chatMoreButton.setAttribute("aria-expanded","false"); return; }
+        menu = document.createElement("div");
+        menu.id = "vanlucChatMoreMenu";
+        menu.style.cssText = "position:fixed;z-index:500;top:calc(78px + env(safe-area-inset-top));right:10px;width:224px;padding:8px;border:1px solid rgba(75,165,255,.5);border-radius:15px;background:linear-gradient(145deg,#122943,#07111f);box-shadow:0 14px 36px #000b;display:flex;flex-direction:column;gap:5px";
+        menu.innerHTML = '<button type="button" data-action="customize" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#ffd500">✦　Personalizar sala de chat</button><button type="button" data-action="search" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#eaf5ff">⌕　Buscar en conversación</button><button type="button" data-action="latest" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#eaf5ff">↓　Ir al último mensaje</button><button type="button" data-action="close" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#ffd500">↩　Volver a conversaciones</button>';
+        document.body.appendChild(menu);
+        chatMoreButton.setAttribute("aria-expanded","true");
+        menu.addEventListener("click", function(e){
+          const action=e.target.closest("button")?.dataset.action;
+          if(!action)return;
+          menu.remove(); chatMoreButton.setAttribute("aria-expanded","false");
+          if(action==="customize"){chatShowRoomSettings();}
+          if(action==="latest"){chatMessages.scrollTo({top:chatMessages.scrollHeight,behavior:"smooth"});}
+          if(action==="close" && chatBackButton)chatBackButton.click();
+          if(action==="search"){
+            const term=window.prompt("¿Qué palabra quieres buscar en esta conversación?");
+            if(term){const needle=term.toLocaleLowerCase();const found=[...chatMessages.querySelectorAll(".chat-bubble")].find(el=>el.textContent.toLocaleLowerCase().includes(needle));if(found){found.scrollIntoView({behavior:"smooth",block:"center"});found.style.outline="2px solid #ffd500";setTimeout(()=>found.style.outline="",1800);}else chatShowActionDialog("Sin resultados","No encontré esa palabra entre los mensajes que están cargados en esta conversación.");}
+          }
+        });
+        const dismiss=function(e){if(!menu.contains(e.target)&&e.target!==chatMoreButton){menu.remove();document.removeEventListener("click",dismiss);chatMoreButton.setAttribute("aria-expanded","false");}};
+        setTimeout(()=>document.addEventListener("click",dismiss),0);
+      });
+      async function chatOpenConversation(conversationId, title) {
+        if (!chatRequireSession()) return;
+        activeChatId = conversationId;
+        activeChatTitle = title || "Conversación";
+        if (chatActiveName) chatActiveName.textContent = activeChatTitle;
+        chatSectionElement.classList.add("chat-in-conversation");
+        document.querySelector("#chatSection .chat-conversation")?.removeAttribute("hidden");
+        const peerAvatar = document.getElementById("chatPeerAvatar");
+        const peerFallback = document.getElementById("chatPeerAvatarFallback");
+        if (peerAvatar) { peerAvatar.hidden = true; peerAvatar.removeAttribute("src"); }
+        if (peerFallback) { peerFallback.hidden = false; peerFallback.textContent = (activeChatTitle.trim().charAt(0) || "V").toUpperCase(); }
+        try {
+          const peerResult = await supabaseClient.rpc("vanluc_get_chat_peer", {p_conversation_id: conversationId});
+          if (!peerResult.error && peerResult.data) {
+            const peerProfile = await vanlucGetPeerProfile(peerResult.data);
+            if (peerAvatar && peerProfile.avatar_url) {
+              peerAvatar.src = peerProfile.avatar_url;
+              peerAvatar.hidden = false;
+              if (peerFallback) peerFallback.hidden = true;
+              peerAvatar.onerror = function(){peerAvatar.hidden=true;if(peerFallback)peerFallback.hidden=false;};
+            }
+            if (peerProfile.display_name && chatActiveName) chatActiveName.textContent = peerProfile.display_name;
+          }
+        } catch (error) { console.warn("No se pudo mostrar la foto del contacto:", error); }
+        chatApplyRoomSettings();
+        chatComposeInput.disabled = false; chatSendButton.disabled = false;
+        [chatAttachButton, chatEmojiButton].forEach(function(button){ if(button) button.disabled = false; });
+        chatSetStatus("");
+        if (activeChatChannel) { await supabaseClient.removeChannel(activeChatChannel); activeChatChannel = null; }
+        await chatLoadMessages(conversationId);
+        activeChatChannel = supabaseClient.channel("vanluc-chat-" + conversationId)
+          .on("postgres_changes", {event:"INSERT", schema:"public", table:"vanluc_messages", filter:"conversation_id=eq." + conversationId}, function(payload) {
+            if (!payload.new || payload.new.sender_id === currentSession.user.id) return;
+            if (!chatMessages.querySelector('[data-message-id="' + payload.new.id + '"]')) {
+              chatRenderMessage(payload.new);
+              chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+          }).subscribe();
+      }
+      async function chatLoadConversations() {
+        if (!chatRequireSession()) return;
+        const result = await supabaseClient.rpc("vanluc_list_my_conversations");
+        if (result.error) { chatConversationList.textContent = "Configura la mensajería de VANLUC en Supabase para activar tus chats."; chatSetStatus(result.error.message); return; }
+        chatConversationList.replaceChildren();
+        if (!result.data || !result.data.length) {
+          const empty=document.createElement("p"); empty.className="chat-empty"; empty.textContent="Todavía no tienes conversaciones. Busca a alguien arriba."; chatConversationList.appendChild(empty); return;
+        }
+        result.data.forEach(function(item) {
+          const button=document.createElement("button"); button.type="button"; button.className="chat-person";
+          const avatar=document.createElement("span"); avatar.className="chat-avatar"; avatar.textContent=(item.other_name||"V").trim().charAt(0).toUpperCase();
+          const copy=document.createElement("span"); copy.className="chat-person-copy";
+          const name=document.createElement("strong"); name.textContent=item.other_name||"Usuario VANLUC";
+          const preview=document.createElement("small"); preview.textContent=item.last_message||"Conversación nueva";
+          copy.append(name,preview); button.append(avatar,copy);
+          button.addEventListener("click",function(){chatOpenConversation(item.conversation_id,item.other_name);});
+          chatConversationList.appendChild(button);
+        });
+      }
+      async function chatLoadContacts() {
+        if (!chatRequireSession()) return;
+        const result = await supabaseClient.rpc("vanluc_list_my_contacts");
+        if (result.error) {
+          chatContactsList.textContent = "No se pudieron cargar tus contactos: " + result.error.message;
+          return;
+        }
+        chatContactsList.replaceChildren();
+        // Cargar las fotografías reales de los contactos desde profiles.
+        let contactPhotos = {};
+        try {
+          const contactIds = result.data ? result.data.map(person => person.contact_user_id).filter(Boolean) : [];
+          if (contactIds.length) {
+            const photoResult = await supabaseClient.from("profiles")
+              .select("user_id,avatar_url")
+              .in("user_id", contactIds);
+            if (!photoResult.error) {
+              (photoResult.data || []).forEach(profile => {
+                if (profile.avatar_url) contactPhotos[profile.user_id] = profile.avatar_url;
+              });
+            } else {
+              console.warn("No se pudieron cargar las fotos de contactos:", photoResult.error.message);
+            }
+          }
+        } catch (photoError) {
+          console.warn("Error al consultar fotos de contactos:", photoError);
+        }
+        if (!result.data || !result.data.length) {
+          const empty = document.createElement("p");
+          empty.className = "chat-empty";
+          empty.textContent = "Todavía no tienes contactos aceptados. Busca personas y envía una solicitud.";
+          chatContactsList.appendChild(empty);
+          return;
+        }
+        result.data.forEach(function(person) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "chat-person";
+          const avatar = document.createElement("span");
+          avatar.className = "chat-avatar";
+          const contactPhotoUrl = contactPhotos[person.contact_user_id];
+          if (contactPhotoUrl) {
+            const photo = document.createElement("img");
+            photo.src = contactPhotoUrl;
+            photo.alt = "Foto de " + (person.display_name || "contacto");
+            photo.className = "chat-avatar-photo";
+            photo.loading = "lazy";
+            photo.onerror = function(){ photo.remove(); avatar.textContent = (person.display_name || "V").trim().charAt(0).toUpperCase(); };
+            avatar.appendChild(photo);
+          } else {
+            avatar.textContent = (person.display_name || "V").trim().charAt(0).toUpperCase();
+          }
+          const copy = document.createElement("span");
+          copy.className = "chat-person-copy";
+          const name = document.createElement("strong");
+          name.textContent = person.display_name || "Usuario VANLUC";
+          const handle = document.createElement("small");
+          handle.textContent = person.handle ? "@" + person.handle : "Contacto VANLUC";
+          copy.append(name, handle);
+          const action = document.createElement("small");
+          action.textContent = "ABRIR";
+          action.style.cssText = "margin-left:auto;color:var(--yellow);font-weight:900";
+          button.append(avatar, copy, action);
+          button.addEventListener("click", async function() {
+            button.disabled = true;
+            const started = await supabaseClient.rpc("vanluc_start_direct_chat", {p_target_user_id:person.contact_user_id});
+            button.disabled = false;
+            if (started.error) {
+              chatSetStatus("No se pudo abrir el chat: " + started.error.message);
+              return;
+            }
+            await chatLoadConversations();
+            await chatOpenConversation(started.data, person.display_name);
+            chatSetStatus("");
+          });
+          chatContactsList.appendChild(button);
+        });
+      }
+
+      async function chatLoadMyHandle() {
+        if (!chatRequireSession()) return;
+        const result = await supabaseClient.rpc("vanluc_get_my_handle");
+        if (result.error) { chatHandleStatus.textContent = "Activa la identidad VANLUC ejecutando la nueva configuración de contactos en Supabase."; return; }
+        chatHandleInput.value = result.data || "";
+        chatHandleStatus.textContent = result.data ? "Tu identificador público es @" + result.data : "Todavía no tienes identificador. Crea uno para que otros puedan encontrarte.";
+      }
+
+      chatHandleForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+        if (!chatRequireSession()) return;
+        const handle = chatHandleInput.value.trim().replace(/^@/,"");
+        if (!/^[a-zA-Z0-9_]{3,20}$/.test(handle)) {
+          chatHandleStatus.textContent = "Usa de 3 a 20 caracteres: letras, números o guion bajo.";
+          return;
+        }
+        const save = chatHandleForm.querySelector("button");
+        save.disabled = true; chatHandleStatus.textContent = "Guardando identificador...";
+        const result = await supabaseClient.rpc("vanluc_set_handle",{p_handle:handle});
+        save.disabled = false;
+        if (result.error) { chatHandleStatus.textContent = result.error.message; return; }
+        chatHandleInput.value = result.data;
+        chatHandleStatus.textContent = "Identificador guardado: @" + result.data;
+      });
+
+      async function chatLoadContactRequests() {
+        if (!chatRequireSession()) return;
+        const result = await supabaseClient.rpc("vanluc_list_contact_requests");
+        if (result.error) { chatContactRequests.textContent = "No se pudieron cargar las solicitudes. Ejecuta la configuración de contactos en Supabase."; return; }
+        chatContactRequests.replaceChildren();
+        if (!result.data || !result.data.length) {
+          const empty=document.createElement("p"); empty.className="chat-empty"; empty.textContent="No tienes solicitudes pendientes."; chatContactRequests.appendChild(empty); return;
+        }
+        result.data.forEach(function(request) {
+          const card=document.createElement("div"); card.className="chat-person";
+          const avatar=document.createElement("span"); avatar.className="chat-avatar"; avatar.textContent=(request.sender_name||"V").trim().charAt(0).toUpperCase();
+          const copy=document.createElement("span"); copy.className="chat-person-copy";
+          const name=document.createElement("strong"); name.textContent=request.sender_name||"Usuario VANLUC";
+          const handle=document.createElement("small"); handle.textContent=request.sender_handle ? "@"+request.sender_handle : "Miembro VANLUC";
+          copy.append(name,handle);
+          const actions=document.createElement("span"); actions.style.cssText="display:flex;gap:5px;flex-wrap:wrap;margin-left:auto";
+          const accept=document.createElement("button"); accept.type="button"; accept.textContent="ACEPTAR"; accept.className="small-button"; accept.style.cssText="padding:7px;font-size:9px";
+          const reject=document.createElement("button"); reject.type="button"; reject.textContent="RECHAZAR"; reject.className="small-button"; reject.style.cssText="padding:7px;font-size:9px";
+          accept.addEventListener("click",async function(){
+            accept.disabled=true;reject.disabled=true;
+            const response=await supabaseClient.rpc("vanluc_respond_contact_request",{p_request_id:request.request_id,p_accept:true});
+            if(response.error){chatSetStatus("No se pudo aceptar: "+response.error.message);accept.disabled=false;reject.disabled=false;return;}
+            chatSetStatus("Contacto aceptado. Ya pueden escribirse y llamarse cuando las llamadas estén activadas.");
+            await chatLoadContactRequests(); await chatLoadContacts(); await chatLoadConversations();
+            if(chatSearchInput.value.trim().length>=2) chatSearchForm.requestSubmit();
+          });
+          reject.addEventListener("click",async function(){
+            accept.disabled=true;reject.disabled=true;
+            const response=await supabaseClient.rpc("vanluc_respond_contact_request",{p_request_id:request.request_id,p_accept:false});
+            if(response.error){chatSetStatus("No se pudo rechazar: "+response.error.message);accept.disabled=false;reject.disabled=false;return;}
+            chatSetStatus("Solicitud rechazada."); await chatLoadContactRequests();
+          });
+          actions.append(accept,reject);card.append(avatar,copy,actions);chatContactRequests.appendChild(card);
+        });
+      }
+
+      chatSearchForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+        if (!chatRequireSession()) return;
+        const query=chatSearchInput.value.trim();
+        if(query.length<2){chatSetStatus("Escribe al menos 2 caracteres para buscar.");return;}
+        chatSearchResults.replaceChildren();
+        const loading=document.createElement("p");loading.className="chat-empty";loading.textContent="Buscando miembros...";chatSearchResults.appendChild(loading);
+        const result=await supabaseClient.rpc("vanluc_find_people",{p_query:query});
+        if(result.error){chatSearchResults.textContent="No se pudo buscar: "+result.error.message;return;}
+        chatSearchResults.replaceChildren();
+        if(!result.data || !result.data.length){const empty=document.createElement("p");empty.className="chat-empty";empty.textContent="No encontramos miembros con ese nombre o identificador.";chatSearchResults.appendChild(empty);return;}
+        result.data.forEach(function(person){
+          const card=document.createElement("div");card.className="chat-person";
+          const avatar=document.createElement("span");avatar.className="chat-avatar";avatar.textContent=(person.display_name||"V").trim().charAt(0).toUpperCase();
+          const copy=document.createElement("span");copy.className="chat-person-copy";
+          const name=document.createElement("strong");name.textContent=person.display_name||"Usuario VANLUC";
+          const handle=document.createElement("small");handle.textContent=person.handle ? "@"+person.handle : "Sin identificador personalizado";
+          copy.append(name,handle);
+          const action=document.createElement("button");action.type="button";action.className="small-button";action.style.cssText="padding:8px;font-size:9px;margin-left:auto;white-space:nowrap";
+          if(person.relationship_status==="contact"){
+            action.textContent="ABRIR CHAT";
+            action.addEventListener("click",async function(){
+              action.disabled=true;
+              const started=await supabaseClient.rpc("vanluc_start_direct_chat",{p_target_user_id:person.user_id});
+              action.disabled=false;
+              if(started.error){chatSetStatus("No se pudo abrir el chat: "+started.error.message);return;}
+              await chatLoadConversations();await chatOpenConversation(started.data,person.display_name);chatSetStatus("");
+            });
+          } else if(person.relationship_status==="outgoing_pending"){
+            action.textContent="SOLICITUD ENVIADA";action.disabled=true;
+          } else if(person.relationship_status==="incoming_pending"){
+            action.textContent="VER SOLICITUD";
+            action.addEventListener("click",function(){chatLoadContactRequests();chatSetStatus("Acepta o rechaza la solicitud en SOLICITUDES RECIBIDAS.");});
+          } else {
+            action.textContent="SOLICITAR";
+            action.addEventListener("click",async function(){
+              action.disabled=true;action.textContent="ENVIANDO...";
+              const sent=await supabaseClient.rpc("vanluc_send_contact_request",{p_target_user_id:person.user_id});
+              if(sent.error){action.disabled=false;action.textContent="SOLICITAR";chatSetStatus(sent.error.message);return;}
+              action.textContent="SOLICITUD ENVIADA";chatSetStatus("Solicitud enviada. Podrás conversar cuando la otra persona la acepte.");
+            });
+          }
+          card.append(avatar,copy,action);chatSearchResults.appendChild(card);
+        });
+      });
+      // Multimedia privada: los archivos se guardan en Storage y el mensaje solo conserva su referencia.
+      const chatAttachButton = document.getElementById("chatAttachButton");
+      const chatCameraButton = null;
+      const chatAttachmentInput = document.getElementById("chatAttachmentInput");
+      const chatPhotoInput = document.getElementById("chatPhotoInput");
+      const chatVideoInput = document.getElementById("chatVideoInput");
+      const chatCameraPhotoInput=document.getElementById("chatCameraPhotoInput");
+       let chatRecorder = null;
+      let chatRecorderStream = null;
+      let chatVoiceChunks = [];
+       let chatRecordingClock = null;
+       let chatRecordingStartedAt = 0;
+       let chatDiscardVoiceRecording = false;
+       const chatRecordingTime = document.getElementById("chatRecordingTime");
+       const chatDiscardRecordingButton = document.getElementById("chatDiscardRecordingButton");
+
+      async function chatUploadMedia(file, kind, forcedName) {
+        if (!chatRequireSession() || !activeChatId) { chatSetStatus("Abre una conversación antes de compartir archivos."); return; }
+        const maxBytes = kind === "video" ? 25 * 1024 * 1024 : kind === "document" ? 15 * 1024 * 1024 : 15 * 1024 * 1024;
+        if (!file || file.size > maxBytes) { chatSetStatus(kind === "video" ? "El video supera el límite de 25 MB." : "El archivo supera el límite de 15 MB."); return; }
+        if (!file.type || !(kind === "audio" ? file.type.startsWith("audio/") : kind === "image" ? file.type.startsWith("image/") : kind === "video" ? file.type.startsWith("video/") : kind === "document" ? (file.type === "application/pdf" || file.type.startsWith("application/") || file.type.startsWith("text/") || file.type === "application/zip") : false)) {
+          chatSetStatus("El formato del archivo no es compatible."); return;
+        }
+        const ext = (file.name && file.name.includes(".") ? file.name.split(".").pop() : file.type.split("/").pop()).replace(/[^a-zA-Z0-9]/g,"").slice(0,8) || "bin";
+        const path = currentSession.user.id + "/" + activeChatId + "/" + crypto.randomUUID() + "." + ext;
+        chatSetStatus("Subiendo " + (kind === "image" ? "fotografía" : kind === "video" ? "video" : kind === "document" ? "documento" : "audio") + "...");
+        [chatAttachButton, chatCameraButton].forEach(function(button){if(button)button.disabled=true;});
+        try {
+          const safeMime = file.type.split(";")[0].trim();
+          const upload = await supabaseClient.storage.from("vanluc-chat-media").upload(path, file, {contentType:safeMime, upsert:false});
+          if (upload.error) throw upload.error;
+          const payload = {kind:kind,path:path,name:forcedName || file.name || (kind === "audio" ? "Nota de voz" : "Archivo VANLUC"),mime:safeMime,size:file.size};
+          const result = await supabaseClient.from("vanluc_messages").insert({conversation_id:activeChatId,sender_id:currentSession.user.id,body:"VANLUC_MEDIA:" + JSON.stringify(payload)}).select("id,conversation_id,sender_id,body,created_at").single();
+          if (result.error) { await supabaseClient.storage.from("vanluc-chat-media").remove([path]); throw result.error; }
+          const empty = chatMessages.querySelector(".chat-empty"); if(empty) empty.remove();
+          chatRenderMessage(result.data); chatMessages.scrollTop=chatMessages.scrollHeight;
+          chatLoadConversations(); chatSetStatus("Contenido enviado.");
+        } catch(error) {
+          console.error("VANLUC multimedia:",error);
+          chatSetStatus("No se pudo enviar el archivo: " + (error.message || "comprueba la conexión y los permisos de almacenamiento."));
+        } finally {
+          [chatAttachButton, chatEmojiButton].forEach(function(button){if(button)button.disabled=!activeChatId;});
+        }
+      }
+
+      const chatEmojiButton=document.getElementById("chatEmojiButton");
+      function chatCloseComposePopups(){document.getElementById("vanlucAttachSheet")?.remove();document.getElementById("vanlucEmojiSheet")?.remove();}
+      function chatOpenAttachSheet(){
+        chatCloseComposePopups();
+        const sheet=document.createElement("div");sheet.id="vanlucAttachSheet";sheet.className="vanluc-compose-backdrop";
+        sheet.innerHTML='<div class="vanluc-compose-sheet"><div class="vanluc-sheet-handle"></div><div class="vanluc-sheet-title">Compartir en VANLUC</div><div class="vanluc-attach-grid"><button data-pick="gallery"><b>▧</b><span>Galería</span></button><button data-pick="camera"><b>▣</b><span>Cámara</span></button><button data-pick="audio"><b>♫</b><span>Audio</span></button><button data-pick="document"><b>▤</b><span>Documento</span></button><button data-pick="location"><b>⌖</b><span>Ubicación</span></button><button data-pick="contact"><b>♙</b><span>Contacto</span></button><button data-pick="poll"><b>☷</b><span>Encuesta</span></button><button data-pick="event"><b>▦</b><span>Evento</span></button><button data-pick="ai"><b>✧</b><span>Imágenes de IA</span></button></div></div>';
+        document.body.appendChild(sheet);
+        sheet.addEventListener("click",function(e){
+          if(e.target===sheet){sheet.remove();return;}
+          const action=e.target.closest("[data-pick]")?.dataset.pick;if(!action)return;sheet.remove();
+          if(action==="gallery")chatPhotoInput.click();
+          else if(action==="camera")chatOpenCameraModes();
+          else if(action==="audio")chatAttachmentInput.click();
+          else if(action==="document")document.getElementById("chatDocumentInput").click();
+          else if(action==="location")chatShareLocation();
+          else if(action==="contact")chatShareContact();
+          else if(action==="poll")chatCreatePoll();
+          else if(action==="event")chatCreateEvent();
+          else if(action==="ai")chatOpenAIImagePrompt();
+        });
+      }
+      const chatDocumentInput=document.getElementById("chatDocumentInput");
+      if(chatDocumentInput)chatDocumentInput.addEventListener("change",function(){const file=chatDocumentInput.files&&chatDocumentInput.files[0];if(file)chatUploadMedia(file,"document");chatDocumentInput.value="";});
+      async function chatSendRichMessage(text){
+        if(!chatRequireSession()||!activeChatId){chatSetStatus("Abre una conversación antes de compartir.");return false;}
+        const result=await supabaseClient.from("vanluc_messages").insert({conversation_id:activeChatId,sender_id:currentSession.user.id,body:text}).select("id,conversation_id,sender_id,body,created_at").single();
+        if(result.error){chatSetStatus("No se pudo enviar: "+result.error.message);return false;}
+        const empty=chatMessages.querySelector(".chat-empty");if(empty)empty.remove();chatRenderMessage(result.data);chatMessages.scrollTop=chatMessages.scrollHeight;chatLoadConversations();chatSetStatus("Compartido en la conversación.");return true;
+      }
+      async function chatShareLocation(){
+        if(!navigator.geolocation){chatSetStatus("Este navegador no permite compartir ubicación.");return;}
+        if(!chatRequireSession()||!activeChatId)return;
+        chatSetStatus("Solicitando permiso de ubicación…");
+        navigator.geolocation.getCurrentPosition(async function(pos){
+          const lat=pos.coords.latitude,lon=pos.coords.longitude;
+          await chatSendRichMessage("VANLUC_LOCATION:"+JSON.stringify({lat:lat,lon:lon,maps:"https://www.google.com/maps?q="+lat+","+lon}));
+        },function(err){chatSetStatus(err.code===1?"No autorizaste el acceso a la ubicación.":"No se pudo obtener la ubicación. Activa el GPS e inténtalo de nuevo.");},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+      }
+      async function chatShareContact(){
+        if(!chatRequireSession()||!activeChatId)return;
+        let name=prompt("Nombre del contacto que quieres compartir:");if(!name||!name.trim())return;
+        let phone=prompt("Número de teléfono (opcional):")||"";
+        let email=prompt("Correo electrónico (opcional):")||"";
+        await chatSendRichMessage("VANLUC_CONTACT:"+JSON.stringify({name:name.trim(),phone:phone.trim(),email:email.trim()}));
+      }
+      async function chatCreatePoll(){
+        if(!chatRequireSession()||!activeChatId)return;
+        const question=prompt("¿Cuál es la pregunta de la encuesta?");if(!question||!question.trim())return;
+        const raw=prompt("Escribe 2 a 5 opciones separadas por coma:");if(!raw)return;
+        const options=raw.split(",").map(x=>x.trim()).filter(Boolean).slice(0,5);
+        if(options.length<2){chatSetStatus("La encuesta necesita al menos dos opciones.");return;}
+        await chatSendRichMessage("VANLUC_POLL:"+JSON.stringify({question:question.trim(),options:options}));
+      }
+      async function chatCreateEvent(){
+        if(!chatRequireSession()||!activeChatId)return;
+        const title=prompt("Nombre del evento:");if(!title||!title.trim())return;
+        const date=prompt("Fecha y hora (ej. 20/12/2026 18:00):")||"";
+        const place=prompt("Lugar o enlace (opcional):")||"";
+        await chatSendRichMessage("VANLUC_EVENT:"+JSON.stringify({title:title.trim(),date:date.trim(),place:place.trim()}));
+      }
+      function chatOpenAIImagePrompt(){
+        const promptText=prompt("Describe la imagen que quieres crear con IA:");
+        if(promptText&&promptText.trim())chatSetStatus("Solicitud preparada: la generación de imágenes necesita conectar un servicio de IA seguro. Aún no se enviará como imagen.");
+      }
+      function chatOpenCameraModes(){
+        const sheet=document.createElement("div");sheet.className="vanluc-compose-backdrop";
+        sheet.innerHTML='<div class="vanluc-compose-sheet vanluc-camera-sheet"><div class="vanluc-sheet-handle"></div><div class="vanluc-sheet-title">Cámara</div><div class="vanluc-camera-modes"><button data-mode="video">▣<span>Vídeo</span></button><button data-mode="photo">◉<span>Foto</span></button><button data-mode="note">▰<span>Nota de vídeo</span></button></div><button class="vanluc-sheet-cancel" data-mode="cancel">Cancelar</button></div>';
+        document.body.appendChild(sheet);
+        sheet.addEventListener("click",function(e){if(e.target===sheet){sheet.remove();return;}const mode=e.target.closest("[data-mode]")?.dataset.mode;if(!mode)return;sheet.remove();if(mode==="photo")chatCameraPhotoInput.click();if(mode==="video"||mode==="note")chatVideoInput.click();});
+      }
+      if(chatAttachButton)chatAttachButton.addEventListener("click",chatOpenAttachSheet);
+      if(chatEmojiButton)chatEmojiButton.addEventListener("click",function(){
+        chatCloseComposePopups();
+        const existing=document.getElementById("vanlucEmojiSheet");
+        if(existing){existing.remove();return;}
+        const groups=[
+          ["Frecuentes","😀 😃 😄 😁 😆 😅 😂 🙂 🙃 😉 😊 😍 🥰 😘 😎 🤩 🥳 😭 😢 😡 🤔 🫡"],
+          ["Gestos","👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 👍 👎 👏 🙌 🙏 💪"],
+          ["Corazones","❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❤️‍🔥 💕 💞 💓 💗 💖 💘 💝"],
+          ["Símbolos","🔥 ✨ ⭐ 🌟 💫 ⚡ 💥 🎉 🎊 🎵 🎶 🎧 🎤 🎸 🖤 💯 🚀"],
+          ["Animales","🐶 🐱 🐻 🦁 🐯 🐸 🐵 🦊 🐼 🐨 🐷 🐮 🐔 🦋 🐢 🐬"]
+        ];
+        const backdrop=document.createElement("div");backdrop.id="vanlucEmojiSheet";backdrop.className="vanluc-emoji-backdrop";
+        const sheet=document.createElement("section");sheet.className="vanluc-emoji-sheet";sheet.setAttribute("aria-label","Selector de emojis");
+        const head=document.createElement("div");head.className="vanluc-emoji-head";
+        const title=document.createElement("span");title.textContent="EMOJIS · VANLUC";
+        const close=document.createElement("button");close.type="button";close.className="vanluc-emoji-close";close.setAttribute("aria-label","Cerrar");close.textContent="×";
+        head.append(title,close);sheet.appendChild(head);
+        const grid=document.createElement("div");grid.className="vanluc-emoji-native-grid";
+        groups.forEach(function(group){
+          const label=document.createElement("div");label.className="vanluc-emoji-group-title";label.textContent=group[0];grid.appendChild(label);
+          group[1].split(" ").forEach(function(emoji){
+            const item=document.createElement("button");item.type="button";item.className="vanluc-emoji-native-item";item.textContent=emoji;item.setAttribute("aria-label",emoji);
+            item.addEventListener("click",function(){
+              const input=chatComposeInput;const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
+              input.setRangeText(emoji,start,end,"end");input.focus();input.dispatchEvent(new Event("input",{bubbles:true}));backdrop.remove();
+            });grid.appendChild(item);
+          });
+        });
+        sheet.appendChild(grid);backdrop.appendChild(sheet);document.body.appendChild(backdrop);
+        close.addEventListener("click",function(){backdrop.remove();});
+        backdrop.addEventListener("click",function(event){if(event.target===backdrop)backdrop.remove();});
+      });
+
+      if (chatAttachmentInput) chatAttachmentInput.addEventListener("change",function(){const file=chatAttachmentInput.files && chatAttachmentInput.files[0];if(file)chatUploadMedia(file,"audio");chatAttachmentInput.value="";});
+      if (chatPhotoInput) chatPhotoInput.addEventListener("change",function(){const file=chatPhotoInput.files && chatPhotoInput.files[0];if(file)chatUploadMedia(file,"image");chatPhotoInput.value="";});
+      if(chatCameraPhotoInput)chatCameraPhotoInput.addEventListener("change",function(){const file=chatCameraPhotoInput.files&&chatCameraPhotoInput.files[0];if(file)chatUploadMedia(file,"image");chatCameraPhotoInput.value="";});
+      if (chatVideoInput) chatVideoInput.addEventListener("change",function(){const file=chatVideoInput.files && chatVideoInput.files[0];if(file)chatUploadMedia(file,"video");chatVideoInput.value="";});
+       function chatUpdateSendButton(){
+         const recording=!!(chatRecorder&&chatRecorder.state==="recording"),hasText=!!chatComposeInput.value.trim();
+         chatSendButton.textContent=recording?"■":hasText?"➤":"🎙";
+         chatSendButton.setAttribute("aria-label",recording?"Detener y enviar nota de voz":hasText?"Enviar mensaje":"Grabar nota de voz");
+         chatSendButton.title=recording?"Detener grabación":hasText?"Enviar mensaje":"Grabar nota de voz";
+         chatSendButton.classList.toggle("recording",recording);
+       }
+       function chatStopRecordingClock(){if(chatRecordingClock){clearInterval(chatRecordingClock);chatRecordingClock=null;}}
+       async function chatStartVoiceRecording(){
+         if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){chatSetStatus("Este navegador no permite grabar voz. Revisa los permisos de Chrome.");return;}
+         try{
+           chatRecorderStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+           chatVoiceChunks=[];
+           const preferred=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":(MediaRecorder.isTypeSupported("audio/webm")?"audio/webm":"");
+           chatRecorder=new MediaRecorder(chatRecorderStream,preferred?{mimeType:preferred}:{});
+           chatRecorder.addEventListener("dataavailable",function(event){if(event.data&&event.data.size)chatVoiceChunks.push(event.data);});
+           chatRecorder.addEventListener("stop",async function(){
+             chatStopRecordingClock();if(chatRecordingTime)chatRecordingTime.hidden=true;
+             if(chatDiscardRecordingButton)chatDiscardRecordingButton.hidden=true;
+             const discarded=chatDiscardVoiceRecording;chatDiscardVoiceRecording=false;
+             const type=chatRecorder.mimeType||"audio/webm",blob=new Blob(chatVoiceChunks,{type:type});
+             if(chatRecorderStream)chatRecorderStream.getTracks().forEach(function(track){track.stop();});
+             chatRecorderStream=null;chatRecorder=null;chatVoiceChunks=[];chatUpdateSendButton();
+             if(discarded){chatSetStatus("Grabación desechada. No se envió.");return;}
+             if(blob.size){const ext=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";const file=new File([blob],"Nota-de-voz-"+Date.now()+"."+ext,{type:type});await chatUploadMedia(file,"audio","Nota de voz");}
+             else chatSetStatus("La grabación quedó vacía. Inténtalo de nuevo.");
+           });
+           chatRecorder.start();chatRecordingStartedAt=Date.now();chatDiscardVoiceRecording=false;
+           if(chatRecordingTime){chatRecordingTime.hidden=false;chatRecordingTime.textContent="● 00:00";}
+           if(chatDiscardRecordingButton)chatDiscardRecordingButton.hidden=false;
+           chatRecordingClock=setInterval(function(){if(!chatRecordingTime)return;const elapsed=Math.floor((Date.now()-chatRecordingStartedAt)/1000);chatRecordingTime.textContent="● "+String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");},250);
+           chatUpdateSendButton();chatSetStatus("Grabando nota de voz. Pulsa el mismo botón para terminar y enviar.");
+         }catch(error){
+           if(chatRecorderStream)chatRecorderStream.getTracks().forEach(function(track){track.stop();});
+           chatRecorderStream=null;chatRecorder=null;chatStopRecordingClock();if(chatRecordingTime)chatRecordingTime.hidden=true;chatUpdateSendButton();
+           chatSetStatus("No se pudo acceder al micrófono. Revisa el permiso del navegador.");
+         }
+       }
+       async function chatSendTextMessage(){
+         if(!chatRequireSession()||!activeChatId)return;
+         const body=chatComposeInput.value.trim();if(!body)return;
+         chatSendButton.disabled=true;
+         const result=await supabaseClient.from("vanluc_messages").insert({conversation_id:activeChatId,sender_id:currentSession.user.id,body:body}).select("id,conversation_id,sender_id,body,created_at").single();
+         chatSendButton.disabled=false;
+         if(result.error){chatSetStatus("No se pudo enviar: "+result.error.message);return;}
+         const empty=chatMessages.querySelector(".chat-empty");if(empty)empty.remove();
+         chatRenderMessage(result.data);chatMessages.scrollTop=chatMessages.scrollHeight;chatComposeInput.value="";chatUpdateSendButton();chatLoadConversations();
+       }
+       chatComposeInput.addEventListener("input",chatUpdateSendButton);
+       chatComposeInput.addEventListener("keydown",function(event){if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();chatSendButton.click();}});
+       if(chatDiscardRecordingButton)chatDiscardRecordingButton.addEventListener("click",function(){
+          if(!chatRecorder||chatRecorder.state!=="recording")return;
+          chatDiscardVoiceRecording=true;chatSetStatus("Desechando grabación...");chatRecorder.stop();chatStopRecordingClock();
+          if(chatRecordingTime)chatRecordingTime.hidden=true;chatDiscardRecordingButton.hidden=true;chatUpdateSendButton();
+        });
+        chatSendButton.addEventListener("click",async function(){
+         if(!activeChatId||!chatRequireSession())return;
+         if(chatRecorder&&chatRecorder.state==="recording"){chatSetStatus("Procesando nota de voz...");chatRecorder.stop();chatStopRecordingClock();if(chatRecordingTime)chatRecordingTime.hidden=true;chatUpdateSendButton();return;}
+         if(chatComposeInput.value.trim()){await chatSendTextMessage();return;}
+         await chatStartVoiceRecording();
+       });
+       document.querySelectorAll('[data-section="chatSection"]').forEach(function(button){
+        button.addEventListener("click",function(){
+          if(chatRequireSession()){chatLoadConversations();chatLoadMyHandle();chatLoadContactRequests();chatLoadContacts();}
+        });
+      });

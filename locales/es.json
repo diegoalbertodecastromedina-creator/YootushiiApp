@@ -260,5 +260,36 @@
   "media": {
     "attach": "Adjuntar",
     "voice_note": "Nota de voz"
+  },
+  "chat_runtime": {
+    "notifications_unsupported": "Este navegador no admite notificaciones. Prueba con Chrome actualizado.",
+    "sign_in_for_notifications": "Inicia sesión antes de activar las notificaciones.",
+    "push_unsupported": "Este navegador no admite notificaciones push. Actualiza Chrome.",
+    "notifications_ready": "Permiso concedido y receptor de notificaciones instalado. Estamos conectando los avisos de llamadas.",
+    "notifications_activated": "NOTIFICACIONES ACTIVADAS",
+    "notifications_preparing": "Permiso concedido. Estamos preparando los avisos de llamadas y mensajes.",
+    "notifications_denied": "No se concedió permiso. Actívalo desde los ajustes del sitio en Chrome.",
+    "notifications_active": "Avisos activos en este dispositivo mientras YootushiiApp esté abierto.",
+    "sign_in_required": "Inicia sesión para usar YootushiiApp.",
+    "media_unavailable": "Archivo multimedia no disponible.",
+    "media_load_failed": "No se pudo cargar este archivo. Vuelve a abrir la conversación.",
+    "tap_to_play": "Toca ▶ para escuchar",
+    "download_audio": "Descargar audio",
+    "open_audio": "Abrir audio",
+    "playback_failed": "No se pudo reproducir. Intenta de nuevo.",
+    "playing": "Reproduciendo…",
+    "paused": "Pausada",
+    "voice_note_finished": "Nota de voz finalizada",
+    "media_load_failed_generic": "No se pudo cargar el archivo multimedia.",
+    "first_message_prompt": "Esta conversación está lista. ¡Envía el primer mensaje!",
+    "no_conversations": "Todavía no tienes conversaciones. Busca a alguien arriba.",
+    "contacts_load_failed": "No se pudieron cargar tus contactos: ",
+    "no_contacts": "Todavía no tienes contactos aceptados. Busca personas y envía una solicitud.",
+    "no_requests": "No tienes solicitudes pendientes.",
+    "no_search_results": "No encontramos miembros con ese nombre o identificador.",
+    "searching_members": "Buscando miembros...",
+    "handle_format": "Usa de 3 a 20 caracteres: letras, números o guion bajo.",
+    "saving_handle": "Guardando identificador...",
+    "handle_failed": "No se pudo activar tu identificador. Inténtalo más tarde."
   }
 }

@@ -98,6 +98,19 @@
   },
   "_notice": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español. Catálogo provisional elaborado con materiales aportados; las variantes lingüísticas deben validarse con hablantes competentes antes de considerarse definitivas.",
   "menu": {
-    "language_note": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español."
+    "language_note": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español.",
+    "privacy": "Anajawaa pütchi",
+    "account": "Takuaippa",
+    "notifications": "Pütchi antüsü",
+    "language": "Anüikii",
+    "chat_title": "Yootoo",
+    "privacy_title": "Anajawaa pütchi",
+    "account_title": "Takuaippa",
+    "notifications_title": "Pütchi antüsü",
+    "select_language": "Aneekaa anüikii",
+    "updates": "Kasachiki",
+    "updates_title": "Kasachiki",
+    "enable_notifications": "Pütchi antüsü",
+    "security": "Aa'inmajaa"
   }
 }

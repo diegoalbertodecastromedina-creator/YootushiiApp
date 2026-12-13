@@ -260,5 +260,36 @@
   "media": {
     "attach": "Attach",
     "voice_note": "Voice note"
+  },
+  "chat_runtime": {
+    "notifications_unsupported": "This browser does not support notifications. Try an updated version of Chrome.",
+    "sign_in_for_notifications": "Sign in before enabling notifications.",
+    "push_unsupported": "This browser does not support push notifications. Update Chrome.",
+    "notifications_ready": "Permission granted and notification receiver installed. We are connecting call alerts.",
+    "notifications_activated": "NOTIFICATIONS ENABLED",
+    "notifications_preparing": "Permission granted. We are preparing call and message alerts.",
+    "notifications_denied": "Permission was not granted. Enable it in Chrome site settings.",
+    "notifications_active": "Alerts are active on this device while YootushiiApp is open.",
+    "sign_in_required": "Sign in to use YootushiiApp.",
+    "media_unavailable": "Media file unavailable.",
+    "media_load_failed": "Could not load this file. Reopen the conversation.",
+    "tap_to_play": "Tap ▶ to listen",
+    "download_audio": "Download audio",
+    "open_audio": "Open audio",
+    "playback_failed": "Could not play this audio. Try again.",
+    "playing": "Playing…",
+    "paused": "Paused",
+    "voice_note_finished": "Voice note finished",
+    "media_load_failed_generic": "Could not load the media file.",
+    "first_message_prompt": "This conversation is ready. Send the first message!",
+    "no_conversations": "You have no conversations yet. Search for someone above.",
+    "contacts_load_failed": "Could not load your contacts: ",
+    "no_contacts": "You have no accepted contacts yet. Search for people and send a request.",
+    "no_requests": "You have no pending requests.",
+    "no_search_results": "We couldn't find members with that name or username.",
+    "searching_members": "Searching members...",
+    "handle_format": "Use 3–20 characters: letters, numbers, or underscores.",
+    "saving_handle": "Saving username...",
+    "handle_failed": "Could not activate your username. Please try again later."
   }
 }

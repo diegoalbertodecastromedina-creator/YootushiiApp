@@ -51,3 +51,16 @@ test("chat presentation is branded for Yootushii without changing backend protoc
   }
   assert.ok(runtime.includes("from(\"vanluc_messages\")"));
 });
+
+test("phone-first access UI loads the OTP adapter and exposes phone verification forms", () => {
+  const authHtml = fs.readFileSync("auth.html", "utf8");
+  const authBootstrap = fs.readFileSync("auth-bootstrap.js", "utf8");
+  assert.ok(authHtml.includes('id="phoneLogin"'));
+  assert.ok(authHtml.includes('id="phoneSignup"'));
+  assert.ok(authHtml.includes('id="otpVerify"'));
+  assert.ok(authHtml.includes('src="legacy-extraction/yootushii-phone-auth.js"'));
+  assert.ok(authBootstrap.includes("phoneAuth.requestLoginCode"));
+  assert.ok(authBootstrap.includes("phoneAuth.requestSignupCode"));
+  assert.ok(authBootstrap.includes("phoneAuth.verifyCode"));
+  assert.ok(authBootstrap.includes('createClient(config.url,config.publishableKey'));
+});

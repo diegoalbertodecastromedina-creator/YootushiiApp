@@ -1,4 +1,4 @@
-      // VANLUC CHAT · Mensajería directa con Supabase y actualización en tiempo real.
+      // YOOTUSHII CHAT · Mensajería directa con Supabase y actualización en tiempo real.
       const chatSearchForm = document.getElementById("chatSearchForm");
       const chatSearchInput = document.getElementById("chatSearchInput");
       const chatSearchResults = document.getElementById("chatSearchResults");
@@ -45,7 +45,7 @@
             chatUpdateNotificationStatus("Permiso concedido y receptor de notificaciones instalado. Estamos conectando los avisos de llamadas.");
             if (chatEnableNotifications) chatEnableNotifications.textContent = "NOTIFICACIONES ACTIVADAS";
             chatStartNotificationListener();
-            new Notification("VANLUC", {body:"Permiso concedido. Estamos preparando los avisos de llamadas y mensajes."});
+            new Notification("YootushiiApp", {body:"Permiso concedido. Estamos preparando los avisos de llamadas y mensajes."});
           } else {
             chatUpdateNotificationStatus("No se concedió permiso. Actívalo desde los ajustes del sitio en Chrome.");
           }
@@ -67,17 +67,17 @@
             if (!document.hidden) {
               const oldToast = document.getElementById("vanlucIncomingToast"); if (oldToast) oldToast.remove();
               const toast = document.createElement("div"); toast.id = "vanlucIncomingToast"; toast.className = "chat-incoming-toast";
-              const mark = document.createElement("strong"); mark.textContent = "VANLUC";
+              const mark = document.createElement("strong"); mark.textContent = "YOOTUSHII";
               const copy = document.createElement("span"); copy.textContent = "Nuevo mensaje: " + preview;
               toast.append(mark, copy); document.body.appendChild(toast);
               window.setTimeout(function () { toast.remove(); }, 5500);
             } else if ("Notification" in window && Notification.permission === "granted") {
-              try { new Notification("Nuevo mensaje · VANLUC", {body:preview,tag:"vanluc-" + message.conversation_id,icon:"./favicon.ico"}); }
+              try { new Notification("Nuevo mensaje · YootushiiApp", {body:preview,tag:"yootushii-" + message.conversation_id,icon:"./favicon.ico"}); }
               catch (error) { console.warn("No se pudo mostrar la notificación:", error); }
             }
             if (typeof chatLoadConversations === "function") chatLoadConversations();
           }).subscribe(function(status) {
-            if (status === "SUBSCRIBED") chatUpdateNotificationStatus("Avisos activos en este dispositivo mientras VANLUC esté abierto.");
+            if (status === "SUBSCRIBED") chatUpdateNotificationStatus("Avisos activos en este dispositivo mientras YootushiiApp esté abierto.");
           });
       }
       if (chatEnableNotifications) chatEnableNotifications.addEventListener("click", chatRequestNotifications);
@@ -85,7 +85,7 @@
       function chatSetStatus(message) { if (chatStatus) chatStatus.textContent = message || ""; }
       function chatRequireSession() {
         if (!supabaseClient || !currentSession || !currentSession.user) {
-          chatSetStatus("Inicia sesión para usar VANLUC CHAT.");
+          chatSetStatus("Inicia sesión para usar YootushiiApp.");
           openAuth();
           return false;
         }
@@ -186,7 +186,7 @@
           modal = document.createElement("div");
           modal.id = "vanlucChatActionDialog";
           modal.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,5,14,.78);backdrop-filter:blur(10px)";
-          modal.innerHTML = '<div style="width:min(100%,360px);padding:22px;border:1px solid #287ac0;border-radius:20px;background:linear-gradient(145deg,#122b48,#07111f);box-shadow:0 18px 60px #000b;color:#fff"><div style="color:#ffd500;font-size:11px;letter-spacing:2px;margin-bottom:10px">VANLUC CONNECT</div><h3 id="vanlucChatDialogTitle" style="margin:0 0 10px;font-size:18px"></h3><p id="vanlucChatDialogMessage" style="margin:0 0 20px;color:#b8cce0;font-size:13px;line-height:1.6"></p><button id="vanlucChatDialogClose" type="button" style="width:100%;padding:13px;border:0;border-radius:12px;background:#ffd500;color:#080b10;font-weight:800">ENTENDIDO</button></div>';
+          modal.innerHTML = '<div style="width:min(100%,360px);padding:22px;border:1px solid #287ac0;border-radius:20px;background:linear-gradient(145deg,#122b48,#07111f);box-shadow:0 18px 60px #000b;color:#fff"><div style="color:#F2A900;font-size:11px;letter-spacing:2px;margin-bottom:10px">YOOTUSHII CONNECT</div><h3 id="vanlucChatDialogTitle" style="margin:0 0 10px;font-size:18px"></h3><p id="vanlucChatDialogMessage" style="margin:0 0 20px;color:#b8cce0;font-size:13px;line-height:1.6"></p><button id="vanlucChatDialogClose" type="button" style="width:100%;padding:13px;border:0;border-radius:12px;background:#F2A900;color:#080b10;font-weight:800">ENTENDIDO</button></div>';
           document.body.appendChild(modal);
           modal.addEventListener("click", function(e){ if(e.target===modal) modal.remove(); });
           modal.querySelector("#vanlucChatDialogClose").addEventListener("click", function(){modal.remove();});
@@ -210,7 +210,7 @@
         let root=document.getElementById("vanlucCallOverlay");
         if(root)return root;
         root=document.createElement("div");root.id="vanlucCallOverlay";root.className="vanluc-call-overlay";
-        root.innerHTML='<div class="vanluc-call-top"><b>VANLUC <span>CONNECT</span></b><span id="vanlucCallMode">LLAMADA</span></div><div class="vanluc-call-stage"><div id="vanlucCallAvatar" class="vanluc-call-avatar">V</div><h2 id="vanlucCallName">Usuario VANLUC</h2><p id="vanlucCallStatus">Conectando…</p><div id="vanlucCallVideos" class="vanluc-call-videos"><video id="vanlucRemoteVideo" autoplay playsinline></video><video id="vanlucLocalVideo" autoplay muted playsinline></video><span class="vanluc-video-hint">Toca una ventana para ampliarla</span></div></div><div id="vanlucCallIncomingActions" class="vanluc-call-incoming"><button id="vanlucCallAccept" type="button">✓ ACEPTAR</button><button id="vanlucCallReject" type="button">✕ RECHAZAR</button></div><div class="vanluc-call-controls"><button id="vanlucCallMute" class="vanluc-call-control" type="button"><span>🎙</span><small>Silenciar</small></button><button id="vanlucCallCamera" class="vanluc-call-control" type="button"><span>▣</span><small>Cámara</small></button><button id="vanlucCallSwitchCamera" class="vanluc-call-control" type="button"><span>↻</span><small>Girar</small></button><button id="vanlucCallHangup" class="vanluc-call-end" type="button"><span>☎</span><small>Finalizar</small></button></div>';
+        root.innerHTML='<div class="vanluc-call-top"><b>YOOTUSHII <span>CONNECT</span></b><span id="vanlucCallMode">LLAMADA</span></div><div class="vanluc-call-stage"><div id="vanlucCallAvatar" class="vanluc-call-avatar">V</div><h2 id="vanlucCallName">Usuario Yootushii</h2><p id="vanlucCallStatus">Conectando…</p><div id="vanlucCallVideos" class="vanluc-call-videos"><video id="vanlucRemoteVideo" autoplay playsinline></video><video id="vanlucLocalVideo" autoplay muted playsinline></video><span class="vanluc-video-hint">Toca una ventana para ampliarla</span></div></div><div id="vanlucCallIncomingActions" class="vanluc-call-incoming"><button id="vanlucCallAccept" type="button">✓ ACEPTAR</button><button id="vanlucCallReject" type="button">✕ RECHAZAR</button></div><div class="vanluc-call-controls"><button id="vanlucCallMute" class="vanluc-call-control" type="button"><span>🎙</span><small>Silenciar</small></button><button id="vanlucCallCamera" class="vanluc-call-control" type="button"><span>▣</span><small>Cámara</small></button><button id="vanlucCallSwitchCamera" class="vanluc-call-control" type="button"><span>↻</span><small>Girar</small></button><button id="vanlucCallHangup" class="vanluc-call-end" type="button"><span>☎</span><small>Finalizar</small></button></div>';
         document.body.appendChild(root);
         root.querySelector("#vanlucCallHangup").addEventListener("click",()=>vanlucEndCall(true));
         root.querySelector("#vanlucCallMute").addEventListener("click",function(){
@@ -249,7 +249,7 @@
       }
       function vanlucCallShow(name,mode,status,incoming,avatarUrl){
         const root=vanlucCallOverlay();root.style.display="flex";root.classList.toggle("audio-only",mode!=="video");
-        root.querySelector("#vanlucCallName").textContent=name||"Usuario VANLUC";
+        root.querySelector("#vanlucCallName").textContent=name||"Usuario Yootushii";
         const avatar=root.querySelector("#vanlucCallAvatar");
         avatar.style.display=mode==="video"?"none":"grid";
         avatar.replaceChildren();
@@ -332,9 +332,9 @@
           const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:signal.conversation_id});
           if(peer.error || peer.data!==signal.sender_id)return;
           const profile=await vanlucGetPeerProfile(signal.sender_id);
-          vanlucCall={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id,peerName:profile.display_name||"Contacto VANLUC",peerAvatarUrl:profile.avatar_url||"",mode:(signal.payload&&signal.payload.mode)||"audio",incomingOffer:signal.payload&&signal.payload.description};
+          vanlucCall={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id,peerName:profile.display_name||"Contacto Yootushii",peerAvatarUrl:profile.avatar_url||"",mode:(signal.payload&&signal.payload.mode)||"audio",incomingOffer:signal.payload&&signal.payload.description};
           vanlucCallBusy=true;
-          vanlucCallShow(vanlucCall.peerName,vanlucCall.mode,"Te están llamando por VANLUC.",true,vanlucCall.peerAvatarUrl);
+          vanlucCallShow(vanlucCall.peerName,vanlucCall.mode,"Te están llamando por YootushiiApp.",true,vanlucCall.peerAvatarUrl);
           return;
         }
         if(!vanlucCall || signal.call_id!==vanlucCall.id || signal.sender_id!==vanlucCall.peerId)return;
@@ -359,7 +359,7 @@
         const uid=currentSession.user.id;
         vanlucCallChannel=supabaseClient.channel("vanluc-call-signals-"+uid)
           .on("postgres_changes",{event:"INSERT",schema:"public",table:"vanluc_call_signals",filter:"recipient_id=eq."+uid},function(payload){
-            vanlucHandleSignal(payload.new).catch(function(error){console.error("Señal de llamada:",error);chatShowActionDialog("VANLUC CONNECT",error.message||"No se pudo procesar la llamada.");});
+            vanlucHandleSignal(payload.new).catch(function(error){console.error("Señal de llamada:",error);chatShowActionDialog("YOOTUSHII · LLAMADAS",error.message||"No se pudo procesar la llamada.");});
           }).subscribe();
       }
       async function vanlucBeginCall(mode) {
@@ -367,14 +367,14 @@
         if(!activeChatId){chatShowActionDialog("Abre una conversación","Para llamar, primero entra al chat de la persona.");return;}
         if(vanlucCallBusy || vanlucCall){chatShowActionDialog("Llamada en curso","Ya existe una llamada activa en este dispositivo.");return;}
         if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.RTCPeerConnection){
-          chatShowActionDialog("Dispositivo no compatible","Este navegador no permite acceder a cámara/micrófono o no admite WebRTC. Abre VANLUC desde Chrome actualizado y mediante HTTPS.");return;
+          chatShowActionDialog("Dispositivo no compatible","Este navegador no permite acceder a cámara/micrófono o no admite WebRTC. Abre YootushiiApp desde Chrome actualizado y mediante HTTPS.");return;
         }
         vanlucCallBusy=true;
         try{
           const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:activeChatId});
           if(peer.error)throw peer.error;
           const profile=await vanlucGetPeerProfile(peer.data);
-          vanlucCall={id:crypto.randomUUID(),conversationId:activeChatId,peerId:peer.data,peerName:profile.display_name||activeChatTitle||"Contacto VANLUC",peerAvatarUrl:profile.avatar_url||"",mode:mode,localStream:null,pc:null};
+          vanlucCall={id:crypto.randomUUID(),conversationId:activeChatId,peerId:peer.data,peerName:profile.display_name||activeChatTitle||"Contacto Yootushii",peerAvatarUrl:profile.avatar_url||"",mode:mode,localStream:null,pc:null};
           vanlucCallShow(vanlucCall.peerName,mode,"Solicitando permiso de "+(mode==="video"?"cámara y micrófono…":"micrófono…"),false,vanlucCall.peerAvatarUrl);
           vanlucCall.localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:mode==="video"?{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
           if(mode==="video"){
@@ -440,9 +440,9 @@
       if (chatVideoCallButton) chatVideoCallButton.addEventListener("click", function(){vanlucBeginCall("video");});
 
 
-      function chatRoomPreferences(){try{return JSON.parse(localStorage.getItem("vanlucChatRoomPreferences")||"{}");}catch(e){return {};}}
+      function chatRoomPreferences(){try{return JSON.parse(localStorage.getItem("yootushiiChatRoomPreferences")||"{}");}catch(e){return {};}}
       function chatApplyRoomSettings(){
-        const p=chatRoomPreferences(),font=p.font||"Arial, Helvetica, sans-serif",size=p.size||"15",bg=p.background||"#050912",accent=p.accent||"#ffd500",wall=p.wallpaper||"signature";
+        const p=chatRoomPreferences(),font=p.font||"Arial, Helvetica, sans-serif",size=p.size||"15",bg=p.background||"#0b1d2c",accent=p.accent||"#F2A900",wall=p.wallpaper||"signature";
         chatMessages.style.setProperty("--vanluc-chat-font",font);chatMessages.style.setProperty("--vanluc-chat-size",size+"px");chatMessages.style.setProperty("--vanluc-chat-bg",bg);chatMessages.style.setProperty("--vanluc-chat-accent",accent);chatMessages.dataset.wallpaper=wall;
         const conversation=document.querySelector("#chatSection .chat-conversation");if(conversation)conversation.style.background=bg;
       }
@@ -451,25 +451,25 @@
         const p=chatRoomPreferences();modal=document.createElement("div");modal.id="vanlucRoomSettings";
         modal.style.cssText="position:fixed;inset:0;z-index:800;display:flex;align-items:center;justify-content:center;padding:14px;background:#000c;backdrop-filter:blur(10px);overflow:auto";
         modal.innerHTML=`<div style="width:min(100%,390px);max-height:92dvh;overflow:auto;padding:18px;border:1px solid #287ac0;border-radius:18px;background:linear-gradient(145deg,#122943,#07111f);color:#fff;box-shadow:0 18px 50px #000b">
-        <h3 style="margin:0 0 5px;color:#ffd500">ESTILO DE TU CHAT</h3><p style="margin:0 0 14px;color:#a9c9e9;font-size:12px">Diseños VANLUC integrados detrás de tus mensajes.</p>
+        <h3 style="margin:0 0 5px;color:#F2A900">ESTILO DE TU CHAT</h3><p style="margin:0 0 14px;color:#a9c9e9;font-size:12px">Personaliza tu sala con los colores de YootushiiApp.</p>
         <label style="display:block;margin:12px 0 7px;font-weight:800">DISEÑO DEL FONDO</label>
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px" id="vanlucWallpaperChoices"><button type="button" data-wall="signature" class="vl-wall-choice">✦ Firma VANLUC</button><button type="button" data-wall="soundwave" class="vl-wall-choice">〰 Ondas sonoras</button><button type="button" data-wall="aurora" class="vl-wall-choice">◉ Aurora eléctrica</button><button type="button" data-wall="orbit" class="vl-wall-choice">◎ Órbita musical</button></div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px" id="vanlucWallpaperChoices"><button type="button" data-wall="signature" class="vl-wall-choice">✦ Terracota</button><button type="button" data-wall="soundwave" class="vl-wall-choice">〰 Dunas</button><button type="button" data-wall="aurora" class="vl-wall-choice">☀ Sol guajiro</button><button type="button" data-wall="orbit" class="vl-wall-choice">≈ Mar Caribe</button></div>
         <label style="display:block;margin:14px 0 7px;font-weight:800">COLOR DEL DISEÑO</label>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px" id="vanlucRoomColors">
-        <button type="button" class="vl-room-color" data-bg="#050912" data-accent="#ffd500" aria-label="Negro y amarillo" style="background:linear-gradient(135deg,#050912 50%,#ffd500 50%)"></button><button type="button" class="vl-room-color" data-bg="#10243a" data-accent="#43c8ff" aria-label="Azul eléctrico" style="background:linear-gradient(135deg,#10243a 50%,#43c8ff 50%)"></button><button type="button" class="vl-room-color" data-bg="#24152f" data-accent="#c69aff" aria-label="Violeta" style="background:linear-gradient(135deg,#24152f 50%,#c69aff 50%)"></button><button type="button" class="vl-room-color" data-bg="#202020" data-accent="#f4f4f4" aria-label="Grafito" style="background:linear-gradient(135deg,#202020 50%,#f4f4f4 50%)"></button><button type="button" class="vl-room-color" data-bg="#183027" data-accent="#71d6a2" aria-label="Verde profundo" style="background:linear-gradient(135deg,#183027 50%,#71d6a2 50%)"></button><button type="button" class="vl-room-color" data-bg="#321b19" data-accent="#ff9878" aria-label="Cobre" style="background:linear-gradient(135deg,#321b19 50%,#ff9878 50%)"></button><button type="button" class="vl-room-color" data-bg="#20213b" data-accent="#9daaff" aria-label="Índigo" style="background:linear-gradient(135deg,#20213b 50%,#9daaff 50%)"></button><button type="button" class="vl-room-color" data-bg="#30251a" data-accent="#f3c77b" aria-label="Ámbar" style="background:linear-gradient(135deg,#30251a 50%,#f3c77b 50%)"></div>
+        <button type="button" class="vl-room-color" data-bg="#0b1d2c" data-accent="#F2A900" aria-label="Negro y amarillo" style="background:linear-gradient(135deg,#0b1d2c 50%,#F2A900 50%)"></button><button type="button" class="vl-room-color" data-bg="#10243a" data-accent="#0F4C81" aria-label="Azul eléctrico" style="background:linear-gradient(135deg,#10243a 50%,#0F4C81 50%)"></button><button type="button" class="vl-room-color" data-bg="#24152f" data-accent="#c69aff" aria-label="Violeta" style="background:linear-gradient(135deg,#24152f 50%,#c69aff 50%)"></button><button type="button" class="vl-room-color" data-bg="#202020" data-accent="#f4f4f4" aria-label="Grafito" style="background:linear-gradient(135deg,#202020 50%,#f4f4f4 50%)"></button><button type="button" class="vl-room-color" data-bg="#183027" data-accent="#71d6a2" aria-label="Verde profundo" style="background:linear-gradient(135deg,#183027 50%,#71d6a2 50%)"></button><button type="button" class="vl-room-color" data-bg="#321b19" data-accent="#D94E34" aria-label="Cobre" style="background:linear-gradient(135deg,#321b19 50%,#D94E34 50%)"></button><button type="button" class="vl-room-color" data-bg="#20213b" data-accent="#9daaff" aria-label="Índigo" style="background:linear-gradient(135deg,#20213b 50%,#9daaff 50%)"></button><button type="button" class="vl-room-color" data-bg="#30251a" data-accent="#f3c77b" aria-label="Ámbar" style="background:linear-gradient(135deg,#30251a 50%,#f3c77b 50%)"></div>
         <label style="display:block;margin:14px 0 7px;font-weight:800">TIPOGRAFÍA</label><select id="vanlucRoomFont" style="width:100%;padding:12px;border-radius:10px;background:#0a1728;color:#fff;border:1px solid #287ac0"><option value="Arial, Helvetica, sans-serif">Arial · Limpia</option><option value="system-ui, sans-serif">Sistema · Moderna</option><option value="Verdana, Geneva, sans-serif">Verdana · Amplia</option><option value="Tahoma, Geneva, sans-serif">Tahoma · Compacta</option><option value="Trebuchet MS, sans-serif">Trebuchet · Suave</option><option value="Georgia, serif">Georgia · Elegante</option><option value="Palatino Linotype, Book Antiqua, serif">Palatino · Editorial</option><option value="Times New Roman, serif">Times · Clásica</option><option value="Courier New, monospace">Courier · Técnica</option><option value="Lucida Console, monospace">Lucida · Digital</option><option value="cursive">Manuscrita · Sistema</option></select>
         <label style="display:block;margin:14px 0 7px;font-weight:800">TAMAÑO DE LETRA</label><select id="vanlucRoomSize" style="width:100%;padding:12px;border-radius:10px;background:#0a1728;color:#fff;border:1px solid #287ac0"><option value="11">11 px</option><option value="12">12 px</option><option value="13">13 px</option><option value="14">14 px</option><option value="15">15 px · Normal</option><option value="16">16 px</option><option value="18">18 px</option><option value="20">20 px</option><option value="22">22 px</option><option value="24">24 px</option></select>
-        <div class="vl-room-preview" id="vanlucRoomPreview"><div style="font-weight:900;color:#ffd500;letter-spacing:3px">VANLUC</div><div id="vanlucRoomPreviewText" style="margin-top:6px">La música nos conecta.</div></div>
-        <div style="display:flex;gap:8px;margin-top:16px"><button id="vanlucRoomSave" type="button" style="flex:1;padding:13px;border:0;border-radius:10px;background:#ffd500;color:#080b10;font-weight:900">GUARDAR CAMBIOS</button><button id="vanlucRoomCancel" type="button" style="padding:13px;border:1px solid #4a83b5;border-radius:10px;background:transparent;color:#fff">CERRAR</button></div></div>`;
+        <div class="vl-room-preview" id="vanlucRoomPreview"><div style="font-weight:900;color:#F2A900;letter-spacing:3px">YOOTUSHII</div><div id="vanlucRoomPreviewText" style="margin-top:6px">Nuestra palabra nos conecta.</div></div>
+        <div style="display:flex;gap:8px;margin-top:16px"><button id="vanlucRoomSave" type="button" style="flex:1;padding:13px;border:0;border-radius:10px;background:#F2A900;color:#080b10;font-weight:900">GUARDAR CAMBIOS</button><button id="vanlucRoomCancel" type="button" style="padding:13px;border:1px solid #4a83b5;border-radius:10px;background:transparent;color:#fff">CERRAR</button></div></div>`;
         document.body.appendChild(modal);
         const font=modal.querySelector("#vanlucRoomFont"),size=modal.querySelector("#vanlucRoomSize"),preview=modal.querySelector("#vanlucRoomPreviewText"),previewBox=modal.querySelector("#vanlucRoomPreview");
-        let background=p.background||"#050912",accent=p.accent||"#ffd500",wallpaper=p.wallpaper||"signature";
+        let background=p.background||"#0b1d2c",accent=p.accent||"#F2A900",wallpaper=p.wallpaper||"signature";
         font.value=p.font||"Arial, Helvetica, sans-serif";size.value=p.size||"15";
         const updatePreview=()=>{preview.style.fontFamily=font.value;preview.style.fontSize=size.value+"px";previewBox.style.background=background;previewBox.style.borderColor=accent;previewBox.style.boxShadow="0 0 22px "+accent+"22";};
         modal.querySelectorAll("[data-wall]").forEach(btn=>{btn.classList.toggle("selected",btn.dataset.wall===wallpaper);btn.addEventListener("click",()=>{wallpaper=btn.dataset.wall;modal.querySelectorAll("[data-wall]").forEach(b=>b.classList.toggle("selected",b===btn));});});
         modal.querySelectorAll("[data-bg]").forEach(btn=>{btn.setAttribute("aria-pressed",String(btn.dataset.bg===background));btn.addEventListener("click",()=>{background=btn.dataset.bg;accent=btn.dataset.accent;modal.querySelectorAll("[data-bg]").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));updatePreview();});});
         font.addEventListener("change",updatePreview);size.addEventListener("change",updatePreview);updatePreview();
-        modal.querySelector("#vanlucRoomSave").addEventListener("click",()=>{localStorage.setItem("vanlucChatRoomPreferences",JSON.stringify({font:font.value,size:size.value,background,accent,wallpaper}));chatApplyRoomSettings();modal.remove();});
+        modal.querySelector("#vanlucRoomSave").addEventListener("click",()=>{localStorage.setItem("yootushiiChatRoomPreferences",JSON.stringify({font:font.value,size:size.value,background,accent,wallpaper}));chatApplyRoomSettings();modal.remove();});
         modal.querySelector("#vanlucRoomCancel").addEventListener("click",()=>modal.remove());modal.addEventListener("click",e=>{if(e.target===modal)modal.remove();});
       }
       if (chatMoreButton) chatMoreButton.addEventListener("click", function () {
@@ -478,7 +478,7 @@
         menu = document.createElement("div");
         menu.id = "vanlucChatMoreMenu";
         menu.style.cssText = "position:fixed;z-index:500;top:calc(78px + env(safe-area-inset-top));right:10px;width:224px;padding:8px;border:1px solid rgba(75,165,255,.5);border-radius:15px;background:linear-gradient(145deg,#122943,#07111f);box-shadow:0 14px 36px #000b;display:flex;flex-direction:column;gap:5px";
-        menu.innerHTML = '<button type="button" data-action="customize" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#ffd500">✦　Personalizar sala de chat</button><button type="button" data-action="search" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#eaf5ff">⌕　Buscar en conversación</button><button type="button" data-action="latest" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#eaf5ff">↓　Ir al último mensaje</button><button type="button" data-action="close" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#ffd500">↩　Volver a conversaciones</button>';
+        menu.innerHTML = '<button type="button" data-action="customize" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#F2A900">✦　Personalizar sala de chat</button><button type="button" data-action="search" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#eaf5ff">⌕　Buscar en conversación</button><button type="button" data-action="latest" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#eaf5ff">↓　Ir al último mensaje</button><button type="button" data-action="close" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#F2A900">↩　Volver a conversaciones</button>';
         document.body.appendChild(menu);
         chatMoreButton.setAttribute("aria-expanded","true");
         menu.addEventListener("click", function(e){
@@ -490,7 +490,7 @@
           if(action==="close" && chatBackButton)chatBackButton.click();
           if(action==="search"){
             const term=window.prompt("¿Qué palabra quieres buscar en esta conversación?");
-            if(term){const needle=term.toLocaleLowerCase();const found=[...chatMessages.querySelectorAll(".chat-bubble")].find(el=>el.textContent.toLocaleLowerCase().includes(needle));if(found){found.scrollIntoView({behavior:"smooth",block:"center"});found.style.outline="2px solid #ffd500";setTimeout(()=>found.style.outline="",1800);}else chatShowActionDialog("Sin resultados","No encontré esa palabra entre los mensajes que están cargados en esta conversación.");}
+            if(term){const needle=term.toLocaleLowerCase();const found=[...chatMessages.querySelectorAll(".chat-bubble")].find(el=>el.textContent.toLocaleLowerCase().includes(needle));if(found){found.scrollIntoView({behavior:"smooth",block:"center"});found.style.outline="2px solid #F2A900";setTimeout(()=>found.style.outline="",1800);}else chatShowActionDialog("Sin resultados","No encontré esa palabra entre los mensajes que están cargados en esta conversación.");}
           }
         });
         const dismiss=function(e){if(!menu.contains(e.target)&&e.target!==chatMoreButton){menu.remove();document.removeEventListener("click",dismiss);chatMoreButton.setAttribute("aria-expanded","false");}};
@@ -538,7 +538,7 @@
       async function chatLoadConversations() {
         if (!chatRequireSession()) return;
         const result = await supabaseClient.rpc("vanluc_list_my_conversations");
-        if (result.error) { chatConversationList.textContent = "Configura la mensajería de VANLUC en Supabase para activar tus chats."; chatSetStatus(result.error.message); return; }
+        if (result.error) { chatConversationList.textContent = "La mensajería todavía no está habilitada para esta cuenta. Contacta con soporte."; chatSetStatus(result.error.message); return; }
         chatConversationList.replaceChildren();
         if (!result.data || !result.data.length) {
           const empty=document.createElement("p"); empty.className="chat-empty"; empty.textContent="Todavía no tienes conversaciones. Busca a alguien arriba."; chatConversationList.appendChild(empty); return;
@@ -547,7 +547,7 @@
           const button=document.createElement("button"); button.type="button"; button.className="chat-person";
           const avatar=document.createElement("span"); avatar.className="chat-avatar"; avatar.textContent=(item.other_name||"V").trim().charAt(0).toUpperCase();
           const copy=document.createElement("span"); copy.className="chat-person-copy";
-          const name=document.createElement("strong"); name.textContent=item.other_name||"Usuario VANLUC";
+          const name=document.createElement("strong"); name.textContent=item.other_name||"Usuario Yootushii";
           const preview=document.createElement("small"); preview.textContent=item.last_message||"Conversación nueva";
           copy.append(name,preview); button.append(avatar,copy);
           button.addEventListener("click",function(){chatOpenConversation(item.conversation_id,item.other_name);});
@@ -609,9 +609,9 @@
           const copy = document.createElement("span");
           copy.className = "chat-person-copy";
           const name = document.createElement("strong");
-          name.textContent = person.display_name || "Usuario VANLUC";
+          name.textContent = person.display_name || "Usuario Yootushii";
           const handle = document.createElement("small");
-          handle.textContent = person.handle ? "@" + person.handle : "Contacto VANLUC";
+          handle.textContent = person.handle ? "@" + person.handle : "Contacto Yootushii";
           copy.append(name, handle);
           const action = document.createElement("small");
           action.textContent = "ABRIR";
@@ -636,7 +636,7 @@
       async function chatLoadMyHandle() {
         if (!chatRequireSession()) return;
         const result = await supabaseClient.rpc("vanluc_get_my_handle");
-        if (result.error) { chatHandleStatus.textContent = "Activa la identidad VANLUC ejecutando la nueva configuración de contactos en Supabase."; return; }
+        if (result.error) { chatHandleStatus.textContent = "No se pudo activar tu identificador. Inténtalo más tarde."; return; }
         chatHandleInput.value = result.data || "";
         chatHandleStatus.textContent = result.data ? "Tu identificador público es @" + result.data : "Todavía no tienes identificador. Crea uno para que otros puedan encontrarte.";
       }
@@ -670,8 +670,8 @@
           const card=document.createElement("div"); card.className="chat-person";
           const avatar=document.createElement("span"); avatar.className="chat-avatar"; avatar.textContent=(request.sender_name||"V").trim().charAt(0).toUpperCase();
           const copy=document.createElement("span"); copy.className="chat-person-copy";
-          const name=document.createElement("strong"); name.textContent=request.sender_name||"Usuario VANLUC";
-          const handle=document.createElement("small"); handle.textContent=request.sender_handle ? "@"+request.sender_handle : "Miembro VANLUC";
+          const name=document.createElement("strong"); name.textContent=request.sender_name||"Usuario Yootushii";
+          const handle=document.createElement("small"); handle.textContent=request.sender_handle ? "@"+request.sender_handle : "Miembro Yootushii";
           copy.append(name,handle);
           const actions=document.createElement("span"); actions.style.cssText="display:flex;gap:5px;flex-wrap:wrap;margin-left:auto";
           const accept=document.createElement("button"); accept.type="button"; accept.textContent="ACEPTAR"; accept.className="small-button"; accept.style.cssText="padding:7px;font-size:9px";
@@ -709,7 +709,7 @@
           const card=document.createElement("div");card.className="chat-person";
           const avatar=document.createElement("span");avatar.className="chat-avatar";avatar.textContent=(person.display_name||"V").trim().charAt(0).toUpperCase();
           const copy=document.createElement("span");copy.className="chat-person-copy";
-          const name=document.createElement("strong");name.textContent=person.display_name||"Usuario VANLUC";
+          const name=document.createElement("strong");name.textContent=person.display_name||"Usuario Yootushii";
           const handle=document.createElement("small");handle.textContent=person.handle ? "@"+person.handle : "Sin identificador personalizado";
           copy.append(name,handle);
           const action=document.createElement("button");action.type="button";action.className="small-button";action.style.cssText="padding:8px;font-size:9px;margin-left:auto;white-space:nowrap";
@@ -770,7 +770,7 @@
           const safeMime = file.type.split(";")[0].trim();
           const upload = await supabaseClient.storage.from("vanluc-chat-media").upload(path, file, {contentType:safeMime, upsert:false});
           if (upload.error) throw upload.error;
-          const payload = {kind:kind,path:path,name:forcedName || file.name || (kind === "audio" ? "Nota de voz" : "Archivo VANLUC"),mime:safeMime,size:file.size};
+          const payload = {kind:kind,path:path,name:forcedName || file.name || (kind === "audio" ? "Nota de voz" : "Archivo Yootushii"),mime:safeMime,size:file.size};
           const result = await supabaseClient.from("vanluc_messages").insert({conversation_id:activeChatId,sender_id:currentSession.user.id,body:"VANLUC_MEDIA:" + JSON.stringify(payload)}).select("id,conversation_id,sender_id,body,created_at").single();
           if (result.error) { await supabaseClient.storage.from("vanluc-chat-media").remove([path]); throw result.error; }
           const empty = chatMessages.querySelector(".chat-empty"); if(empty) empty.remove();
@@ -789,7 +789,7 @@
       function chatOpenAttachSheet(){
         chatCloseComposePopups();
         const sheet=document.createElement("div");sheet.id="vanlucAttachSheet";sheet.className="vanluc-compose-backdrop";
-        sheet.innerHTML='<div class="vanluc-compose-sheet"><div class="vanluc-sheet-handle"></div><div class="vanluc-sheet-title">Compartir en VANLUC</div><div class="vanluc-attach-grid"><button data-pick="gallery"><b>▧</b><span>Galería</span></button><button data-pick="camera"><b>▣</b><span>Cámara</span></button><button data-pick="audio"><b>♫</b><span>Audio</span></button><button data-pick="document"><b>▤</b><span>Documento</span></button><button data-pick="location"><b>⌖</b><span>Ubicación</span></button><button data-pick="contact"><b>♙</b><span>Contacto</span></button><button data-pick="poll"><b>☷</b><span>Encuesta</span></button><button data-pick="event"><b>▦</b><span>Evento</span></button><button data-pick="ai"><b>✧</b><span>Imágenes de IA</span></button></div></div>';
+        sheet.innerHTML='<div class="vanluc-compose-sheet"><div class="vanluc-sheet-handle"></div><div class="vanluc-sheet-title">Compartir en Yootushii</div><div class="vanluc-attach-grid"><button data-pick="gallery"><b>▧</b><span>Galería</span></button><button data-pick="camera"><b>▣</b><span>Cámara</span></button><button data-pick="audio"><b>♫</b><span>Audio</span></button><button data-pick="document"><b>▤</b><span>Documento</span></button><button data-pick="location"><b>⌖</b><span>Ubicación</span></button><button data-pick="contact"><b>♙</b><span>Contacto</span></button><button data-pick="poll"><b>☷</b><span>Encuesta</span></button><button data-pick="event"><b>▦</b><span>Evento</span></button><button data-pick="ai"><b>✧</b><span>Imágenes de IA</span></button></div></div>';
         document.body.appendChild(sheet);
         sheet.addEventListener("click",function(e){
           if(e.target===sheet){sheet.remove();return;}
@@ -869,7 +869,7 @@
         const backdrop=document.createElement("div");backdrop.id="vanlucEmojiSheet";backdrop.className="vanluc-emoji-backdrop";
         const sheet=document.createElement("section");sheet.className="vanluc-emoji-sheet";sheet.setAttribute("aria-label","Selector de emojis");
         const head=document.createElement("div");head.className="vanluc-emoji-head";
-        const title=document.createElement("span");title.textContent="EMOJIS · VANLUC";
+        const title=document.createElement("span");title.textContent="EMOJIS · YOOTUSHII";
         const close=document.createElement("button");close.type="button";close.className="vanluc-emoji-close";close.setAttribute("aria-label","Cerrar");close.textContent="×";
         head.append(title,close);sheet.appendChild(head);
         const grid=document.createElement("div");grid.className="vanluc-emoji-native-grid";
@@ -958,3 +958,14 @@
           if(chatRequireSession()){chatLoadConversations();chatLoadMyHandle();chatLoadContactRequests();chatLoadContacts();}
         });
       });
+
+      // Carga inicial: al entrar desde el acceso, no debe depender de un botón
+      // de navegación que no existe en esta página independiente.
+      if (chatRequireSession()) {
+        Promise.allSettled([
+          chatLoadConversations(),
+          chatLoadMyHandle(),
+          chatLoadContactRequests(),
+          chatLoadContacts()
+        ]);
+      }

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0F4C81"><title>Mensajería · YootushiiApp</title>
+<link rel="stylesheet" href="legacy-extraction/chat-styles.css">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#071b2d;color:#f6f1e8;font-family:Nunito,"Trebuchet MS",Arial,sans-serif}
+.yoo-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#0F4C81;border-bottom:2px solid #F2A900}
+.yoo-brand{display:flex;align-items:center;gap:10px;font-weight:900}.yoo-brand img{width:38px;height:38px}.yoo-top button,.yoo-gate a{border:1px solid #F2A900;border-radius:10px;padding:9px 12px;background:#D94E34;color:white;font-weight:800;text-decoration:none}
+.yoo-main{max-width:1400px;margin:auto;padding:12px}.yoo-gate{max-width:560px;margin:10vh auto;padding:28px;background:#102d45;border:1px solid #F2A900;border-radius:18px;line-height:1.6}.yoo-gate[hidden]{display:none}
+#chatSection{display:block!important}#chatSection[hidden]{display:none!important}.chat-shell-clean{min-height:calc(100dvh - 100px)!important}
+@media(max-width:760px){.yoo-main{padding:0}.yoo-top{padding:10px}.chat-shell-clean{min-height:calc(100dvh - 60px)!important}}
+
+/* Identidad visual YootushiiApp: La Guajira, no la marca heredada. */
+:root{--yoo-terracotta:#D94E34;--yoo-sun:#F2A900;--yoo-blue:#0F4C81;--yoo-sand:#FAF3E3}
+.yoo-top{background:linear-gradient(110deg,#0F4C81,#123C5D);border-bottom:3px solid #F2A900}
+.yoo-top button,.yoo-gate a{background:#D94E34;border-color:#F2A900}
+.chat-panel{border-color:#D94E3440;background:linear-gradient(145deg,#12314B,#0B1D2C)}
+.chat-kicker{color:#F2A900}
+.chat-panel h2,.chat-panel h3{color:#F2A900}
+.chat-search-row input,.chat-compose input{border-color:#D94E3455;background:#081B2B}
+.chat-search-row button,.chat-compose button{background:linear-gradient(120deg,#F2A900,#D94E34);color:#fff}
+.chat-person{border-color:#D94E3438;background:rgba(15,76,129,.24)}
+.chat-avatar{background:linear-gradient(135deg,#D94E34,#F2A900);color:#fff}
+.chat-active-head{border-color:#D94E3455}
+.chat-back-button,.chat-call-button,.chat-more-button{border-color:#D94E3480;background:linear-gradient(145deg,#0F4C81,#092B45)}
+.chat-call-button{color:#F2A900}
+.chat-peer-avatar,.chat-peer-avatar-fallback{border-color:#F2A900}
+.chat-peer-avatar-fallback{background:linear-gradient(135deg,#D94E34,#F2A900);color:#fff}
+.chat-bubble{border-color:#0F4C8166;background:#12314B}
+.chat-bubble.mine{border-color:#F2A90066;background:linear-gradient(135deg,#533022,#12314B)}
+.chat-compose{border-color:#D94E3444}
+
+</style><link rel="icon" href="logo.svg" type="image/svg+xml">
+</head><body>
+<header class="yoo-top"><div class="yoo-brand"><img src="logo.svg" alt=""><span>YootushiiApp · Comunidad</span></div><div><span id="sessionLabel">Comprobando sesión…</span> <button id="exitChat" type="button">Salir</button></div></header>
+<main class="yoo-main">
+<section id="authGate" class="yoo-gate" hidden><h1>Inicia sesión para entrar al chat</h1><p>La mensajería está protegida y solo se abre con una cuenta autenticada.</p><a href="auth.html">Ir al acceso</a> <a href="./">Volver al inicio</a></section>
+<section id="chatError" class="yoo-gate" hidden><h1>No se pudo iniciar el chat</h1><p id="chatErrorText"></p><a href="./">Volver al inicio</a></section>
+<section id="chatSection">
+      <div class="section">
+        <div class="chat-shell chat-shell-clean">
+          <aside class="chat-panel chat-contacts-panel">
+            <div class="chat-legacy-tools">
+              <div class="player-screen-heading">
+                <button class="player-back-button" type="button" data-section="homeSection">← <span>INICIO</span></button>
+                <div><span>YOOTUSHII / COMUNIDAD</span><h1>MENSAJES</h1></div>
+                <span class="player-live-mark">● ONLINE</span>
+              </div>
+              <p class="muted">Conecta con otras personas de YootushiiApp. Tu correo y tus datos privados nunca aparecen en las búsquedas.</p>
+              <button type="button" class="primary-button" id="chatEnableNotifications">ACTIVAR NOTIFICACIONES</button>
+              <p id="chatNotificationStatus" class="chat-empty" role="status" aria-live="polite">Activa los avisos para recibir alertas de mensajes mientras YootushiiApp esté abierto.</p>
+              <h2>TU IDENTIDAD YOOTUSHII</h2>
+              <form class="chat-search-row" id="chatHandleForm">
+                <input id="chatHandleInput" type="text" minlength="3" maxlength="20" placeholder="Crea tu @identificador" autocomplete="off" aria-label="Tu identificador Yootushii">
+                <button type="submit">GUARDAR</button>
+              </form>
+              <p id="chatHandleStatus" class="chat-empty">Tu identificador será único. No muestra tu correo ni tu teléfono.</p>
+              <h2>ENCUENTRA PERSONAS</h2>
+              <form class="chat-search-row" id="chatSearchForm">
+                <input id="chatSearchInput" type="search" minlength="2" maxlength="60" placeholder="Buscar nombre o @identificador..." autocomplete="off" aria-label="Buscar personas">
+                <button type="submit">BUSCAR</button>
+              </form>
+              <div id="chatSearchResults" class="chat-search-results"><p class="chat-empty">Busca por nombre o identificador Yootushii.</p></div>
+            </div>
+            <div class="chat-contact-section">
+              <div class="chat-section-heading"><span class="chat-kicker">YOOTUSHII</span><h2>CONTACTOS</h2></div>
+              <button type="button" class="chat-invite-contacts" id="chatInviteContactsButton">＋ INVITAR CONTACTOS</button>
+              <p id="chatInviteContactsStatus" class="chat-empty" role="status" aria-live="polite"></p>
+              <div id="chatContactsList" class="chat-list"><p class="chat-empty">Tus contactos de YootushiiApp aparecerán aquí.</p></div>
+            </div>
+            <div class="chat-request-section">
+              <div class="chat-section-heading"><span class="chat-kicker">COMUNIDAD</span><h2>SOLICITUDES RECIBIDAS</h2></div>
+              <div id="chatContactRequests" class="chat-list"><p class="chat-empty">No tienes solicitudes pendientes.</p></div>
+            </div>
+            <div class="chat-conversations-section">
+              <div class="chat-section-heading"><span class="chat-kicker">MENSAJERÍA</span><h2>CHATS</h2></div>
+              <div id="chatConversationList" class="chat-list"><p class="chat-empty">Tus conversaciones aparecerán aquí.</p></div>
+            </div>
+            <p id="chatStatus" class="chat-empty" role="status" aria-live="polite"></p>
+          </aside>
+          <section class="chat-panel chat-conversation" aria-label="Conversación" hidden>
+<div class="chat-active-head" id="chatActiveTitle"><button class="chat-back-button" id="chatBackButton" type="button" aria-label="Volver a conversaciones">‹</button><img id="chatPeerAvatar" class="chat-peer-avatar" alt="Foto del contacto" decoding="async" hidden><span id="chatPeerAvatarFallback" class="chat-peer-avatar-fallback">V</span><span class="chat-active-identity"><strong id="chatActiveName">YOOTUSHII CHAT</strong></span><span class="chat-head-actions"><button class="chat-call-button" id="chatAudioCallButton" type="button" aria-label="Llamada de voz" title="Llamada de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.8c0-.9.7-1.6 1.6-1.6h2.1c.7 0 1.3.5 1.5 1.2l.8 3.1c.2.7-.1 1.4-.7 1.8l-1.4 1a14 14 0 0 0 5.8 5.8l1-1.4c.4-.6 1.1-.9 1.8-.7l3.1.8c.7.2 1.2.8 1.2 1.5v2.1c0 .9-.7 1.6-1.6 1.6C11 21.6 2.4 13 2.4 4.8" /></svg></button><button class="chat-call-button video" id="chatVideoCallButton" type="button" aria-label="Videollamada" title="Videollamada"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></button><button class="chat-more-button" id="chatMoreButton" type="button" aria-label="Más opciones">⋮</button></span></div>
+            <div id="chatMessages" class="chat-messages" aria-live="polite"><p class="chat-empty">Selecciona una conversación o busca una persona para comenzar.</p></div>
+            <input id="chatAttachmentInput" type="file" accept="audio/*" hidden>
+            <input id="chatPhotoInput" type="file" accept="image/*" hidden>
+            <input id="chatCameraPhotoInput" type="file" accept="image/*" capture="environment" hidden>
+            <input id="chatVideoInput" type="file" accept="video/*" capture="environment" hidden>
+            <input id="chatDocumentInput" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" hidden>
+            <form id="chatComposeForm" class="chat-compose">
+              <button type="button" id="chatEmojiButton" class="chat-inline-tool" disabled aria-label="Emojis" title="Emojis">☺</button>
+              <input id="chatComposeInput" type="text" maxlength="2000" placeholder="Mensaje" autocomplete="off" aria-label="Escribe un mensaje" disabled>
+              <span id="chatRecordingTime" hidden style="align-self:center;color:#ff697d;font-size:12px;font-weight:900;white-space:nowrap">● 00:00</span>
+               <button type="button" id="chatDiscardRecordingButton" hidden aria-label="Desechar grabación" title="Desechar grabación">×</button>
+              <button type="button" id="chatAttachButton" class="chat-inline-tool" disabled aria-label="Adjuntar" title="Adjuntar">＋</button>
+              <button type="button" id="chatSendButton" disabled aria-label="Grabar nota de voz" title="Grabar nota de voz">🎙</button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </section>
+</main><script src="legacy-extraction/yootushii-supabase-config.js"></script><script type="module" src="yootushii-chat-bootstrap.js"></script></body></html>

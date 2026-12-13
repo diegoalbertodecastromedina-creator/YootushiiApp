@@ -1,0 +1,130 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
+const config = window.YootushiiSupabaseConfig;
+const gate = document.getElementById("authGate");
+const errorPanel = document.getElementById("chatError");
+const errorText = document.getElementById("chatErrorText");
+const chatSection = document.getElementById("chatSection");
+const sessionLabel = document.getElementById("sessionLabel");
+const exitButton = document.getElementById("exitChat");
+const homeButton = document.querySelector('[data-section="homeSection"]');
+if (homeButton) homeButton.addEventListener("click", () => { window.location.href = "./"; });
+function showError(error) {
+  errorText.textContent = error?.message || "Error desconocido al conectar con el servicio.";
+  errorPanel.hidden = false;
+  chatSection.hidden = true;
+}
+function loadClassicScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("No se pudo cargar el módulo de mensajería."));
+    document.body.appendChild(script);
+  });
+}
+async function start() {
+  if (!config?.url || !config?.publishableKey) throw new Error("Falta la configuración pública de Supabase.");
+  const supabase = createClient(config.url, config.publishableKey, {
+    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+  });
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  if (!data.session?.user) {
+    gate.hidden = false;
+    chatSection.hidden = true;
+    sessionLabel.textContent = "Sesión no iniciada";
+    return;
+  }
+  window.supabaseClient = supabase;
+  window.currentSession = data.session;
+  window.openAuth = () => { window.location.href = "auth.html"; };
+  sessionLabel.textContent = "Sesión autenticada";
+  await loadClassicScript("legacy-extraction/chat-runtime.js");
+
+  // YootushiiApp: emoji picker attached to the real message composer.
+  const emojiButton = document.getElementById("chatEmojiButton");
+  const composeInput = document.getElementById("chatComposeInput");
+  if (emojiButton && composeInput) {
+    const picker = document.createElement("div");
+    picker.id = "yootushiiEmojiPicker";
+    picker.hidden = true;
+    picker.setAttribute("aria-label", "Selector de emojis");
+    picker.style.cssText = "position:fixed;z-index:9999;left:12px;right:12px;bottom:82px;max-width:420px;margin:auto;padding:12px;display:none;grid-template-columns:repeat(8,1fr);gap:6px;border:1px solid #D94E34;border-radius:16px;background:#0F2940;box-shadow:0 12px 40px #0009";
+    const emojis = "😀 😃 😄 😁 😆 😅 😂 🙂 🙃 😉 😊 😍 🥰 😘 😎 🤗 🤔 😴 😢 😭 😡 🙏 👏 👍 👎 ❤️ 🧡 💛 💚 💙 💜 🔥 ✨ 🎉 🌞 🌵 🏜️ 🐪 🦎 🧉 🎶 🎵 💬 📍".split(" ");
+    emojis.forEach((emoji) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.textContent = emoji;
+      item.setAttribute("aria-label", "Insertar " + emoji);
+      item.style.cssText = "border:0;border-radius:9px;padding:7px 2px;background:#17486A;color:white;font-size:23px";
+      item.addEventListener("click", () => {
+        const start = composeInput.selectionStart ?? composeInput.value.length;
+        const end = composeInput.selectionEnd ?? start;
+        composeInput.value = composeInput.value.slice(0,start) + emoji + composeInput.value.slice(end);
+        composeInput.focus();
+        composeInput.setSelectionRange(start + emoji.length,start + emoji.length);
+        composeInput.dispatchEvent(new Event("input",{bubbles:true}));
+      });
+      picker.appendChild(item);
+    });
+    document.body.appendChild(picker);
+    emojiButton.addEventListener("click", () => {
+      if (composeInput.disabled) return;
+      picker.hidden = !picker.hidden;
+      picker.style.display = picker.hidden ? "none" : "grid";
+    });
+    document.addEventListener("click", (event) => {
+      if (event.target !== emojiButton && !picker.contains(event.target)) {
+        picker.hidden = true;
+        picker.style.display = "none";
+      }
+    });
+    const syncEmoji = () => { emojiButton.disabled = composeInput.disabled; };
+    new MutationObserver(syncEmoji).observe(composeInput,{attributes:true,attributeFilter:["disabled"]});
+    syncEmoji();
+  }
+
+  // Share a real invitation link without requesting access to the user's contacts.
+  const inviteButton = document.getElementById("chatInviteContactsButton");
+  const inviteStatus = document.getElementById("chatInviteContactsStatus");
+  if (inviteButton) {
+    inviteButton.addEventListener("click", async () => {
+      const inviteUrl = new URL("auth.html", window.location.href).href;
+      const inviteText = "¡Únete a YootushiiApp! Mensajería hecha desde La Guajira: " + inviteUrl;
+      if (inviteStatus) inviteStatus.textContent = "";
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "YootushiiApp", text: inviteText, url: inviteUrl });
+          if (inviteStatus) inviteStatus.textContent = "Invitación compartida.";
+          return;
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(inviteText);
+          if (inviteStatus) inviteStatus.textContent = "Enlace de invitación copiado. Compártelo con tus contactos.";
+          return;
+        }
+        window.prompt("Copia y comparte este enlace de invitación:", inviteText);
+        if (inviteStatus) inviteStatus.textContent = "Comparte el enlace con las personas que quieras invitar.";
+      } catch (error) {
+        if (error && error.name === "AbortError") return;
+        if (inviteStatus) inviteStatus.textContent = "No se pudo compartir automáticamente. Inténtalo de nuevo.";
+      }
+    });
+  }
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    window.currentSession = session || null;
+    if (event === "SIGNED_OUT" || !session) {
+      chatSection.hidden = true;
+      gate.hidden = false;
+      sessionLabel.textContent = "Sesión cerrada";
+    }
+  });
+}
+exitButton.addEventListener("click", async () => {
+  if (window.supabaseClient) {
+    const { error } = await window.supabaseClient.auth.signOut();
+    if (error) showError(error);
+  } else window.location.href = "./";
+});
+start().catch(showError);

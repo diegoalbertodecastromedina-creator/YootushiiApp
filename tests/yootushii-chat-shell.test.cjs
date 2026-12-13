@@ -1,0 +1,140 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const html = fs.readFileSync("chat.html", "utf8");
+const bootstrap = fs.readFileSync("yootushii-chat-bootstrap.js", "utf8");
+const runtime = fs.readFileSync("legacy-extraction/chat-runtime.js", "utf8");
+const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
+
+test("chat page mounts every required static runtime control", () => {
+  const required = [
+    "chatSection", "chatInviteContactsButton", "chatSearchForm", "chatSearchInput", "chatSearchResults",
+    "chatHandleForm", "chatHandleInput", "chatHandleStatus", "chatContactRequests",
+    "chatContactsList", "chatConversationList", "chatMessages", "chatActiveTitle",
+    "chatActiveName", "chatStatus", "chatComposeForm", "chatComposeInput",
+    "chatSendButton", "chatEnableNotifications", "chatNotificationStatus",
+    "chatBackButton", "chatAudioCallButton", "chatVideoCallButton", "chatMoreButton",
+    "chatPeerAvatar", "chatPeerAvatarFallback", "chatAttachButton", "chatAttachmentInput",
+    "chatPhotoInput", "chatVideoInput", "chatCameraPhotoInput", "chatRecordingTime",
+    "chatDiscardRecordingButton", "chatEmojiButton", "chatDocumentInput"
+  ];
+  for (const id of required) assert.ok(ids.has(id), "Falta el elemento #" + id);
+});
+
+test("incoming contact requests are visible in the contacts panel", () => {
+  assert.ok(html.includes('<div class="chat-request-section">'));
+  assert.ok(!html.includes('<div class="chat-request-section" hidden>'));
+  assert.ok(html.includes('<h2>SOLICITUDES RECIBIDAS</h2>'));
+  assert.ok(runtime.includes('vanluc_list_contact_requests'));
+});
+
+test("chat remains hidden until a valid session and search controls are visible", () => {
+  const page = fs.readFileSync("chat.html", "utf8");
+  assert.ok(page.includes("#chatSection[hidden]{display:none!important}"));
+  assert.ok(!page.includes('<section id="chatSection" class="hidden">'));
+  assert.ok(!page.includes('<div class="chat-legacy-tools" hidden>'));
+});
+
+test("chat bootstrap exposes the existing runtime session contract", () => {
+  assert.ok(bootstrap.includes("window.supabaseClient = supabase"));
+  assert.ok(bootstrap.includes("window.currentSession = data.session"));
+  assert.ok(bootstrap.includes("window.openAuth ="));
+  assert.ok(bootstrap.includes("auth.getSession()"));
+  assert.ok(bootstrap.includes('loadClassicScript("legacy-extraction/chat-runtime.js")'));
+});
+
+test("runtime still uses the existing backend object prefixes", () => {
+  assert.ok(runtime.includes("vanluc_messages"));
+  assert.ok(runtime.includes("vanluc_list_my_conversations"));
+  assert.ok(runtime.includes("vanluc_call_signals"));
+});
+
+test("chat presentation is branded for Yootushii without changing backend protocols", () => {
+  assert.ok(runtime.includes("YootushiiApp"));
+  assert.ok(runtime.includes("yootushiiChatRoomPreferences"));
+  assert.ok(!runtime.includes("localStorage.getItem(\"vanlucChatRoomPreferences\""));
+  for (const marker of ["VANLUC_MEDIA:", "VANLUC_LOCATION:", "VANLUC_CONTACT:", "VANLUC_POLL:", "VANLUC_EVENT:"]) {
+    assert.ok(runtime.includes(marker), "Se debe conservar el protocolo existente " + marker);
+  }
+  assert.ok(runtime.includes("from(\"vanluc_messages\")"));
+});
+
+test("phone-first access UI loads the OTP adapter and exposes phone verification forms", () => {
+  const authHtml = fs.readFileSync("auth.html", "utf8");
+  const authBootstrap = fs.readFileSync("auth-bootstrap.js", "utf8");
+  assert.ok(authHtml.includes('id="phoneLogin"'));
+  assert.ok(authHtml.includes('id="phoneSignup"'));
+  assert.ok(authHtml.includes('id="otpVerify"'));
+  assert.ok(authHtml.includes('src="legacy-extraction/yootushii-phone-auth.js"'));
+  assert.ok(authBootstrap.includes("phoneAuth.requestLoginCode"));
+  assert.ok(authBootstrap.includes("phoneAuth.requestSignupCode"));
+  assert.ok(authBootstrap.includes("phoneAuth.verifyCode"));
+  assert.ok(authBootstrap.includes('createClient(config.url,config.publishableKey'));
+});
+
+test("phone and email access modes remain reachable and SMS resend does not re-run signup", () => {
+  const authBootstrap = fs.readFileSync("auth-bootstrap.js", "utf8");
+  assert.ok(authBootstrap.includes('phoneMode").hidden=!(mode==="login"||mode==="signup")'));
+  assert.ok(authBootstrap.includes('emailMode").hidden=!(mode==="phoneLogin"||mode==="phoneSignup")'));
+  assert.ok(authBootstrap.includes('await phoneAuth.requestLoginCode(pendingPhone)'));
+});
+
+test("invite contacts button shares or copies the real app entry link without reading contacts", () => {
+  assert.ok(bootstrap.includes('new URL("auth.html", window.location.href)'));
+  assert.ok(bootstrap.includes("navigator.share"));
+  assert.ok(bootstrap.includes("navigator.clipboard.writeText"));
+  assert.ok(bootstrap.includes('id="chatInviteContactsStatus"') || html.includes('id="chatInviteContactsStatus"'));
+  assert.ok(!bootstrap.includes("navigator.contacts"));
+});
+test("chat loads conversations, identity, requests and contacts immediately after runtime mount", () => {
+  const initialLoad = runtime.slice(runtime.lastIndexOf("// Carga inicial:"));
+  assert.ok(initialLoad.includes("if (chatRequireSession())"));
+  for (const loader of ["chatLoadConversations()", "chatLoadMyHandle()", "chatLoadContactRequests()", "chatLoadContacts()"]) {
+    assert.ok(initialLoad.includes(loader), "Falta la carga inicial de " + loader);
+  }
+  assert.ok(initialLoad.includes("Promise.allSettled"));
+});
+test("call and action dialogs display Yootushii branding, not inherited VANLUC labels", () => {
+  assert.ok(runtime.includes("YOOTUSHII <span>CONNECT</span>"));
+  assert.ok(runtime.includes("Usuario Yootushii"));
+  assert.ok(!runtime.includes(">VANLUC CONNECT</div>"));
+  assert.ok(!runtime.includes("Usuario VANLUC"));
+});
+test("home navigation button leaves the standalone chat page for the app home", () => {
+  assert.ok(html.includes('data-section="homeSection"'));
+  assert.ok(bootstrap.includes('document.querySelector(\'[data-section="homeSection"]\')'));
+  assert.ok(bootstrap.includes('window.location.href = "./"'));
+});
+test("home page presents the original Yootushii logo and real access entry points", () => {
+  const home = fs.readFileSync("index.html", "utf8");
+  assert.ok(home.includes('<img src="logo.svg"'));
+  assert.ok(home.includes('alt="Logo original de YootushiiApp'));
+  assert.ok(home.includes('<div class="brand-name">Yootushii<span>App</span></div>'));
+  assert.ok(home.includes('href="auth.html"'));
+  assert.ok(home.includes("Nuestra palabra."));
+  assert.ok(!home.includes("CONVERSACIÓN DE EJEMPLO"));
+});
+
+test("conversation watermark uses the official Yootushii logo without obscuring messages", () => {
+  const styles = fs.readFileSync("legacy-extraction/chat-styles.css", "utf8");
+  assert.ok(styles.includes('background-image:url("../logo.svg")'));
+  assert.ok(styles.includes("opacity:.19"));
+  assert.ok(styles.includes(".chat-messages>*{position:relative;z-index:1}"));
+  assert.ok(!styles.includes('content:"VANLUC"'));
+});
+test("access screen carries the same official logo and Yootushii visual system", () => {
+  const auth = fs.readFileSync("auth.html", "utf8");
+  assert.ok(auth.includes('src="logo.svg"'));
+  assert.ok(auth.includes("--terra:#D94E34"));
+  assert.ok(auth.includes("--sun:#F2A900"));
+  assert.ok(auth.includes("linear-gradient(155deg,rgba(16,51,77,.97)"));
+  for (const id of ["phoneLogin", "phoneSignup", "otpVerify", "login", "signup", "reset", "update", "notice"]) {
+    assert.ok(auth.includes('id="' + id + '"'), "Se conserva el flujo de acceso #" + id);
+  }
+});
+test("official emblem is also the browser tab icon on every main screen", () => {
+  for (const file of ["index.html", "auth.html", "chat.html"]) {
+    const page = fs.readFileSync(file, "utf8");
+    assert.ok(page.includes('<link rel="icon" href="logo.svg" type="image/svg+xml">'), file + " debe usar el emblema oficial como favicon");
+  }
+});

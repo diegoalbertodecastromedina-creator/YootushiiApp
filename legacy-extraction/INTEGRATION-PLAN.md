@@ -1,6 +1,8 @@
 # Plan de integración del chat heredado en YootushiiApp
 
-Estado: diseño técnico previo a integración. No modifica el runtime de VANLUC ni ejecuta cambios en Supabase.
+Estado: diseño técnico y auditoría viva del backend completada en modo de solo lectura. No modifica el runtime de VANLUC ni ejecuta cambios en Supabase.
+
+Auditoría real: [SUPABASE-LIVE-AUDIT.md](./SUPABASE-LIVE-AUDIT.md). El proyecto existente fue inspeccionado directamente: RPCs de chat presentes, Realtime para mensajes y señales, bucket privado de medios, RLS en tablas principales y trigger de creación de perfil confirmados. La auditoría también registra advertencias de seguridad que requieren revisión separada.
 
 ## Objetivo
 Reutilizar la mensajería existente. La primera etapa comparte el proyecto Supabase y conserva UUID, Auth, perfiles, contactos, conversaciones, mensajes y medios. No se crea una segunda identidad ni se duplican los datos.
@@ -31,8 +33,10 @@ El módulo de chat no debe depender de variables globales de VANLUC ni invocar s
 - Los SQL extraídos son documentación; no volver a ejecutarlos por rutina.
 
 ## Orden de integración
-1. Inspección de solo lectura de Supabase: tablas, columnas, funciones, triggers, RLS, grants, Realtime y Storage.
-2. Resolver diferencias entre runtime y backend real, incluyendo vanluc_handle_available, vanluc_get_chat_peer y vanluc_call_signals.
+1. Inspección de solo lectura de Supabase: completada para inventario de columnas, RPCs de chat, trigger de Auth, RLS de tablas principales, políticas de Storage y publicación Realtime. Consultar auditoría para límites y verificaciones pendientes.
+2. Resolver diferencias entre runtime y backend real: las funciones vanluc_handle_available y vanluc_get_chat_peer y la tabla vanluc_call_signals sí existen en el backend vivo, aunque no estaban presentes en el paquete SQL extraído.
+3. Separar el adaptador mínimo de sesión/Auth del runtime de VANLUC. El archivo auth-runtime.js extraído incluye código de otras áreas del producto; no copiarlo entero ni cargarlo en Yootushii.
+4. Auditar dependencias globales del chat runtime (cliente Supabase, sesión, apertura de login, navegación, notificaciones y elementos DOM) antes de escribir el adaptador.
 3. Construir adaptador de Auth compatible con usuarios existentes y callback de recuperación en el dominio Yootushii.
 4. Montar el chat heredado en un módulo aislado; quitar dependencias de reproductor, artista y navegación musical.
 5. Adaptar textos, estilos y componentes al diseño aprobado.
@@ -50,4 +54,4 @@ El módulo de chat no debe depender de variables globales de VANLUC ni invocar s
 - La interfaz no presenta controles que aparenten funcionar si no han sido probados.
 
 ## Bloqueador actual
-La conexión de Supabase aún no está autorizada en ChatGPT. Hasta conectar el proyecto existente, no se puede verificar el backend real ni hacer una integración responsable. No se han ejecutado migraciones ni cambios en la base de datos.
+La conexión de Supabase ya está autorizada y el proyecto existente fue inspeccionado en modo de solo lectura. No se han ejecutado migraciones ni cambios en la base de datos. El prototipo de la raíz sigue siendo una demostración local; no representa todavía mensajería conectada. La integración funcional requiere completar el desacoplamiento del runtime y las pruebas con dos cuentas.

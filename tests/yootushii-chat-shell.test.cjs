@@ -108,8 +108,10 @@ test("home page presents the original Yootushii logo and real access entry point
   assert.ok(!home.includes("CONVERSACIÓN DE EJEMPLO"));
 });
 
-test("conversation watermark uses Yootushii branding", () => {
+test("conversation watermark uses the official Yootushii logo without obscuring messages", () => {
   const styles = fs.readFileSync("legacy-extraction/chat-styles.css", "utf8");
-  assert.ok(styles.includes('content:"YOOTUSHII"'));
+  assert.ok(styles.includes('background-image:url("../logo.svg")'));
+  assert.ok(styles.includes("opacity:.19"));
+  assert.ok(styles.includes(".chat-messages>*{position:relative;z-index:1}"));
   assert.ok(!styles.includes('content:"VANLUC"'));
 });

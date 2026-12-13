@@ -475,6 +475,14 @@
     "permission_help": "تحقق من أذونات الكاميرا والميكروفون.",
     "connecting_peer": "جارٍ الاتصال بالطرف الآخر…",
     "accept_failed_title": "تعذر قبول المكالمة",
-    "device_permission_help": "تحقق من أذونات الجهاز."
+    "device_permission_help": "تحقق من أذونات الجهاز.",
+    "default_contact": "مستخدم Yootushii",
+    "video_call": "مكالمة فيديو",
+    "audio_call": "مكالمة صوتية",
+    "connecting": "جارٍ الاتصال…"
+  },
+  "contacts": {
+    "accept": "قبول",
+    "reject": "رفض"
   }
 }

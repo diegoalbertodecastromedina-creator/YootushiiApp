@@ -116,6 +116,22 @@ async function start() {
     window.scrollTo({top:0,behavior:"auto"});
   };
   groupsTabButton?.addEventListener("click", showGroupsTab);
+
+  // El botón Atrás cierra únicamente la vista grupal local; no consulta ni modifica el backend.
+  const groupsBackButton = document.getElementById("groupsBackButton");
+  const groupsInfoButton = document.getElementById("groupsParticipantsButton");
+  const groupsParticipantsPanel = document.getElementById("groupsParticipantsPanel");
+  const groupsUi = window.YootushiiGroupsUI;
+  const groupsElements = {
+    list: document.getElementById("groupsListScreen"),
+    conversation: document.getElementById("groupsConversationScreen")
+  };
+  groupsBackButton?.addEventListener("click", () => groupsUi?.closeConversation(groupsElements));
+  groupsInfoButton?.addEventListener("click", () => {
+    if (!groupsParticipantsPanel) return;
+    groupsParticipantsPanel.hidden = !groupsParticipantsPanel.hidden;
+    groupsInfoButton.setAttribute("aria-expanded", String(!groupsParticipantsPanel.hidden));
+  });
   chatTabButton?.addEventListener("click", (event) => { event.preventDefault(); showChatTab(); });
 
   // Share a real invitation link without requesting access to the user's contacts.

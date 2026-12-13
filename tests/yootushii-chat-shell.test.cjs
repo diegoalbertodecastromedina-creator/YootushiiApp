@@ -87,3 +87,9 @@ test("chat loads conversations, identity, requests and contacts immediately afte
   }
   assert.ok(initialLoad.includes("Promise.allSettled"));
 });
+test("call and action dialogs display Yootushii branding, not inherited VANLUC labels", () => {
+  assert.ok(runtime.includes("YOOTUSHII <span>CONNECT</span>"));
+  assert.ok(runtime.includes("Usuario Yootushii"));
+  assert.ok(!runtime.includes(">VANLUC CONNECT</div>"));
+  assert.ok(!runtime.includes("Usuario VANLUC"));
+});

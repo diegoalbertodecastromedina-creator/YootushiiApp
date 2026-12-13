@@ -35,7 +35,9 @@
     "yes": "Yes",
     "no": "No",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "save_changes": "SAVE CHANGES",
+    "close": "CLOSE"
   },
   "menu": {
     "home_title": "What would you like to do?",
@@ -82,7 +84,9 @@
     "enable_notifications_hint": "Allow alerts while YootushiiApp is open",
     "updates_title": "Updates",
     "updates_info": "App news",
-    "updates_info_hint": "See feature status and improvements"
+    "updates_info_hint": "See feature status and improvements",
+    "accessibility_label": "YootushiiApp options",
+    "brand_label": "YOOTUSHIIAPP"
   },
   "labels": {
     "invite_contacts": "＋ INVITE CONTACTS",
@@ -291,5 +295,58 @@
     "handle_format": "Use 3–20 characters: letters, numbers, or underscores.",
     "saving_handle": "Saving username...",
     "handle_failed": "Could not activate your username. Please try again later."
+  },
+  "room": {
+    "title": "CHAT APPEARANCE",
+    "description": "Customize your chat with YootushiiApp colors.",
+    "wallpaper_label": "BACKGROUND DESIGN",
+    "wall_terracotta": "✦ Terracotta",
+    "wall_dunes": "〰 Dunes",
+    "wall_sun": "☀ Guajira sun",
+    "wall_caribbean": "≈ Caribbean Sea",
+    "color_label": "THEME COLOR",
+    "color_black_yellow": "Black and yellow",
+    "color_blue": "Electric blue",
+    "color_violet": "Violet",
+    "color_graphite": "Graphite",
+    "color_green": "Deep green",
+    "color_copper": "Copper",
+    "color_indigo": "Indigo",
+    "color_amber": "Amber",
+    "font_label": "FONT",
+    "font_arial": "Arial · Clean",
+    "font_system": "System · Modern",
+    "font_verdana": "Verdana · Wide",
+    "font_tahoma": "Tahoma · Compact",
+    "font_trebuchet": "Trebuchet · Soft",
+    "font_georgia": "Georgia · Elegant",
+    "font_palatino": "Palatino · Editorial",
+    "font_times": "Times · Classic",
+    "font_courier": "Courier · Technical",
+    "font_lucida": "Lucida · Digital",
+    "font_handwriting": "Handwritten · System",
+    "size_label": "FONT SIZE",
+    "size_normal": "15 px · Normal",
+    "preview": "Our words connect us."
+  },
+  "dialogs": {
+    "understood": "GOT IT",
+    "search_prompt": "What word would you like to find in this conversation?",
+    "no_results_title": "No results",
+    "no_results_message": "I couldn't find that word in the messages currently loaded in this conversation.",
+    "identity_title": "Your Yootushii identity",
+    "identity_message": "You can edit your @username in the Your Yootushii Identity section. Save your changes to apply them.",
+    "blocked_title": "Blocked contacts",
+    "blocked_message": "The blocking screen is not connected yet. We have not changed or created any permissions or tables.",
+    "temporary_title": "Disappearing messages",
+    "temporary_message": "Automatic message expiry is not connected yet. Your current messages will not be changed.",
+    "phone_title": "Change phone number",
+    "phone_message": "Changing your number securely requires a verification and recovery flow. It is not enabled yet; do not change your number here.",
+    "passkey_title": "Passkey",
+    "passkey_message": "Passkey sign-in has not been implemented yet.",
+    "security_title": "Security notifications",
+    "security_message": "Account security alerts are not connected yet.",
+    "updates_title": "YootushiiApp updates",
+    "updates_message": "This section is ready in the menu. The updates center will be connected when its screen is implemented."
   }
 }

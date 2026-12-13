@@ -1,0 +1,89 @@
+  <div class="modal" id="authModal">
+    <div class="modal-content">
+      <img class="auth-brand-emblem" src="assets/vanluc-mark.svg" alt="Emblema VANLUC MUSIC">
+      <h2>VANLUC</h2>
+      <p style="text-align:center;color:#AAA;">
+        Tu espacio musical
+      </p>
+
+      <div class="auth-tabs">
+        <button id="showLogin" class="selected" type="button">
+          Iniciar sesión
+        </button>
+        <button id="showRegister" type="button">
+          Crear cuenta
+        </button>
+      </div>
+
+      <form id="authForm">
+
+        <input
+          class="field hidden"
+          id="authName"
+          type="text"
+          placeholder="Tu nombre"
+          autocomplete="name"
+        >
+
+        <input
+          class="field hidden"
+          id="authHandle"
+          type="text"
+          placeholder="Tu @identificador (3 a 20 caracteres)"
+          autocomplete="username"
+          minlength="3"
+          maxlength="20"
+          autocapitalize="none"
+          spellcheck="false"
+        >
+
+        <input
+          class="field"
+          id="authEmail"
+          type="email"
+          placeholder="Correo electrónico"
+          autocomplete="email"
+          required
+        >
+
+        <input
+          class="field"
+          id="authPassword"
+          type="password"
+          placeholder="Contraseña"
+          autocomplete="current-password"
+          minlength="6"
+          required
+        >
+
+        <button
+          class="primary-button"
+          id="authSubmit"
+          type="submit"
+          style="width:100%;"
+        >
+          Iniciar sesión
+        </button>
+
+      </form>
+
+      <form id="passwordRecoveryForm" class="hidden">
+        <p class="muted">Crea una contraseña nueva para tu cuenta VANLUC.</p>
+        <input class="field" id="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Nueva contraseña" required>
+        <input class="field" id="confirmNewPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Confirmar contraseña" required>
+        <button class="primary-button" type="submit" style="width:100%">GUARDAR NUEVA CONTRASEÑA</button>
+      </form>
+
+      <button
+        id="forgotPassword"
+        type="button"
+        class="close-button"
+      >
+        ¿Olvidaste tu contraseña?
+      </button>
+
+      <p class="message" id="authMessage"></p>
+
+      <button class="close-button" id="closeAuth" type="button">
+        Cerrar
+      </button>

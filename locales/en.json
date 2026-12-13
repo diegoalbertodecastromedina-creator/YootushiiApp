@@ -485,5 +485,15 @@
     "view_request": "VIEW REQUEST",
     "request": "REQUEST",
     "sending": "SENDING..."
+  },
+  "dictionary": {
+    "page_title": "Wayuunaiki Dictionary · YootushiiApp",
+    "eyebrow": "LANGUAGE · MEMORY · COMMUNITY",
+    "title": "Wayuunaiki Dictionary",
+    "intro": "Explore the words and expressions collected for the YootushiiApp interface. Search by the Wayuunaiki expression or its meaning in Spanish.",
+    "back": "← Back to the app",
+    "search": "Search word or meaning…",
+    "pair": "Wayuunaiki ↔ Spanish",
+    "notice": "Wayuunaiki is being reviewed with the community; untranslated text is shown in Spanish."
   }
 }

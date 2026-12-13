@@ -45,6 +45,18 @@ La tabla de mensajes ya alimenta los eventos del chat; la pantalla activa se sus
 
 Las llamadas actuales son peer-to-peer de una conversación directa. Mantener intactos `vanluc_get_chat_peer`, `vanluc_call_signals` y el flujo WebRTC de directos en esta fase. Añadir grupos no debe cambiar la forma de resolver interlocutores en llamadas.
 
+## 4A. Reutilización segura del motor de mensajes (inspección adicional)
+
+Se revisó el runtime actual en `legacy-extraction/chat-runtime.js`:
+
+- `chatLoadMessages(conversationId)` consulta `vanluc_messages` por `conversation_id`, verifica que la conversación siga activa antes de pintar el resultado y no busca un interlocutor. Puede servir como base compartida después de revisar sus estados y carreras.
+- `chatSendTextMessage()` inserta `conversation_id`, `sender_id` y `body`; tampoco necesita un peer único. El envío podría reutilizarse para grupos si la autorización de INSERT/RLS confirma que cualquier miembro actual puede enviar en grupos.
+- La suscripción Realtime escucha INSERT en `vanluc_messages` filtrado por `conversation_id`; el patrón es reutilizable, pero debe probarse con tres cuentas y revocación de membresía.
+- `chatRenderMessage()` distingue mensajes propios y ajenos, pero no presenta el nombre/foto del remitente en cada mensaje. En grupos se necesita enriquecer la presentación con identidad del remitente, sin confiar en nombres enviados por el cliente: cargar perfiles de miembros mediante una RPC autorizada y asociarlos a `sender_id`.
+- La carga multimedia obtiene URLs firmadas desde el bucket `vanluc-chat-media`. Antes de habilitar adjuntos en grupos hay que verificar las políticas de Storage para miembros actuales, no-miembros y miembros retirados. No se debe asumir que la política existente permite compartir archivos en grupos ni ampliar permisos sin revisión.
+
+**Decisión de arquitectura:** reutilizar las piezas genéricas de consulta/envío solo después de probarlas con membresía grupal; construir una apertura de grupo separada de `chatOpenConversation()`, con título, lista de miembros, identidad del remitente y sin controles de llamada directa. No duplicar el motor entero si se puede aislar la resolución de peer y los controles específicos de grupo.
+
 ## 5. Orden seguro de entrega
 
 **A. Backend (solo después de autorización específica):** SQL revisado; tabla auxiliar de roles; RPC de grupos; RPC de directos; políticas y ACL mínimas; pruebas negativas y positivas.

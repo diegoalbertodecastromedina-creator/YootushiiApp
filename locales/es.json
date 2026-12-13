@@ -15,7 +15,11 @@
     "send": "Enviar",
     "online": "En línea",
     "typing": "Escribiendo...",
-    "last_seen": "Última vez"
+    "last_seen": "Última vez",
+    "login_required": "Inicia sesión para abrir tus conversaciones",
+    "login_description": "La mensajería está protegida y solo se abre con una cuenta autenticada.",
+    "conversation": "Conversación",
+    "back_to_chats": "Volver a conversaciones"
   },
   "settings": {
     "title": "Ajustes",
@@ -168,7 +172,9 @@
       "request_code_first": "Primero solicita un código.",
       "code_resent": "Solicitamos otro código. Revisa tus mensajes SMS.",
       "session_closed": "Sesión cerrada correctamente."
-    }
+    },
+    "back_access": "Volver al acceso",
+    "back_home": "Volver al inicio"
   },
   "home": {
     "nav_community": "La comunidad",
@@ -223,13 +229,36 @@
   },
   "groups_screen": {
     "empty_description": "Cuando los grupos estén habilitados podrás reunir contactos, compartir mensajes y participar en conversaciones colectivas.",
-    "footnote": "Tus conversaciones individuales siguen funcionando por separado."
+    "footnote": "Tus conversaciones individuales siguen funcionando por separado.",
+    "subtitle": "Conversa, comparte y mantente cerca de tu gente.",
+    "shared_spaces": "ESPACIOS COMPARTIDOS",
+    "new_group": "＋ Crear grupo",
+    "create_disabled": "Se habilitará cuando termine la validación del servicio",
+    "empty_title": "Tu comunidad empieza aquí",
+    "preparing": "Preparando grupos de forma segura",
+    "back": "Volver a grupos",
+    "conversation": "Conversación grupal",
+    "participants": "Participantes",
+    "messages_placeholder": "Los mensajes de este grupo aparecerán aquí cuando la conversación esté conectada.",
+    "disabled_message": "La mensajería grupal aún no está habilitada",
+    "write_group": "Escribir en el grupo",
+    "message": "Mensaje para el grupo",
+    "safety_note": "El acceso y el envío se habilitarán después de validar los permisos de cada participante."
   },
   "calls_screen": {
     "description": "Un espacio independiente para iniciar llamadas de voz y videollamadas.",
     "selected_contact": "CONTACTO SELECCIONADO",
     "none_selected": "Ningún contacto seleccionado",
     "select_contact_hint": "Primero abre la conversación de la persona a la que quieres llamar y vuelve aquí.",
-    "can_call_hint": "Puedes llamar o iniciar una videollamada con este contacto."
+    "can_call_hint": "Puedes llamar o iniciar una videollamada con este contacto.",
+    "voice_call": "Llamada de voz",
+    "video_call": "Videollamada"
+  },
+  "errors_and_alerts": {
+    "chat_start_failed": "No se pudo iniciar el chat"
+  },
+  "media": {
+    "attach": "Adjuntar",
+    "voice_note": "Nota de voz"
   }
 }

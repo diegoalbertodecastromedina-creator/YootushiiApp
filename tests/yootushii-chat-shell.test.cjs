@@ -286,16 +286,18 @@ test("groups UI module loads only after authenticated chat runtime and never ope
 
 
 test("group conversation shell is separate, has no direct-call controls and keeps sending disabled", () => {
-  const screen = html.match(/<section id="groupsConversationScreen"[\\s\\S]*?<\\/section>/);
-  assert.ok(screen, "Debe existir una pantalla independiente de conversación grupal");
-  assert.ok(screen[0].includes('id="groupsMessages"'));
-  assert.ok(screen[0].includes('id="groupsParticipantsList"'));
-  assert.ok(screen[0].includes('id="groupsBackButton"'));
-  assert.ok(screen[0].includes('id="groupsParticipantsButton"'));
-  assert.ok(screen[0].includes('id="groupsComposeInput"') && /id="groupsComposeInput"[^>]*disabled/.test(screen[0]));
-  assert.ok(screen[0].includes('id="groupsSendButton"') && /id="groupsSendButton"[^>]*disabled/.test(screen[0]));
-  assert.ok(!screen[0].includes("chatAudioCallButton"));
-  assert.ok(!screen[0].includes("chatVideoCallButton"));
+  const start = html.indexOf('<section id="groupsConversationScreen"');
+  const end = html.indexOf('</section>\\n  <p class="yoo-groups-footnote">', start);
+  assert.ok(start >= 0 && end > start, "Debe existir una pantalla independiente de conversación grupal");
+  const screen = html.slice(start, end);
+  assert.ok(screen.includes('id="groupsMessages"'));
+  assert.ok(screen.includes('id="groupsParticipantsList"'));
+  assert.ok(screen.includes('id="groupsBackButton"'));
+  assert.ok(screen.includes('id="groupsParticipantsButton"'));
+  assert.ok(/id="groupsComposeInput"[^>]*disabled/.test(screen));
+  assert.ok(/id="groupsSendButton"[^>]*disabled/.test(screen));
+  assert.ok(!screen.includes("chatAudioCallButton"));
+  assert.ok(!screen.includes("chatVideoCallButton"));
   assert.ok(bootstrap.includes('groupsBackButton?.addEventListener("click"'));
   assert.ok(bootstrap.includes('groupsInfoButton?.addEventListener("click"'));
 });

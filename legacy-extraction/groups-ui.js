@@ -108,9 +108,31 @@
     });
   }
 
+  function openConversation(elements, group, participants, messages, profiles, currentUserId, doc) {
+    if (!elements || !elements.list || !elements.conversation || !group || typeof group.id !== "string" || !group.id.trim()) return false;
+    elements.title.textContent = typeof group.title === "string" && group.title.trim() ? group.title.trim() : "Grupo";
+    elements.meta.textContent = Array.isArray(participants) ? participants.length + (participants.length === 1 ? " participante" : " participantes") : "Conversación grupal";
+    elements.conversation.dataset.groupId = group.id;
+    renderParticipants(elements.participants, participants, currentUserId, doc);
+    renderMessages(elements.messages, messages, profiles, currentUserId, doc);
+    elements.list.hidden = true;
+    elements.conversation.hidden = false;
+    return true;
+  }
+
+  function closeConversation(elements) {
+    if (!elements || !elements.list || !elements.conversation) return false;
+    elements.conversation.hidden = true;
+    elements.list.hidden = false;
+    delete elements.conversation.dataset.groupId;
+    return true;
+  }
+
   global.YootushiiGroupsUI = Object.freeze({
     createMessage: createMessage,
     renderMessages: renderMessages,
-    renderParticipants: renderParticipants
+    renderParticipants: renderParticipants,
+    openConversation: openConversation,
+    closeConversation: closeConversation
   });
 })(typeof window !== "undefined" ? window : globalThis);

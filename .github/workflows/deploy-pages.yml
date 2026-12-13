@@ -26,10 +26,11 @@ jobs:
       - name: Run JavaScript syntax check
         run: |
           node --check legacy-extraction/yootushii-auth-adapter.js
+          node --check legacy-extraction/yootushii-phone-auth.js
           node --check legacy-extraction/yootushii-supabase-config.js
           node --check auth-bootstrap.js
       - name: Run auth adapter tests
-        run: node --test tests/yootushii-auth-adapter.test.cjs
+        run: node --test tests/yootushii-auth-adapter.test.cjs tests/yootushii-phone-auth.test.cjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

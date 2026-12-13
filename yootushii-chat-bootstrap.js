@@ -25,9 +25,6 @@ function loadClassicScript(src) {
 async function start() {
   const chatLanguage = document.getElementById("chatLanguage");
   if (chatLanguage) {
-    chatLanguage.addEventListener("change", function (event) {
-      window.YootushiiI18n?.setLanguage(event.target.value);
-    });
     window.YootushiiI18n?.subscribe(function (code) {
       if (chatLanguage.value !== code) chatLanguage.value = code;
     });

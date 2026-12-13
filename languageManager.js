@@ -56,12 +56,11 @@
     if (node.matches("[data-i18n-aria]")) node.setAttribute("aria-label", attributeForNode(node, node.dataset.i18nAria, "aria-label", "i18nAriaFallback"));
     if (node.matches("[data-i18n-value]")) node.value = valueForNode(node, node.dataset.i18nValue, "i18nValueFallback");
     if (node.matches("[data-i18n-alt]")) node.setAttribute("alt", attributeForNode(node, node.dataset.i18nAlt, "alt", "i18nAltFallback"));
-    node.querySelectorAll("[data-i18n],[data-i18n-placeholder],[data-i18n-title],[data-i18n-aria],[data-i18n-value],[data-i18n-alt]").forEach(translateNode);
   }
 
   function apply(root) {
     const target = root && root.querySelectorAll ? root : document;
-    translateNode(target.documentElement || target);
+    if (target.nodeType === 1) translateNode(target);
     target.querySelectorAll("[data-i18n],[data-i18n-placeholder],[data-i18n-title],[data-i18n-aria],[data-i18n-value],[data-i18n-alt]").forEach(translateNode);
     document.documentElement.lang = current;
     document.querySelectorAll("#authLanguage,#chatLanguage,#homeLanguage,#dictionaryLanguage").forEach(function (select) {
@@ -102,7 +101,10 @@
       observer = new MutationObserver(function (records) {
         records.forEach(function (record) {
           record.addedNodes.forEach(function (node) {
-            if (node.nodeType === 1) translateNode(node);
+            if (node.nodeType === 1) {
+              translateNode(node);
+              node.querySelectorAll("[data-i18n],[data-i18n-placeholder],[data-i18n-title],[data-i18n-aria],[data-i18n-value],[data-i18n-alt]").forEach(translateNode);
+            }
           });
         });
       });

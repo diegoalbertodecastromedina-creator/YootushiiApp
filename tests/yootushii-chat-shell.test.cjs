@@ -98,3 +98,18 @@ test("home navigation button leaves the standalone chat page for the app home", 
   assert.ok(bootstrap.includes('document.querySelector(\'[data-section="homeSection"]\')'));
   assert.ok(bootstrap.includes('window.location.href = "./"'));
 });
+test("home page presents the original Yootushii logo and real access entry points", () => {
+  const home = fs.readFileSync("index.html", "utf8");
+  assert.ok(home.includes('<img src="logo.svg"'));
+  assert.ok(home.includes('alt="Logo original de YootushiiApp'));
+  assert.ok(home.includes('<div class="brand-name">Yootushii<span>App</span></div>'));
+  assert.ok(home.includes('href="auth.html"'));
+  assert.ok(home.includes("Nuestra palabra."));
+  assert.ok(!home.includes("CONVERSACIÓN DE EJEMPLO"));
+});
+
+test("conversation watermark uses Yootushii branding", () => {
+  const styles = fs.readFileSync("legacy-extraction/chat-styles.css", "utf8");
+  assert.ok(styles.includes('content:"YOOTUSHII"'));
+  assert.ok(!styles.includes('content:"VANLUC"'));
+});

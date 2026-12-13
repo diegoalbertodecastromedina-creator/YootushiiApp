@@ -7,7 +7,6 @@ const chatTr = key => window.YootushiiI18n?.t(key) || key;
 const wayuuNotice = document.getElementById("chatWayuuNotice");
 function syncChatLanguage(code) {
   if (wayuuNotice) wayuuNotice.hidden = code !== "guc";
-  syncCallsTarget();
 }
 const chatSection = document.getElementById("chatSection");
 const sessionLabel = document.getElementById("sessionLabel");
@@ -30,8 +29,6 @@ function loadClassicScript(src) {
 }
 async function start() {
   const chatLanguage = document.getElementById("chatLanguage");
-  window.YootushiiI18n?.subscribe(syncChatLanguage);
-  syncChatLanguage(window.YootushiiI18n?.getLanguage() || "es");
   if (chatLanguage) {
     window.YootushiiI18n?.subscribe(function (code) {
       if (chatLanguage.value !== code) chatLanguage.value = code;
@@ -125,6 +122,9 @@ async function start() {
       : chatTr("calls_screen.select_contact_hint");
     [callsAudioButton,callsVideoButton].forEach(button => { if (button) button.disabled = !target; });
   };
+  window.YootushiiI18n?.subscribe(function (code) { syncChatLanguage(code); syncCallsTarget(); });
+  syncChatLanguage(window.YootushiiI18n?.getLanguage() || "es");
+  syncCallsTarget();
   const clearTabStates = () => {
     [chatTabButton,groupsTabButton,callsTabButton].forEach(button => {
       button?.classList.remove("active");

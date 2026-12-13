@@ -15,7 +15,11 @@
     "send": "Send",
     "online": "Online",
     "typing": "Typing...",
-    "last_seen": "Last seen"
+    "last_seen": "Last seen",
+    "login_required": "Sign in to open your chats",
+    "login_description": "Messaging is protected and only available to authenticated accounts.",
+    "conversation": "Conversation",
+    "back_to_chats": "Back to chats"
   },
   "settings": {
     "title": "Settings",
@@ -168,7 +172,9 @@
       "request_code_first": "Request a code first.",
       "code_resent": "A new code was requested. Check your SMS messages.",
       "session_closed": "You have signed out."
-    }
+    },
+    "back_access": "Back to sign in",
+    "back_home": "Back to home"
   },
   "home": {
     "nav_community": "Community",
@@ -223,13 +229,36 @@
   },
   "groups_screen": {
     "empty_description": "When groups are enabled, you will be able to gather contacts, share messages, and take part in group conversations.",
-    "footnote": "Your individual conversations continue to work separately."
+    "footnote": "Your individual conversations continue to work separately.",
+    "subtitle": "Talk, share, and stay close to your community.",
+    "shared_spaces": "SHARED SPACES",
+    "new_group": "＋ Create group",
+    "create_disabled": "Will be enabled after service validation is complete",
+    "empty_title": "Your community starts here",
+    "preparing": "Preparing groups securely",
+    "back": "Back to groups",
+    "conversation": "Group conversation",
+    "participants": "Participants",
+    "messages_placeholder": "Messages from this group will appear here when the conversation is connected.",
+    "disabled_message": "Group messaging is not available yet",
+    "write_group": "Write in the group",
+    "message": "Group message",
+    "safety_note": "Access and sending will be enabled after each participant's permissions are validated."
   },
   "calls_screen": {
     "description": "A dedicated space to start voice calls and video calls.",
     "selected_contact": "SELECTED CONTACT",
     "none_selected": "No contact selected",
     "select_contact_hint": "Open the conversation of the person you want to call first, then return here.",
-    "can_call_hint": "You can call or start a video call with this contact."
+    "can_call_hint": "You can call or start a video call with this contact.",
+    "voice_call": "Voice call",
+    "video_call": "Video call"
+  },
+  "errors_and_alerts": {
+    "chat_start_failed": "Could not start the chat"
+  },
+  "media": {
+    "attach": "Attach",
+    "voice_note": "Voice note"
   }
 }

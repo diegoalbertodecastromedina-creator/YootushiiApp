@@ -71,6 +71,23 @@
 
   function applyDirection() {
     const rtl = current === "ar";
+    if (!document.getElementById("yootushii-rtl-styles")) {
+      const style = document.createElement("style");
+      style.id = "yootushii-rtl-styles";
+      style.textContent = [
+        "html[dir='rtl']{direction:rtl}",
+        "html[dir='rtl'] body{text-align:right}",
+        "html[dir='rtl'] input,html[dir='rtl'] textarea,html[dir='rtl'] select{direction:rtl;text-align:right}",
+        "html[dir='rtl'] .nav,html[dir='rtl'] .nav-links,html[dir='rtl'] .yoo-top,html[dir='rtl'] .yoo-top-actions,html[dir='rtl'] .yoo-bottom-nav{direction:rtl}",
+        "html[dir='rtl'] .hero,html[dir='rtl'] .feature-grid{direction:rtl}",
+        "html[dir='rtl'] .chat-shell{direction:rtl}",
+        "html[dir='rtl'] .chat-compose,html[dir='rtl'] .yoo-group-compose{direction:rtl}",
+        "html[dir='rtl'] .chat-bubble{direction:rtl;text-align:right}",
+        "html[dir='rtl'] .yoo-groups-heading,html[dir='rtl'] .yoo-groups-toolbar{direction:rtl}",
+        "html[dir='rtl'] .brand,html[dir='rtl'] .field{direction:rtl;text-align:right}"
+      ].join("");
+      document.head.appendChild(style);
+    }
     document.documentElement.lang = current;
     document.documentElement.dir = rtl ? "rtl" : "ltr";
     document.body.classList.toggle("yoo-rtl", rtl);

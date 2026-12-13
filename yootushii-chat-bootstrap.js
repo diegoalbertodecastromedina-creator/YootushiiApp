@@ -23,6 +23,15 @@ function loadClassicScript(src) {
   });
 }
 async function start() {
+  const chatLanguage = document.getElementById("chatLanguage");
+  if (chatLanguage) {
+    chatLanguage.addEventListener("change", function (event) {
+      window.YootushiiI18n?.setLanguage(event.target.value);
+    });
+    window.YootushiiI18n?.subscribe(function (code) {
+      if (chatLanguage.value !== code) chatLanguage.value = code;
+    });
+  }
   if (!config?.url || !config?.publishableKey) throw new Error("Falta la configuración pública de Supabase.");
   const supabase = createClient(config.url, config.publishableKey, {
     auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }

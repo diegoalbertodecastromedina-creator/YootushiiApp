@@ -148,13 +148,13 @@ test("chat includes persistent Spanish, English and Wayuunaiki language selectio
   const en = JSON.parse(fs.readFileSync("locales/en.json", "utf8"));
   const guc = JSON.parse(fs.readFileSync("locales/guc.json", "utf8"));
   assert.ok(page.includes('src="languageManager.js"'));
-  assert.ok(runtime.includes('data-page="language"'));
-  assert.ok(runtime.includes('id="yooLanguageSelect"'));
+  assert.ok(page.includes('id="chatLanguage"'));
+  assert.ok(bootstrap.includes('window.YootushiiI18n?.setLanguage(event.target.value)'));
   assert.equal(es.chat_screen.type_message, "Escribe un mensaje...");
   assert.equal(en.chat_screen.type_message, "Type a message...");
   assert.equal(guc.tabs.chats, "Yootoo");
-  assert.ok(manager.includes('localStorage.setItem("yootushii.language",current)'));
-  assert.ok(manager.includes('readPath(catalogs.es||{},path)'));
+  assert.ok(manager.includes('localStorage.setItem("yootushii.language", current)'));
+  assert.ok(manager.includes('readPath(catalogs.es || {}, key)'));
 });
 
 
@@ -169,7 +169,7 @@ test("access screen supports persistent Spanish and English UI language selectio
   assert.ok(authPage.includes('data-i18n="auth.phone_label"'));
   assert.ok(authScript.includes('i18n?.setLanguage(event.target.value)'));
   assert.ok(authScript.includes('auth.modes.otpVerify.title'));
-  assert.ok(manager.includes('localStorage.setItem("yootushii.language",current)'));
+  assert.ok(manager.includes('localStorage.setItem("yootushii.language", current)'));
   assert.equal(es.auth.modes.phoneLogin.title, "Entra a tu comunidad");
   assert.equal(en.auth.modes.phoneLogin.title, "Enter your community");
   assert.equal(en.auth.send_sms, "SEND SMS CODE");

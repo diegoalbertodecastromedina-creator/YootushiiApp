@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0F4C81"><title>Diccionario Wayuunaiki · YootushiiApp</title>
+<style>
+:root{color-scheme:dark;--blue:#0F4C81;--deep:#071b2d;--terra:#D94E34;--sun:#F2A900;--sand:#FAF3E3;--muted:#b9cbd5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0%,#D94E3420,transparent 38%),linear-gradient(145deg,#071b2d,#0d3552);color:var(--sand);font-family:Nunito,"Trebuchet MS",Arial,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,calc((100vw - 900px)/2));background:#0b2b43ed;border-bottom:1px solid #F2A90055;backdrop-filter:blur(16px)}
+.brand{font-weight:900;letter-spacing:.4px}.brand span{color:var(--sun)}a{color:var(--sand);text-decoration:none}.back{border:1px solid #F2A90066;border-radius:999px;padding:9px 14px;font-size:12px}
+main{max-width:900px;margin:auto;padding:28px 18px 60px}.eyebrow{color:var(--sun);font-size:10px;font-weight:900;letter-spacing:2px}.hero h1{font-size:clamp(30px,6vw,48px);margin:9px 0 8px;letter-spacing:-1.4px}.hero p{color:#c4d3dc;line-height:1.65;max-width:680px;font-size:14px}
+.search{position:sticky;top:62px;z-index:1;margin:22px 0 12px;padding:10px;background:#0b2b43;border:1px solid #ffffff20;border-radius:17px;box-shadow:0 12px 32px #0003}
+input{width:100%;min-height:48px;border:1px solid #ffffff22;border-radius:12px;background:#061827;color:white;padding:0 15px;font:inherit;outline:none}input:focus{border-color:var(--sun);box-shadow:0 0 0 3px #F2A90020}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;padding:5px 4px 0}
+.list{display:grid;gap:9px;margin-top:15px}.entry{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:15px 16px;border:1px solid #ffffff18;border-radius:15px;background:linear-gradient(120deg,#ffffff0d,#ffffff05)}
+.word{font-size:17px;font-weight:900;color:#fff}.meaning{font-size:13px;color:#d5e1e6;margin-top:4px}.tag{font-size:9px;letter-spacing:1px;color:var(--sun);text-transform:uppercase}.copy{border:1px solid #F2A90055;border-radius:50%;width:38px;height:38px;background:#ffffff08;color:var(--sun);font-size:17px;cursor:pointer}
+.note{margin-top:22px;padding:15px 17px;border-left:3px solid var(--sun);background:#ffffff08;border-radius:0 12px 12px 0;color:#c7d5dd;font-size:12px;line-height:1.65}.empty{padding:28px;text-align:center;color:var(--muted)}
+@media(min-width:650px){.list{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><div class="brand">YOOTUSHII<span>APP</span> · DICCIONARIO</div><label for="dictionaryLanguage" data-i18n="settings.language" style="font-size:10px;color:#FAF3E3">Idioma</label><select id="dictionaryLanguage" aria-label="Idioma de la aplicación" data-i18n-aria="settings.language" style="max-width:112px;padding:8px 7px;border:1px solid #F2A90066;border-radius:10px;background:#092B45;color:#FAF3E3;font:inherit;font-size:11px"><option value="es">Español</option><option value="en">English</option><option value="guc">Wayuunaiki</option></select><a class="back" href="chat.html">← Volver a la aplicación</a></header>
+<main><section class="hero"><div class="eyebrow">LENGUA · MEMORIA · COMUNIDAD</div><h1>Diccionario Wayuunaiki</h1><p>Consulta las palabras y expresiones que se han reunido para la interfaz de YootushiiApp. Puedes buscar por la expresión en Wayuunaiki o por su significado en español.</p></section>
+<div class="search"><input id="query" type="search" placeholder="Buscar palabra o significado…" data-i18n-placeholder="chat_screen.search_placeholder" autocomplete="off" aria-label="Buscar en el diccionario" data-i18n-aria="chat_screen.search_placeholder"><div class="meta"><span id="count" aria-live="polite"></span><span>Wayuunaiki ↔ Español</span></div></div>
+<section id="entries" class="list" aria-live="polite"></section>
+<aside class="note" data-i18n="menu.language_note"><strong>Nota:</strong> Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español.</aside>
+</main>
+<script>
+const terms=[
+["Jamaya pia","Hola","Saludo"],
+["Anashi / Anasü","Gracias","Cortesía"],
+["Aa","Sí","Respuesta"],
+["Nnojo","No","Respuesta"],
+["Anasü","De acuerdo / Está bien","Respuesta"],
+["Ayatünaa","Cancelar","Interfaz"],
+["Anajawaa","Guardar","Interfaz"],
+["Akumajaa","Editar / Ajustes","Interfaz"],
+["Aja'ttüsü","Hecho / Terminado","Interfaz"],
+["Achajawaa...","Buscando / Cargando…","Interfaz"],
+["Yootoo","Chats","Navegación"],
+["Outkajawaa","Grupos","Navegación"],
+["Kasachiki","Novedades / Estado","Navegación"],
+["Aashajawaa","Llamadas / Conversar","Navegación"],
+["Wayuukana","Contactos / Personas Wayúu","Navegación"],
+["Ashajaa pütchi...","Escribe un mensaje…","Mensajería"],
+["Alu'ujawaa","Enviar","Mensajería"],
+["Yaaya","En línea","Mensajería"],
+["Nnojoishi yaaya","Sin conexión","Mensajería"],
+["Atüjaa pütchi...","Grabando / registrando voz (etiqueta aportada)","Mensajería"],
+["E'raajünüshi mapa","Última vez (etiqueta aportada)","Mensajería"],
+["So'u ka'i tüü","Hoy","Tiempo"],
+["So'u ka'i paala","Ayer","Tiempo"],
+["Pütchi anajünüsü sulu'u","Mensaje protegido/cifrado (etiqueta aportada)","Mensajería"],
+["Asouktawaa","Responder","Acciones"],
+["Alu'ujawaa sümüin wanee","Reenviar","Acciones"],
+["Ashajaa waneejatü","Copiar","Acciones"],
+["Aja'ttaa","Eliminar","Acciones"],
+["Aja'ttaa tamüin","Eliminar para mí","Acciones"],
+["Aja'ttaa sümüin napüshua'a","Eliminar para todos","Acciones"],
+["Anajawaa iipünaa","Fijar","Acciones"],
+["Ayaawajia","Cámara","Multimedia"],
+["Ayaakuwaa","Galería / Foto","Multimedia"],
+["Pütchi aashajaalaa","Audio","Multimedia"],
+["Karaloukta","Documento","Multimedia"],
+["Eere taya","Ubicación","Multimedia"],
+["Laülaa","Administrador / autoridad (etiqueta aportada)","Grupos"],
+["Takuaippa","Mi cuenta / identidad","Configuración"],
+["Anüikii","Idioma","Configuración"],
+["Akaaliijawaa","Ayuda","Configuración"],
+["Nnojoishi internet","Sin conexión a internet","Avisos"],
+["Achajawaa internet...","Conectando…","Avisos"],
+["Aainjaa waneejatü","Intentar de nuevo","Avisos"],
+["Jamaya pia","Hola","Cortesía"]
+];
+const list=document.getElementById("entries"),query=document.getElementById("query"),count=document.getElementById("count");
+function render(){const q=query.value.trim().toLocaleLowerCase();const found=terms.filter(([w,m,c])=>(w+" "+m+" "+c).toLocaleLowerCase().includes(q));count.textContent=found.length+" expresiones";list.innerHTML=found.length?found.map(([w,m,c])=>'<article class="entry"><div><div class="tag">'+c+'</div><div class="word">'+w+'</div><div class="meaning">'+m+'</div></div><button class="copy" type="button" aria-label="Copiar '+w.replace(/"/g,"&quot;")+'" data-copy="'+w.replace(/"/g,"&quot;")+'">⧉</button></article>').join(""):'<div class="empty">No encontramos coincidencias. Prueba otra palabra.</div>';}
+query.addEventListener("input",render);list.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b){navigator.clipboard?.writeText(b.dataset.copy);b.textContent="✓";setTimeout(()=>b.textContent="⧉",900);}});render();
+</script><script src="languageManager.js"></script><script>document.getElementById("dictionaryLanguage").addEventListener("change",function(event){window.YootushiiI18n?.setLanguage(event.target.value);});</script></body></html>

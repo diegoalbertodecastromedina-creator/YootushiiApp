@@ -1,8 +1,116 @@
 {
   "app_name": "YootushiiApp",
+  "welcome_title": "Antaa anain sünain YootushiiApp",
+  "welcome_subtitle": "Wapütchi, wakuaippa",
   "tabs": {
     "chats": "Yootoo",
+    "groups": "Outkajawaa",
+    "status": "Kasachiki",
+    "calls": "Aashajawaa",
     "contacts": "Wayuukana"
   },
-  "_notice": "Traducciones Wayuunaiki provisionales basadas únicamente en los ejemplos aportados; validar con hablantes competentes antes de publicar."
+  "chat_screen": {
+    "search_placeholder": "Achajawaa...",
+    "type_message": "Ashajaa pütchi...",
+    "send": "Alu'ujawaa",
+    "online": "Yaaya",
+    "offline": "Nnojoishi yaaya",
+    "typing": "Ashajaa...",
+    "recording_audio": "Atüjaa pütchi...",
+    "last_seen": "E'raajünüshi mapa",
+    "today": "So'u ka'i tüü",
+    "yesterday": "So'u ka'i paala",
+    "encrypted": "Pütchi anajünüsü sulu'u",
+    "no_messages": "Nnojoishi pütchi yaaya"
+  },
+  "message_actions": {
+    "reply": "Asouktawaa",
+    "forward": "Alu'ujawaa sümüin wanee",
+    "copy": "Ashajaa waneejatü",
+    "delete": "Aja'ttaa",
+    "delete_for_me": "Aja'ttaa tamüin",
+    "delete_for_everyone": "Aja'ttaa sümüin napüshua'a",
+    "pin": "Anajawaa iipünaa",
+    "star": "Anajawaa anasü"
+  },
+  "media": {
+    "camera": "Ayaawajia",
+    "gallery": "Ayaakuwaa",
+    "photo": "Ayaakuwaa",
+    "video": "Ayaakuwaa o'unüsü",
+    "audio": "Pütchi aashajaalaa",
+    "voice_note": "Pütchi e'raajia",
+    "document": "Karaloukta",
+    "location": "Eere taya",
+    "contact": "Wayuu"
+  },
+  "groups_screen": {
+    "new_group": "Outkajawaa jeketü",
+    "add_members": "A'ülüjaa wayuukana",
+    "remove_member": "Ajuittaa wayuu",
+    "admin": "Laülaa",
+    "exit_group": "O'unaa sünainjee outkajawaa",
+    "group_info": "Kasachiki outkajawaa",
+    "title": "Outkajawaa",
+    "create_group": "Outkajawaa jeketü"
+  },
+  "calls_screen": {
+    "voice_call": "Aashajawaa",
+    "video_call": "Aashajawaa e'raajia",
+    "incoming_call": "Aashajawaa antüsü",
+    "outgoing_call": "Aashajawaa o'unüsü",
+    "missed_call": "Aashajawaa nnojoishi asouktünüin",
+    "end_call": "Aja'ttaa aashajawaa"
+  },
+  "settings": {
+    "title": "Akumajaa",
+    "account": "Takuaippa",
+    "profile": "Taya",
+    "privacy": "Anajawaa pütchi",
+    "security": "Aa'inmajaa",
+    "notifications": "Pütchi antüsü",
+    "storage": "Anajia ayaakuwaa",
+    "language": "Anüikii",
+    "select_language": "Aneekaa anüikii",
+    "theme": "Ayaakuwaa (Claro / Oscuro)",
+    "help": "Akaaliijawaa",
+    "invite_friend": "A'ülüjaa wanee wayuu"
+  },
+  "errors_and_alerts": {
+    "no_internet": "Nnojoishi internet",
+    "connecting": "Achajawaa internet...",
+    "try_again": "Aainjaa waneejatü",
+    "permission_denied": "Nnojoishi anain",
+    "block_user": "Atüjaa wayuu",
+    "unblock_user": "O'unaa wayuu"
+  },
+  "common": {
+    "hello": "Jamaya pia",
+    "thanks": "Anashi / Anasü",
+    "yes": "Aa",
+    "no": "Nnojo",
+    "ok": "Anasü",
+    "cancel": "Ayatünaa",
+    "save": "Anajawaa",
+    "edit": "Akumajaa",
+    "done": "Aja'ttüsü",
+    "loading": "Achajawaa..."
+  },
+  "_notice": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español. Catálogo provisional elaborado con materiales aportados; las variantes lingüísticas deben validarse con hablantes competentes antes de considerarse definitivas.",
+  "menu": {
+    "language_note": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español.",
+    "privacy": "Anajawaa pütchi",
+    "account": "Takuaippa",
+    "notifications": "Pütchi antüsü",
+    "language": "Anüikii",
+    "chat_title": "Yootoo",
+    "privacy_title": "Anajawaa pütchi",
+    "account_title": "Takuaippa",
+    "notifications_title": "Pütchi antüsü",
+    "select_language": "Aneekaa anüikii",
+    "updates": "Kasachiki",
+    "updates_title": "Kasachiki",
+    "enable_notifications": "Pütchi antüsü",
+    "security": "Aa'inmajaa"
+  }
 }

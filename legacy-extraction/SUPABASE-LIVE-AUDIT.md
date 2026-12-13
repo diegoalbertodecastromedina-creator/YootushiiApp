@@ -1,6 +1,7 @@
 # Supabase live audit — YootushiiApp integration
 
 Date: 2026-12-13
+Follow-up inspection: table columns/defaults, RLS flags, profile policies, Storage object policies, and Auth signup trigger were also inspected read-only.
 Project inspected: existing VANLUC MUSIC Supabase project (project ref: `reeoyzhrhhhbmwmncpwh`)
 Mode: read-only inspection. No schema, data, policies, credentials, or settings were changed.
 
@@ -25,9 +26,13 @@ Verify which existing VANLUC messaging services can be reused by YootushiiApp wi
   - `vanluc_start_direct_chat(p_target_user_id uuid)`
 - Realtime publication includes `public.vanluc_messages` and `public.vanluc_call_signals`.
 - Private Storage bucket `vanluc-chat-media` exists (`public = false`).
-- RLS policies were found for messages, conversations, conversation memberships, contacts, contact requests, and call signals. Message reads are scoped through conversation membership; message inserts require the authenticated sender to be a member.
+- RLS is enabled on `profiles`, conversations, conversation memberships, messages, handles, contacts, contact requests, and call signals (the inspected tables do not have FORCE RLS enabled).
+- `profiles` policies allow public SELECT, authenticated INSERT for the caller's own `user_id`, and authenticated UPDATE for the caller's own profile.
+- Message reads are scoped through conversation membership; message inserts require the authenticated sender to be a member.
 - Call-signal policies restrict reads to sender/recipient and inserts to the authenticated sender with the expected conversation peer.
-- The function definitions inspected include authentication checks and conversation membership checks in relevant RPCs. This is not a complete security certification.
+- Storage policies for `vanluc-chat-media` were found: authenticated upload requires the first path folder to match `auth.uid()` and the second folder to match a conversation the user belongs to; reads require conversation membership; deletes are scoped to the owner's first path folder.
+- Auth trigger `vanluc_create_profile_after_signup` exists on `auth.users` INSERT and calls `vanluc_create_profile_for_new_user()`.
+- The inspected RPC definitions include authentication checks and conversation membership checks in relevant functions. This is not a complete security certification.
 
 ## Security findings requiring a separate review
 
@@ -49,9 +54,8 @@ No security warning was automatically remediated. Do not revoke grants or alter 
 
 ## Still to verify before calling the integration live
 
-- Full column/type/default inventory for all chat and profile tables.
-- Complete RLS policy coverage, including UPDATE/DELETE and Storage object policies.
-- Auth trigger behavior and profile creation/backfill assumptions.
+- Confirm profile trigger function behavior and whether existing users were backfilled; trigger presence alone does not prove backfill completeness.
+- Review any missing or intentionally absent UPDATE/DELETE policies for chat tables before implementing edits/deletes.
 - Storage upload/download behavior with two authenticated test accounts.
 - Realtime send/receive with two accounts.
 - WebRTC offer/answer/ICE exchange, permissions, and real-world network behavior. TURN relay availability is not yet verified.

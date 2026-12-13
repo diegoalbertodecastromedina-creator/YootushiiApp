@@ -88,7 +88,7 @@ body:before{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;bo
 
 </style><link rel="icon" href="logo.svg" type="image/svg+xml">
 </head><body>
-<header class="yoo-top"><div class="yoo-brand"><img src="logo.svg" alt="Emblema original de YootushiiApp"><span>YootushiiApp</span></div><div class="yoo-top-actions"><button id="chatTopCameraButton" class="yoo-icon-button" type="button" aria-label="Abrir cámara" title="Cámara">📷</button><button id="chatMoreButton" class="yoo-icon-button" type="button" aria-label="Más opciones" aria-expanded="false" title="Más opciones">⋮</button><span id="sessionLabel" hidden>Comprobando sesión…</span><button id="exitChat" type="button" hidden>Salir</button></div></header>
+<header class="yoo-top"><div class="yoo-brand"><img src="logo.svg" alt="Emblema original de YootushiiApp"><span data-i18n="app_name">YootushiiApp</span></div><div class="yoo-top-actions"><button id="chatTopCameraButton" class="yoo-icon-button" type="button" aria-label="Abrir cámara" title="Cámara">📷</button><button id="chatMoreButton" class="yoo-icon-button" type="button" aria-label="Más opciones" aria-expanded="false" title="Más opciones">⋮</button><span id="sessionLabel" hidden>Comprobando sesión…</span><button id="exitChat" type="button" hidden>Salir</button></div></header>
 <main class="yoo-main">
 <section id="authGate" class="yoo-gate" hidden><h1>Inicia sesión para entrar al chat</h1><p>La mensajería está protegida y solo se abre con una cuenta autenticada.</p><a href="auth.html">Ir al acceso</a> <a href="./">Volver al inicio</a></section>
 <section id="chatError" class="yoo-gate" hidden><h1>No se pudo iniciar el chat</h1><p id="chatErrorText"></p><a href="./">Volver al inicio</a></section>
@@ -113,23 +113,23 @@ body:before{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;bo
               <p id="chatHandleStatus" class="chat-empty">Tu identificador será único. No muestra tu correo ni tu teléfono.</p>
               <h2>ENCUENTRA PERSONAS</h2>
               <form class="chat-search-row" id="chatSearchForm">
-                <input id="chatSearchInput" type="search" minlength="2" maxlength="60" placeholder="Buscar nombre o @identificador..." autocomplete="off" aria-label="Buscar personas">
+                <input id="chatSearchInput" type="search" minlength="2" maxlength="60" placeholder="Buscar nombre o @identificador..." data-i18n-placeholder="labels.search_people" autocomplete="off" aria-label="Buscar personas">
                 <button type="submit">BUSCAR</button>
               </form>
               <div id="chatSearchResults" class="chat-search-results"><p class="chat-empty">Busca por nombre o identificador Yootushii.</p></div>
             </div>
             <div class="chat-contact-section">
-              <div class="chat-section-heading"><span class="chat-kicker">YOOTUSHII</span><h2>CONTACTOS</h2></div>
-              <button type="button" class="chat-invite-contacts" id="chatInviteContactsButton">＋ INVITAR CONTACTOS</button>
+              <div class="chat-section-heading"><span class="chat-kicker">YOOTUSHII</span><h2 data-i18n="labels.contacts">CONTACTOS</h2></div>
+              <button type="button" class="chat-invite-contacts" id="chatInviteContactsButton" data-i18n="labels.invite_contacts">＋ INVITAR CONTACTOS</button>
               <p id="chatInviteContactsStatus" class="chat-empty" role="status" aria-live="polite"></p>
               <div id="chatContactsList" class="chat-list"><p class="chat-empty">Tus contactos de YootushiiApp aparecerán aquí.</p></div>
             </div>
             <div class="chat-request-section">
-              <div class="chat-section-heading"><span class="chat-kicker">COMUNIDAD</span><h2>SOLICITUDES RECIBIDAS</h2></div>
+              <div class="chat-section-heading"><span class="chat-kicker">COMUNIDAD</span><h2 data-i18n="labels.requests">SOLICITUDES RECIBIDAS</h2></div>
               <div id="chatContactRequests" class="chat-list"><p class="chat-empty">No tienes solicitudes pendientes.</p></div>
             </div>
             <div class="chat-conversations-section">
-              <div class="chat-section-heading"><span class="chat-kicker">MENSAJERÍA</span><h2>CHATS</h2></div>
+              <div class="chat-section-heading"><span class="chat-kicker">MENSAJERÍA</span><h2 data-i18n="labels.chats">CHATS</h2></div>
               <div id="chatConversationList" class="chat-list"><p class="chat-empty">Tus conversaciones aparecerán aquí.</p></div>
             </div>
             <p id="chatStatus" class="chat-empty" role="status" aria-live="polite"></p>
@@ -144,7 +144,7 @@ body:before{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;bo
             <input id="chatDocumentInput" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" hidden>
             <form id="chatComposeForm" class="chat-compose">
               <button type="button" id="chatEmojiButton" class="chat-inline-tool" disabled aria-label="Emojis" title="Emojis">☺</button>
-              <input id="chatComposeInput" type="text" maxlength="2000" placeholder="Mensaje" autocomplete="off" aria-label="Escribe un mensaje" disabled>
+              <input id="chatComposeInput" type="text" maxlength="2000" placeholder="Escribe un mensaje..." data-i18n-placeholder="chat_screen.type_message" autocomplete="off" aria-label="Escribe un mensaje" disabled>
               <span id="chatRecordingTime" hidden style="align-self:center;color:#ff697d;font-size:12px;font-weight:900;white-space:nowrap">● 00:00</span>
                <button type="button" id="chatDiscardRecordingButton" hidden aria-label="Desechar grabación" title="Desechar grabación">×</button>
               <button type="button" id="chatAttachButton" class="chat-inline-tool" disabled aria-label="Adjuntar" title="Adjuntar">＋</button>
@@ -154,4 +154,4 @@ body:before{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;bo
         </div>
       </div>
     </section>
-</main><nav class="yoo-bottom-nav" aria-label="Navegación principal"><a class="active" href="#chatContactsList" aria-label="Chats"><span>●</span><small>Chats</small></a><button type="button" disabled aria-label="Novedades"><span>◉</span><small>Novedades</small></button><button type="button" disabled aria-label="Grupos"><span>♧</span><small>Grupos</small></button><button type="button" disabled aria-label="Llamadas"><span>☎</span><small>Llamadas</small></button><button id="yooAddContactButton" type="button" aria-label="Añadir contacto"><span>＋</span><small>Añadir</small></button></nav><script src="legacy-extraction/yootushii-supabase-config.js"></script><script type="module" src="yootushii-chat-bootstrap.js"></script></body></html>
+</main><nav class="yoo-bottom-nav" aria-label="Navegación principal"><a class="active" href="#chatContactsList" aria-label="Chats"><span>●</span><small data-i18n="tabs.chats">Chats</small></a><button type="button" disabled aria-label="Novedades"><span>◉</span><small data-i18n="tabs.status">Novedades</small></button><button type="button" disabled aria-label="Grupos"><span>♧</span><small data-i18n="labels.groups">Grupos</small></button><button type="button" disabled aria-label="Llamadas"><span>☎</span><small data-i18n="tabs.calls">Llamadas</small></button><button id="yooAddContactButton" type="button" aria-label="Añadir contacto"><span>＋</span><small data-i18n="labels.add">Añadir</small></button></nav><script src="languageManager.js"></script><script src="legacy-extraction/yootushii-supabase-config.js"></script><script type="module" src="yootushii-chat-bootstrap.js"></script></body></html>

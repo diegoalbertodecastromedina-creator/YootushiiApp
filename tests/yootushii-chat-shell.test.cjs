@@ -79,3 +79,11 @@ test("invite contacts button shares or copies the real app entry link without re
   assert.ok(bootstrap.includes('id="chatInviteContactsStatus"') || html.includes('id="chatInviteContactsStatus"'));
   assert.ok(!bootstrap.includes("navigator.contacts"));
 });
+test("chat loads conversations, identity, requests and contacts immediately after runtime mount", () => {
+  const initialLoad = runtime.slice(runtime.lastIndexOf("// Carga inicial:"));
+  assert.ok(initialLoad.includes("if (chatRequireSession())"));
+  for (const loader of ["chatLoadConversations()", "chatLoadMyHandle()", "chatLoadContactRequests()", "chatLoadContacts()"]) {
+    assert.ok(initialLoad.includes(loader), "Falta la carga inicial de " + loader);
+  }
+  assert.ok(initialLoad.includes("Promise.allSettled"));
+});

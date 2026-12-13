@@ -202,3 +202,25 @@ test("settings menu removes global listeners on every close path", () => {
   assert.ok(runtime.includes('document.removeEventListener("keydown",menu.__escapeHandler)'));
   assert.ok(runtime.includes('document.removeEventListener("click",menu.__dismissHandler,true)'));
 });
+
+
+test("groups screen is isolated from direct conversations and starts safely disabled for creation", () => {
+  const groups = html.match(/<section id="groupsScreen"[\\s\\S]*?<\\/section>/);
+  assert.ok(groups, "Debe existir una pantalla independiente de Grupos");
+  assert.match(groups[0], /hidden/);
+  assert.match(groups[0], /id="groupsTitle"/);
+  assert.match(groups[0], /Crear grupo<\\/button>/);
+  assert.match(groups[0], /disabled/);
+  assert.ok(html.includes('id="groupsTabButton"'));
+  assert.ok(html.includes('aria-controls="groupsScreen"'));
+  assert.ok(html.includes('id="chatTabButton"'));
+  assert.ok(bootstrap.includes('groupsTabButton?.addEventListener("click", showGroupsTab)'));
+  assert.ok(bootstrap.includes('chatTabButton?.addEventListener("click"'));
+  assert.ok(bootstrap.includes('chatSection.hidden = true'));
+  assert.ok(bootstrap.includes('groupsScreen.hidden = false'));
+  assert.ok(bootstrap.includes('groupsScreen.hidden = true'));
+  assert.ok(html.includes('id="chatAudioCallButton"'));
+  assert.ok(html.includes('id="chatVideoCallButton"'));
+  assert.ok(!bootstrap.includes('rpc("vanluc_create_group"'));
+  assert.ok(!bootstrap.includes('rpc("vanluc_list_my_groups"'));
+});

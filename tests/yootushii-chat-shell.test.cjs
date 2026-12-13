@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const vm = require("node:vm");
 const html = fs.readFileSync("chat.html", "utf8");
 const bootstrap = fs.readFileSync("yootushii-chat-bootstrap.js", "utf8");
 const runtime = fs.readFileSync("legacy-extraction/chat-runtime.js", "utf8");
@@ -232,4 +233,53 @@ test("chat and groups navigation updates accessible selected state and uses supp
   assert.ok(bootstrap.includes('chatTabButton?.setAttribute("aria-pressed","false")'));
   assert.ok(bootstrap.includes('window.scrollTo({top:0,behavior:"auto"})'));
   assert.ok(!bootstrap.includes('behavior:"instant"'));
+});
+
+
+test("group UI helpers render trusted participant identities and escape message text", () => {
+  class FakeElement {
+    constructor(tag) { this.tagName = tag; this.children = []; this.dataset = {}; this.textContent = ""; this.className = ""; }
+    appendChild(child) { this.children.push(child); return child; }
+    replaceChildren() { this.children = []; }
+  }
+  const fakeWindow = { location: { href: "https://yootushii.example/chat.html" } };
+  const source = fs.readFileSync("legacy-extraction/groups-ui.js", "utf8");
+  vm.runInNewContext(source, { window: fakeWindow, URL, Map, Object, Array, Date, Number, String });
+  const ui = fakeWindow.YootushiiGroupsUI;
+  assert.ok(ui, "El módulo independiente de Grupos debe estar disponible");
+
+  const doc = { createElement: (tag) => new FakeElement(tag) };
+  const message = ui.createMessage(
+    { id: "m1", sender_id: "user-b", body: "<script>alert(1)</script>", created_at: "2026-12-13T12:00:00Z" },
+    { display_name: "<img src=x onerror=alert(1)>", avatar_url: "javascript:alert(1)" },
+    "user-a",
+    doc
+  );
+  assert.equal(message.className, "yoo-group-message");
+  assert.equal(message.children[0].children[0].textContent, "<img src=x onerror=alert(1)>");
+  assert.equal(message.children[0].children.length, 1, "No debe aceptar URLs de avatar con protocolos inseguros");
+  assert.equal(message.children[1].textContent, "<script>alert(1)</script>");
+  assert.equal(message.innerHTML, undefined, "El renderizado no debe inyectar HTML");
+
+  const own = ui.createMessage({ sender_id: "user-a", body: "Hola" }, null, "user-a", doc);
+  assert.equal(own.className, "yoo-group-message is-own");
+  assert.equal(own.children.length, 2, "Los mensajes propios no repiten la identidad del remitente");
+
+  const participants = new FakeElement("div");
+  ui.renderParticipants(participants, [
+    { user_id: "user-a", display_name: "Yo", role: "admin" },
+    { user_id: "user-b", display_name: "Amiga", role: "member" }
+  ], "user-a", doc);
+  assert.equal(participants.children.length, 2);
+  assert.equal(participants.children[0].children[1].textContent, "Yo");
+  assert.equal(participants.children[0].children[2].textContent, "Tú");
+  assert.equal(participants.children[0].children[3].textContent, "Administrador");
+});
+
+test("groups UI module loads only after authenticated chat runtime and never opens direct-call APIs", () => {
+  assert.ok(bootstrap.indexOf('await loadClassicScript("legacy-extraction/chat-runtime.js")') < bootstrap.indexOf('await loadClassicScript("legacy-extraction/groups-ui.js")'));
+  const groupsUi = fs.readFileSync("legacy-extraction/groups-ui.js", "utf8");
+  assert.ok(!groupsUi.includes("vanluc_get_chat_peer"));
+  assert.ok(!groupsUi.includes("vanluc_create_group"));
+  assert.ok(!groupsUi.includes("vanluc_list_my_groups"));
 });

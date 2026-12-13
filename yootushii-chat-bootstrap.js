@@ -6,6 +6,8 @@ const errorText = document.getElementById("chatErrorText");
 const chatSection = document.getElementById("chatSection");
 const sessionLabel = document.getElementById("sessionLabel");
 const exitButton = document.getElementById("exitChat");
+const homeButton = document.querySelector('[data-section="homeSection"]');
+if (homeButton) homeButton.addEventListener("click", () => { window.location.href = "./"; });
 function showError(error) {
   errorText.textContent = error?.message || "Error desconocido al conectar con el servicio.";
   errorPanel.hidden = false;

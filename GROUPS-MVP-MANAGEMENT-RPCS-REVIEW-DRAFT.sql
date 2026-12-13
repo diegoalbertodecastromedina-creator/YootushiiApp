@@ -431,19 +431,30 @@ begin
     raise exception 'La administración del grupo requiere revisión antes de transferirse.';
   end if;
 
+  -- Demote first, then promote. This ordering is required by the partial
+  -- unique index that enforces at most one admin per conversation. Both
+  -- updates run in this function's transaction: if promotion fails, the
+  -- demotion rolls back and the original admin remains in place.
   update public.vanluc_conversation_member_roles
-  set role = case
-    when user_id = p_new_admin_id then 'admin'
-    when user_id = v_actor then 'member'
-    else role
-  end,
-  updated_at = now()
+  set role = 'member', updated_at = now()
   where conversation_id = p_conversation_id
-    and user_id in (v_actor, p_new_admin_id);
+    and user_id = v_actor
+    and role = 'admin';
 
   get diagnostics v_updated_count = row_count;
-  if v_updated_count <> 2 then
-    raise exception 'No fue posible completar la transferencia.';
+  if v_updated_count <> 1 then
+    raise exception 'No fue posible liberar la administración actual.';
+  end if;
+
+  update public.vanluc_conversation_member_roles
+  set role = 'admin', updated_at = now()
+  where conversation_id = p_conversation_id
+    and user_id = p_new_admin_id
+    and role = 'member';
+
+  get diagnostics v_updated_count = row_count;
+  if v_updated_count <> 1 then
+    raise exception 'No fue posible asignar la nueva administración.';
   end if;
 
   return true;

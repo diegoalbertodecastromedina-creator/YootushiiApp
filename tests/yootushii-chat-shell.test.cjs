@@ -41,3 +41,13 @@ test("runtime still uses the existing backend object prefixes", () => {
   assert.ok(runtime.includes("vanluc_list_my_conversations"));
   assert.ok(runtime.includes("vanluc_call_signals"));
 });
+
+test("chat presentation is branded for Yootushii without changing backend protocols", () => {
+  assert.ok(runtime.includes("YootushiiApp"));
+  assert.ok(runtime.includes("yootushiiChatRoomPreferences"));
+  assert.ok(!runtime.includes("localStorage.getItem(\"vanlucChatRoomPreferences\""));
+  for (const marker of ["VANLUC_MEDIA:", "VANLUC_LOCATION:", "VANLUC_CONTACT:", "VANLUC_POLL:", "VANLUC_EVENT:"]) {
+    assert.ok(runtime.includes(marker), "Se debe conservar el protocolo existente " + marker);
+  }
+  assert.ok(runtime.includes("from(\"vanluc_messages\")"));
+});

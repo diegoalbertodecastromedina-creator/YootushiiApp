@@ -30,14 +30,32 @@
     return typeof fallback === "string" && fallback.trim() ? fallback : path;
   }
 
+  function valueForNode(node, key, fallbackProperty) {
+    const selected = readPath(catalogs[current] || {}, key);
+    if (typeof selected === "string" && selected.trim()) return selected;
+    const fallback = readPath(catalogs.es || {}, key);
+    if (typeof fallback === "string" && fallback.trim()) return fallback;
+    if (!node.dataset[fallbackProperty]) node.dataset[fallbackProperty] = node.textContent || "";
+    return node.dataset[fallbackProperty];
+  }
+
+  function attributeForNode(node, key, attribute, fallbackProperty) {
+    const selected = readPath(catalogs[current] || {}, key);
+    if (typeof selected === "string" && selected.trim()) return selected;
+    const fallback = readPath(catalogs.es || {}, key);
+    if (typeof fallback === "string" && fallback.trim()) return fallback;
+    if (!node.dataset[fallbackProperty]) node.dataset[fallbackProperty] = node.getAttribute(attribute) || "";
+    return node.dataset[fallbackProperty];
+  }
+
   function translateNode(node) {
     if (!node || node.nodeType !== 1) return;
-    if (node.matches("[data-i18n]")) node.textContent = translate(node.dataset.i18n);
-    if (node.matches("[data-i18n-placeholder]")) node.setAttribute("placeholder", translate(node.dataset.i18nPlaceholder));
-    if (node.matches("[data-i18n-title]")) node.setAttribute("title", translate(node.dataset.i18nTitle));
-    if (node.matches("[data-i18n-aria]")) node.setAttribute("aria-label", translate(node.dataset.i18nAria));
-    if (node.matches("[data-i18n-value]")) node.value = translate(node.dataset.i18nValue);
-    if (node.matches("[data-i18n-alt]")) node.setAttribute("alt", translate(node.dataset.i18nAlt));
+    if (node.matches("[data-i18n]")) node.textContent = valueForNode(node, node.dataset.i18n, "i18nFallback");
+    if (node.matches("[data-i18n-placeholder]")) node.setAttribute("placeholder", attributeForNode(node, node.dataset.i18nPlaceholder, "placeholder", "i18nPlaceholderFallback"));
+    if (node.matches("[data-i18n-title]")) node.setAttribute("title", attributeForNode(node, node.dataset.i18nTitle, "title", "i18nTitleFallback"));
+    if (node.matches("[data-i18n-aria]")) node.setAttribute("aria-label", attributeForNode(node, node.dataset.i18nAria, "aria-label", "i18nAriaFallback"));
+    if (node.matches("[data-i18n-value]")) node.value = valueForNode(node, node.dataset.i18nValue, "i18nValueFallback");
+    if (node.matches("[data-i18n-alt]")) node.setAttribute("alt", attributeForNode(node, node.dataset.i18nAlt, "alt", "i18nAltFallback"));
     node.querySelectorAll("[data-i18n],[data-i18n-placeholder],[data-i18n-title],[data-i18n-aria],[data-i18n-value],[data-i18n-alt]").forEach(translateNode);
   }
 

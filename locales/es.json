@@ -452,6 +452,14 @@
     "permission_help": "Revisa los permisos de cámara y micrófono.",
     "connecting_peer": "Conectando con la otra persona…",
     "accept_failed_title": "No se pudo aceptar",
-    "device_permission_help": "Revisa los permisos del dispositivo."
+    "device_permission_help": "Revisa los permisos del dispositivo.",
+    "default_contact": "Usuario Yootushii",
+    "video_call": "VIDEOLLAMADA",
+    "audio_call": "LLAMADA DE VOZ",
+    "connecting": "Conectando…"
+  },
+  "contacts": {
+    "accept": "ACEPTAR",
+    "reject": "RECHAZAR"
   }
 }

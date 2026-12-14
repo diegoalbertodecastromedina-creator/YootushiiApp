@@ -387,3 +387,15 @@ test("auth page does not jump to chat during delayed initial session lookup", ()
   assert.ok(authBootstrap.includes('$("continueToChat").hidden=false'));
   assert.ok(authBootstrap.includes('window.location.replace("chat.html")'));
 });
+
+
+test("voice and video calls mount inside the active conversation and receive incoming signals", () => {
+  assert.ok(runtime.includes('const conversationPane=document.querySelector("#chatSection .chat-conversation");'));
+  assert.ok(runtime.includes('(conversationPane||document.body).appendChild(root)'));
+  assert.ok(runtime.includes('vanlucStartCallSignalListener();'));
+  assert.ok(runtime.includes('await chatOpenConversation(signal.conversation_id,incomingName);'));
+  assert.ok(runtime.includes('status==="CHANNEL_ERROR"||status==="TIMED_OUT"'));
+  assert.ok(html.includes('.vanluc-call-overlay{position:absolute;inset:0;'));
+  assert.ok(html.includes('.chat-head-actions #chatAudioCallButton'));
+  assert.ok(html.includes('.chat-head-actions #chatVideoCallButton'));
+});

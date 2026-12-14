@@ -282,7 +282,7 @@
         root.querySelector("#vanlucCallMuteTop").addEventListener("click",function(){if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getAudioTracks();if(!tracks.length)return;const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);});
         root.querySelector("#vanlucCallCameraTop").addEventListener("click",function(){if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getVideoTracks();if(!tracks.length)return;const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);});
         root.querySelector("#vanlucCallSwitchTop").addEventListener("click",vanlucSwitchCamera);
-        root.querySelector("#vanlucCallSpeakerTop").addEventListener("click",function(){const video=document.getElementById("vanlucRemoteVideo");if(!video)return;video.muted=!video.muted;this.classList.toggle("is-off",video.muted);});
+        root.querySelector("#vanlucCallSpeakerTop").addEventListener("click",function(){const video=document.getElementById("vanlucRemoteVideo");const audio=document.getElementById("vanlucRemoteAudio");const media=video&&video.srcObject?video:audio;if(!media)return;media.muted=!media.muted;this.classList.toggle("is-off",media.muted);this.setAttribute("aria-pressed",String(media.muted));this.setAttribute("aria-label",media.muted?"Activar audio remoto":"Silenciar audio remoto");});
 
         root.querySelector("#vanlucCallAccept").addEventListener("click",vanlucAcceptIncoming);
         root.querySelector("#vanlucCallReject").addEventListener("click",vanlucRejectIncoming);

@@ -34,3 +34,16 @@ test("La Guajira wallpaper is selectable and keeps message text legible", () => 
   assert.ok(styles.includes("backdrop-filter:blur(5px)"));
   assert.ok(fs.existsSync("assets/guajira-wallpaper.svg"));
 });
+
+test("El control de audio remoto funciona en llamadas de voz y videollamadas", () => {
+  const start = runtime.indexOf('root.querySelector("#vanlucCallSpeakerTop").addEventListener("click"');
+  const end = runtime.indexOf("\n", start);
+  const handler = runtime.slice(start, end);
+  assert.ok(start >= 0, "Debe existir el control de altavoz");
+  assert.ok(handler.includes('document.getElementById("vanlucRemoteAudio")'),
+    "Debe controlar el elemento de audio usado en llamadas solo de voz");
+  assert.ok(handler.includes('document.getElementById("vanlucRemoteVideo")'),
+    "Debe controlar el elemento de vídeo usado en videollamadas");
+  assert.ok(handler.includes('setAttribute("aria-pressed"'),
+    "Debe comunicar el estado del control a tecnologías de asistencia");
+});

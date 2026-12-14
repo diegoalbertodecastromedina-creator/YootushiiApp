@@ -354,3 +354,18 @@ test("voice recording stays tied to the conversation where it began", () => {
   assert.ok(runtime.includes("chatPendingVoiceConversationId=chatRecordingConversationId"));
   assert.ok(runtime.includes("if(chatPendingVoiceFile){chatSetStatus"));
 });
+
+
+test("chat conversation restores the right textile border and keeps message/call controls visible", () => {
+  const page = fs.readFileSync("chat.html", "utf8");
+  const styles = fs.readFileSync("legacy-extraction/chat-styles.css", "utf8");
+  assert.ok(page.includes("#chatSection .chat-conversation::before"));
+  assert.ok(page.includes("#chatSection .chat-conversation::after"));
+  assert.ok(page.includes("#chatSection .chat-conversation::before,#chatSection .chat-conversation::after{display:block!important"));
+  assert.ok(!page.includes(".chat-head-actions{display:none!important}"));
+  assert.ok(!styles.includes("#chatSection.chat-in-conversation .chat-media-tools{display:none!important}"));
+  for (const id of ["chatEmojiButton","chatAttachButton","chatSendButton","chatAudioCallButton","chatVideoCallButton"]) {
+    assert.ok(page.includes('id="' + id + '"'), "Se conserva el control #" + id);
+  }
+  assert.ok(page.includes("#chatSection.chat-in-conversation .chat-compose .chat-inline-tool{display:grid!important"));
+});

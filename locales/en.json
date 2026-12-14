@@ -7,7 +7,8 @@
     "status": "Updates",
     "calls": "Calls",
     "contacts": "Contacts",
-    "groups": "Groups"
+    "groups": "Groups",
+    "ayatawaa": "Culture"
   },
   "chat_screen": {
     "search_placeholder": "Search...",
@@ -495,5 +496,25 @@
     "search": "Search word or meaning…",
     "pair": "Wayuunaiki ↔ Spanish",
     "notice": "Wayuunaiki is being reviewed with the community; untranslated text is shown in Spanish."
+  },
+  "ayatawaa_screen": {
+    "eyebrow": "LANGUAGE · CULTURE · TERRITORY",
+    "title": "Culture",
+    "intro": "A space to learn, explore and share knowledge with respect.",
+    "review_notice": "Names and meanings in this section come from materials contributed to the project and are pending community review. They are not presented as official definitions.",
+    "textile_kicker": "TEXTILE MEMORY",
+    "textile_title": "Kanasü · Weavings and meanings",
+    "language_kicker": "A LIVING LANGUAGE",
+    "glossary_title": "Pütchi · Wayuunaiki glossary",
+    "open_dictionary": "Open dictionary ↗",
+    "search": "Search a word or meaning…",
+    "all": "All",
+    "greetings": "Greetings",
+    "family": "Family",
+    "territory": "Territory",
+    "nature": "Nature",
+    "culture": "Culture",
+    "crafts": "Crafts",
+    "provenance": "Meanings are contributed references and may depend on context. Unvalidated translations are identified as provisional."
   }
 }

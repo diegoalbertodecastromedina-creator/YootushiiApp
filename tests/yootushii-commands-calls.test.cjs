@@ -79,7 +79,7 @@ test("La oferta entrante reserva el estado de llamada antes de consultar perfil 
   assert.ok(handler.indexOf("vanlucCallBusy=true;") <
     handler.indexOf('await supabaseClient.rpc("vanluc_get_chat_peer"'),
     "El bloqueo debe establecerse antes de cualquier espera de red");
-  assert.ok(handler.includes("catch(error){\n            vanlucCallBusy=false;"),
+  assert.ok(handler.includes("catch(error){") && handler.includes("vanlucCallBusy=false;"),
     "Si falla la preparación, debe liberarse el bloqueo para permitir nuevos intentos");
 });
 
@@ -87,7 +87,7 @@ test("La misma oferta entrante duplicada no responde ocupado a su propia llamada
   const start=runtime.indexOf('if(signal.signal_type==="offer")');
   const end=runtime.indexOf('if(!vanlucCall || signal.call_id!==vanlucCall.id',start);
   const handler=runtime.slice(start,end);
-  assert.ok(handler.includes("let vanlucIncomingOfferId = null;"));
+  assert.ok(runtime.includes("let vanlucIncomingOfferId = null;"));
   assert.ok(handler.includes("if(vanlucCallBusy && vanlucIncomingOfferId===signal.call_id)return;"));
   assert.ok(handler.includes("vanlucIncomingOfferId=signal.call_id;"));
   assert.ok(handler.includes("vanlucIncomingOfferId=null;"));

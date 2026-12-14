@@ -432,3 +432,17 @@ test("video calls adapt to portrait and landscape and support immersive expansio
   assert.ok(runtime.includes('root.classList.toggle("video-expanded")'));
   assert.ok(runtime.includes('stage.classList.add("local-large")'));
 });
+
+test("video call uses a small tappable self-view, no bottom toolbar, and contact fallback photo", () => {
+  assert.ok(runtime.includes('root.querySelector("#vanlucLocalVideo").addEventListener("click",function(){stage.classList.toggle("local-large");})'));
+  assert.ok(runtime.includes('root.querySelector("#vanlucRemoteVideo").addEventListener("click",function(){stage.classList.remove("local-large");})'));
+  assert.ok(runtime.includes('id="vanlucRemotePlaceholder"'));
+  assert.ok(runtime.includes('root.querySelector("#vanlucRemotePlaceholderName").textContent=name'));
+  assert.ok(runtime.includes('root.querySelector("#vanlucCallSpeakerTop")'));
+  assert.ok(runtime.includes('remoteVideo.muted=false'));
+  assert.ok(runtime.includes('const remoteStream=new MediaStream()'));
+  assert.ok(html.includes(".vanluc-call-controls{display:none!important}"));
+  assert.ok(html.includes(".vanluc-call-videos #vanlucLocalVideo"));
+  assert.ok(!runtime.includes('id="vanlucCallExpand"'));
+  assert.ok(!runtime.includes('id="vanlucCallHangup" class="vanluc-call-end"'));
+});

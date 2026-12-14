@@ -108,8 +108,10 @@ async function start() {
   const groupsTabButton = document.getElementById("groupsTabButton");
   const chatTabButton = document.getElementById("chatTabButton");
   const callsTabButton = document.getElementById("callsTabButton");
+  const ayatawaaTabButton = document.getElementById("ayatawaaTabButton");
   const groupsScreen = document.getElementById("groupsScreen");
   const callsScreen = document.getElementById("callsScreen");
+  const ayatawaaScreen = document.getElementById("ayatawaaScreen");
   const callsTargetName = document.getElementById("callsTargetName");
   const callsTargetHint = document.getElementById("callsTargetHint");
   const callsAudioButton = document.getElementById("callsAudioButton");
@@ -126,7 +128,7 @@ async function start() {
   syncChatLanguage(window.YootushiiI18n?.getLanguage() || "es");
   syncCallsTarget();
   const clearTabStates = () => {
-    [chatTabButton,groupsTabButton,callsTabButton].forEach(button => {
+    [chatTabButton,groupsTabButton,callsTabButton,ayatawaaTabButton].forEach(button => {
       button?.classList.remove("active");
       button?.setAttribute("aria-pressed","false");
     });
@@ -134,6 +136,7 @@ async function start() {
   const showChatTab = () => {
     if (groupsScreen) groupsScreen.hidden = true;
     if (callsScreen) callsScreen.hidden = true;
+    if (ayatawaaScreen) ayatawaaScreen.hidden = true;
     chatSection.hidden = false;
     clearTabStates();
     chatTabButton?.classList.add("active");
@@ -143,6 +146,7 @@ async function start() {
     if (!groupsScreen) return;
     chatSection.hidden = true;
     if (callsScreen) callsScreen.hidden = true;
+    if (ayatawaaScreen) ayatawaaScreen.hidden = true;
     groupsScreen.hidden = false;
     clearTabStates();
     groupsTabButton?.classList.add("active");
@@ -152,6 +156,7 @@ async function start() {
   const showCallsTab = () => {
     chatSection.hidden = true;
     if (groupsScreen) groupsScreen.hidden = true;
+    if (ayatawaaScreen) ayatawaaScreen.hidden = true;
     if (callsScreen) callsScreen.hidden = false;
     clearTabStates();
     callsTabButton?.classList.add("active");
@@ -159,7 +164,18 @@ async function start() {
     syncCallsTarget();
     window.scrollTo({top:0,behavior:"auto"});
   };
+  const showAyatawaaTab = () => {
+    chatSection.hidden = true;
+    if (groupsScreen) groupsScreen.hidden = true;
+    if (callsScreen) callsScreen.hidden = true;
+    if (ayatawaaScreen) ayatawaaScreen.hidden = false;
+    clearTabStates();
+    ayatawaaTabButton?.classList.add("active");
+    ayatawaaTabButton?.setAttribute("aria-pressed","true");
+    window.scrollTo({top:0,behavior:"auto"});
+  };
   groupsTabButton?.addEventListener("click", showGroupsTab);
+  ayatawaaTabButton?.addEventListener("click", showAyatawaaTab);
   callsTabButton?.addEventListener("click", showCallsTab);
   callsAudioButton?.addEventListener("click", () => window.YootushiiStartCall?.("audio"));
   callsVideoButton?.addEventListener("click", () => window.YootushiiStartCall?.("video"));

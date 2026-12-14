@@ -230,7 +230,7 @@ test("groups screen is isolated from direct conversations and starts safely disa
 test("chat and groups navigation updates accessible selected state and uses supported scrolling", () => {
   assert.ok(bootstrap.includes('chatTabButton?.setAttribute("aria-pressed","true")'));
   assert.ok(bootstrap.includes('groupsTabButton?.setAttribute("aria-pressed","true")'));
-  assert.ok(bootstrap.includes('[chatTabButton,groupsTabButton,callsTabButton].forEach(button => {') && bootstrap.includes('button?.setAttribute("aria-pressed","false")'));
+  assert.ok(bootstrap.includes('[chatTabButton,groupsTabButton,callsTabButton,ayatawaaTabButton].forEach(button => {') && bootstrap.includes('button?.setAttribute("aria-pressed","false")'));
   assert.ok(bootstrap.includes('window.scrollTo({top:0,behavior:"auto"})'));
   assert.ok(!bootstrap.includes('behavior:"instant"'));
 });
@@ -324,4 +324,33 @@ test("group conversation helper opens only with an identified group and closes l
   assert.equal(ui.closeConversation(elements), true);
   assert.equal(list.hidden, false);
   assert.equal(conversation.hidden, true);
+});
+
+
+test("A'yatawaa is integrated as a separate localized main tab", () => {
+  assert.ok(html.includes('id="ayatawaaTabButton"'));
+  assert.ok(html.includes('id="ayatawaaScreen"'));
+  assert.ok(bootstrap.includes("showAyatawaaTab"));
+  assert.ok(bootstrap.includes('ayatawaaTabButton?.addEventListener("click", showAyatawaaTab)'));
+  assert.ok(fs.existsSync("ayatawaa.js"));
+  assert.ok(fs.readFileSync("ayatawaa.js","utf8").includes("Molokonoutayaa"));
+  for (const locale of ["es","en","ar"]) {
+    const catalog=JSON.parse(fs.readFileSync("locales/"+locale+".json","utf8"));
+    assert.ok(catalog.tabs.ayatawaa);
+    assert.ok(catalog.ayatawaa_screen.review_notice);
+  }
+});
+test("voice recordings require preview confirmation before upload", () => {
+  assert.ok(html.includes('id="chatVoicePreviewPlayer"'));
+  assert.ok(html.includes('id="chatSendVoicePreviewButton"'));
+  assert.ok(html.includes('id="chatCancelVoicePreviewButton"'));
+  assert.ok(runtime.includes("chatPendingVoiceFile=new File"));
+  assert.ok(runtime.includes("const sent=await chatUploadMedia(chatPendingVoiceFile"));
+  assert.ok(!runtime.includes('await chatUploadMedia(file,"audio","Nota de voz");'));
+});
+
+test("voice recording stays tied to the conversation where it began", () => {
+  assert.ok(runtime.includes("chatRecordingConversationId=activeChatId;chatRecorder.start()"));
+  assert.ok(runtime.includes("chatPendingVoiceConversationId=chatRecordingConversationId"));
+  assert.ok(runtime.includes("if(chatPendingVoiceFile){chatSetStatus"));
 });

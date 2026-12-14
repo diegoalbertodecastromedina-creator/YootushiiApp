@@ -445,17 +445,24 @@
             if(busyResult.error)throw busyResult.error;
             return;
           }
-          const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:signal.conversation_id});
-          if(peer.error || peer.data!==signal.sender_id)return;
-          const profile=await vanlucGetPeerProfile(signal.sender_id);
-          const incomingName=profile.display_name||"Contacto Yootushii";
-          if(document.getElementById("chatSection")?.hidden){document.getElementById("chatTabButton")?.click();}
-          await chatOpenConversation(signal.conversation_id,incomingName);
-          vanlucCall={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id,peerName:incomingName,peerAvatarUrl:profile.avatar_url||"",mode:(signal.payload&&signal.payload.mode)==="video"?"video":"audio",incomingOffer:signal.payload&&signal.payload.description};
-          vanlucPendingCandidates=vanlucEarlyIceSignals.get(signal.call_id)||[];
-          vanlucEarlyIceSignals.delete(signal.call_id);
+          // Reserve the incoming-call slot before any network/profile await so duplicate
+          // offers cannot race and open two incoming-call screens.
           vanlucCallBusy=true;
-          vanlucCallShow(vanlucCall.peerName,vanlucCall.mode,chatTranslate("calls.incoming","Te están llamando por YootushiiApp."),true,vanlucCall.peerAvatarUrl);
+          try{
+            const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:signal.conversation_id});
+            if(peer.error || peer.data!==signal.sender_id){vanlucCallBusy=false;return;}
+            const profile=await vanlucGetPeerProfile(signal.sender_id);
+            const incomingName=profile.display_name||"Contacto Yootushii";
+            if(document.getElementById("chatSection")?.hidden){document.getElementById("chatTabButton")?.click();}
+            await chatOpenConversation(signal.conversation_id,incomingName);
+            vanlucCall={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id,peerName:incomingName,peerAvatarUrl:profile.avatar_url||"",mode:(signal.payload&&signal.payload.mode)==="video"?"video":"audio",incomingOffer:signal.payload&&signal.payload.description};
+            vanlucPendingCandidates=vanlucEarlyIceSignals.get(signal.call_id)||[];
+            vanlucEarlyIceSignals.delete(signal.call_id);
+            vanlucCallShow(vanlucCall.peerName,vanlucCall.mode,chatTranslate("calls.incoming","Te están llamando por YootushiiApp."),true,vanlucCall.peerAvatarUrl);
+          }catch(error){
+            vanlucCallBusy=false;
+            throw error;
+          }
           return;
         }
         if(!vanlucCall || signal.call_id!==vanlucCall.id || signal.sender_id!==vanlucCall.peerId)return;

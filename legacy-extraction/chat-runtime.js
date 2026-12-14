@@ -577,7 +577,7 @@
 
       function chatRoomPreferences(){try{return JSON.parse(localStorage.getItem("yootushiiChatRoomPreferences")||"{}");}catch(e){return {};}}
       function chatApplyRoomSettings(){
-        const p=chatRoomPreferences(),font=p.font||"Arial, Helvetica, sans-serif",size=p.size||"15",bg=p.background||"#0b1d2c",accent=p.accent||"#F2A900",wall=p.wallpaper||"signature";
+        const p=chatRoomPreferences(),font=p.font||"Arial, Helvetica, sans-serif",size=p.size||"15",bg=p.background||"#0b1d2c",accent=p.accent||"#F2A900",wall=p.wallpaper||"guajira";
         chatMessages.style.setProperty("--vanluc-chat-font",font);chatMessages.style.setProperty("--vanluc-chat-size",size+"px");chatMessages.style.setProperty("--vanluc-chat-bg",bg);chatMessages.style.setProperty("--vanluc-chat-accent",accent);chatMessages.dataset.wallpaper=wall;
         const conversation=document.querySelector("#chatSection .chat-conversation");if(conversation)conversation.style.background=bg;
       }

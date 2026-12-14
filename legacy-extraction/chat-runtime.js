@@ -225,6 +225,7 @@
       let vanlucOutgoingCandidates = [];
       let vanlucIceReady = false;
       let vanlucCallBusy = false;
+      let vanlucCallEnding = false;
       let vanlucRingAudioContext = null;
       let vanlucRingTimer = null;
 
@@ -550,18 +551,31 @@
         await vanlucEndCall(false);
       }
       async function vanlucEndCall(notifyPeer) {
+        if(vanlucCallEnding)return;
+        vanlucCallEnding=true;
+        vanlucCallBusy=true;
         vanlucStopRingback();
         const call=vanlucCall;
-        vanlucCall=null;vanlucCallBusy=false;vanlucPendingCandidates=[];vanlucEarlyIceSignals.clear();vanlucOutgoingCandidates=[];vanlucIceReady=false;
-        if(call && notifyPeer && currentSession){
-          vanlucCall={id:call.id,conversationId:call.conversationId,peerId:call.peerId};
-          try{await vanlucSendSignal("hangup",{});}catch(error){console.warn(error);}
-          vanlucCall=null;
+        vanlucPendingCandidates=[];vanlucEarlyIceSignals.clear();vanlucOutgoingCandidates=[];vanlucIceReady=false;
+        try{
+          if(call && notifyPeer && currentSession){
+            const result=await supabaseClient.from("vanluc_call_signals").insert({
+              call_id:call.id,conversation_id:call.conversationId,
+              sender_id:currentSession.user.id,recipient_id:call.peerId,
+              signal_type:"hangup",payload:{}
+            });
+            if(result.error)throw result.error;
+          }
+        }catch(error){console.warn("No se pudo notificar el fin de la llamada:",error);}
+        finally{
+          if(call && call.pc){call.pc.onicecandidate=null;call.pc.ontrack=null;call.pc.close();}
+          if(call && call.localStream)call.localStream.getTracks().forEach(function(track){track.stop();});
+          const audio=document.getElementById("vanlucRemoteAudio");if(audio){audio.pause();audio.srcObject=null;audio.remove();}
+          if(vanlucCall===call)vanlucCall=null;
+          vanlucCallBusy=false;
+          vanlucCallEnding=false;
+          vanlucCallHide();
         }
-        if(call && call.pc){call.pc.onicecandidate=null;call.pc.ontrack=null;call.pc.close();}
-        if(call && call.localStream)call.localStream.getTracks().forEach(function(track){track.stop();});
-        const audio=document.getElementById("vanlucRemoteAudio");if(audio){audio.pause();audio.srcObject=null;audio.remove();}
-        vanlucCallHide();
       }
 
       if (chatAudioCallButton) chatAudioCallButton.addEventListener("click", function(){vanlucBeginCall("audio");});

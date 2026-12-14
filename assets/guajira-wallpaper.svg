@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600" role="img" aria-labelledby="title desc">
+<title id="title">Paisaje de La Guajira al atardecer</title><desc id="desc">Sol dorado, dunas, tunas y una choza tradicional bajo un árbol del desierto.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#263d58"/><stop offset=".35" stop-color="#b9684c"/><stop offset=".7" stop-color="#f0a34e"/><stop offset="1" stop-color="#e9c17c"/></linearGradient>
+ <linearGradient id="sand" x2="0" y2="1"><stop stop-color="#d49a5c"/><stop offset="1" stop-color="#593d2d"/></linearGradient>
+ <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#142b31"/><stop offset="1" stop-color="#081b24"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff1bd"/><stop offset=".65" stop-color="#ffc45f"/><stop offset="1" stop-color="#f58b42" stop-opacity="0"/></radialGradient>
+ <pattern id="thatch" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M2 0l7 18M10 0l-2 18M16 0l-4 18" stroke="#d5a36b" stroke-width="2" opacity=".45"/></pattern>
+</defs>
+<rect width="900" height="1600" fill="url(#sky)"/>
+<circle cx="220" cy="520" r="250" fill="url(#sun)"/><circle cx="220" cy="520" r="90" fill="#ffd77b"/>
+<path d="M0 700Q180 610 350 700T900 660V1600H0Z" fill="#b98254" opacity=".65"/>
+<path d="M0 830Q170 690 350 805T900 770V1600H0Z" fill="#d49a5c"/>
+<path d="M0 980Q210 820 420 950T900 890V1600H0Z" fill="url(#sand)"/>
+<path d="M0 1190Q220 1010 420 1150T900 1090V1600H0Z" fill="#9b6844"/>
+<path d="M0 1370Q220 1190 450 1320T900 1240V1600H0Z" fill="#5d4332"/>
+<!-- distant scrub and horizon -->
+<g fill="#293c32" opacity=".8"><path d="M30 820l25-65 8 38 20-30 5 62zM115 850l20-50 10 30 16-20 7 45zM740 800l22-62 10 38 20-22 8 48zM835 830l18-55 10 32 16-20 8 43z"/></g>
+<!-- choza and fence -->
+<path d="M490 950L690 800 875 940V1260H490Z" fill="#172b2b"/>
+<path d="M470 950L690 760 895 950Z" fill="#68432f"/>
+<path d="M470 950L690 760 895 950Z" fill="url(#thatch)"/>
+<path d="M520 955L690 810 850 955V1255H520Z" fill="#a16f48"/>
+<path d="M520 955L690 810 850 955V1255H520Z" fill="url(#thatch)" opacity=".9"/>
+<rect x="665" y="1010" width="105" height="245" rx="3" fill="#172326"/>
+<path d="M430 1260V1040m35 220V1015m35 245V1035m355 225V1015m35 245V1038m35 222V1050" stroke="#4a3529" stroke-width="10"/>
+<path d="M410 1080l520 35M410 1150l520 30" stroke="#63432e" stroke-width="8"/>
+<!-- divi-divi silhouette -->
+<path d="M820 770Q780 600 830 430Q855 340 840 250" fill="none" stroke="#2a3028" stroke-width="22" stroke-linecap="round"/>
+<path d="M835 420Q710 335 635 365Q705 270 850 330Q940 265 1000 330Q930 405 850 390Q760 475 665 450Q730 385 835 420Z" fill="#24362e"/>
+<path d="M850 335Q780 250 720 265Q790 205 870 270Q940 215 1000 255Q930 330 850 335Z" fill="#314436"/>
+<!-- prickly pear cactus -->
+<g transform="translate(120 1080)" fill="#31543d" stroke="#1d3d31" stroke-width="9">
+ <path d="M0 260Q-15 210 0 150Q15 110 48 130Q72 145 62 185L57 270Z"/>
+ <path d="M45 185Q35 115 70 80Q100 58 118 83Q134 107 111 133L90 160"/>
+ <path d="M8 190Q-25 145-55 145Q-82 150-75 180Q-65 208-25 215L0 235"/>
+ <path d="M70 255Q65 185 102 170Q130 162 143 190Q150 220 120 240L115 280"/>
+</g>
+<g fill="#d64c46"><ellipse cx="178" cy="1174" rx="13" ry="20"/><ellipse cx="235" cy="1190" rx="13" ry="20"/><ellipse cx="105" cy="1270" rx="13" ry="20"/><ellipse cx="208" cy="1330" rx="13" ry="20"/><ellipse cx="282" cy="1260" rx="13" ry="20"/></g>
+<g fill="#243d31"><path d="M0 1460q40-90 90-15 40-110 85-18 45-75 85 5l-20 168H0zM300 1520q40-95 75-20 50-90 88-8l-10 108H280z"/></g>
+<!-- warm foreground glow -->
+<path d="M0 1450Q220 1370 420 1460T900 1400V1600H0Z" fill="#e6a15c" opacity=".16"/>
+</svg>

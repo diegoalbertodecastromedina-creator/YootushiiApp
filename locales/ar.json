@@ -348,7 +348,8 @@
     "messages_load_failed": "تعذر تحميل الرسائل: ",
     "messaging_unavailable": "لم يتم تفعيل المراسلة لهذا الحساب بعد. تواصل مع الدعم.",
     "file_send_failed": "تعذر إرسال الملف: ",
-    "check_connection_storage": "تحقق من الاتصال وأذونات التخزين."
+    "check_connection_storage": "تحقق من الاتصال وأذونات التخزين.",
+    "voice_preview_pending": "أرسل الملاحظة الصوتية المعلقة أو ألغِها قبل تسجيل ملاحظة أخرى."
   },
   "room": {
     "title": "مظهر المحادثة",

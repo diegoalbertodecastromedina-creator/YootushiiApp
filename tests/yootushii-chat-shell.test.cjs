@@ -399,3 +399,9 @@ test("voice and video calls mount inside the active conversation and receive inc
   assert.ok(html.includes('.chat-head-actions #chatAudioCallButton'));
   assert.ok(html.includes('.chat-head-actions #chatVideoCallButton'));
 });
+
+
+test("incoming calls restore the chat tab when another app section is open", () => {
+  assert.ok(runtime.includes('if(document.getElementById("chatSection")?.hidden){document.getElementById("chatTabButton")?.click();}'));
+  assert.ok(!runtime.includes('if(document.getElementById("callsScreen")&&!document.getElementById("callsScreen").hidden)'));
+});

@@ -163,6 +163,50 @@ body{font-family:Inter,"Aptos","Segoe UI",Roboto,Arial,sans-serif;letter-spacing
 .chat-head-actions{display:none!important}
 @media(max-width:420px){.yoo-calls-screen{padding:24px 6px 100px}.yoo-calls-card{padding:18px}.yoo-calls-actions{gap:8px}}
 .yoo-wayuu-notice{max-width:980px;margin:8px auto;padding:9px 14px;border:1px solid #F2A90044;border-radius:12px;background:#F2A90012;color:#F6D99A;font-size:11px;line-height:1.5}.yoo-wayuu-notice[hidden]{display:none!important}
+
+/* Cenefa lateral geométrica inspirada en el módulo compartido por el usuario.
+   Se dibuja con CSS/SVG porque la app es HTML/CSS/JS, no Jetpack Compose. */
+#chatSection .chat-conversation{
+  position:relative!important;
+  isolation:isolate;
+  padding-left:23px!important;
+  padding-right:23px!important;
+  overflow:hidden;
+}
+#chatSection .chat-conversation::before,
+#chatSection .chat-conversation::after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  top:58px;
+  bottom:8px;
+  width:14px;
+  pointer-events:none;
+  opacity:.92;
+  background-color:rgba(217,78,52,.08);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='34' viewBox='0 0 28 34'%3E%3Cpath d='M14 1 L25 7 L25 13 L20 17 L25 21 L25 27 L14 33 L3 27 L3 21 L8 17 L3 13 L3 7 Z' fill='%23D94E34' stroke='%23F2A900' stroke-width='1'/%3E%3Cpath d='M14 6 L19 10 L16 14 L12 14 L9 10 Z' fill='%230B1D2C' stroke='%231A1A1A' stroke-width='.8'/%3E%3Cpath d='M12 20 L16 20 L19 24 L14 28 L9 24 Z' fill='%230B1D2C' stroke='%231A1A1A' stroke-width='.8'/%3E%3C/svg%3E");
+  background-repeat:repeat-y;
+  background-size:14px 34px;
+}
+#chatSection .chat-conversation::before{left:3px}
+#chatSection .chat-conversation::after{right:3px}
+#chatSection .chat-conversation > *{position:relative;z-index:1}
+#chatSection .chat-conversation .chat-active-head,
+#chatSection .chat-conversation .chat-messages,
+#chatSection .chat-conversation .chat-compose{min-width:0}
+@media(min-width:761px){
+  #chatSection .chat-conversation{padding-left:27px!important;padding-right:27px!important}
+  #chatSection .chat-conversation::before,
+  #chatSection .chat-conversation::after{width:18px;background-size:18px 34px;top:62px}
+  #chatSection .chat-conversation::before{left:4px}
+  #chatSection .chat-conversation::after{right:4px}
+}
+@media(max-width:360px){
+  #chatSection .chat-conversation{padding-left:19px!important;padding-right:19px!important}
+  #chatSection .chat-conversation::before,
+  #chatSection .chat-conversation::after{width:11px;background-size:11px 30px}
+}
+
 </style><link rel="icon" href="logo.svg" type="image/svg+xml">
 </head><body>
 <header class="yoo-top"><div class="yoo-brand"><img src="logo.svg" alt="Emblema original de YootushiiApp"><span data-i18n="app_name">YootushiiApp</span></div><div class="yoo-top-actions"><label for="chatLanguage" class="yoo-language-label" data-i18n="settings.language" style="font-size:10px;color:#FAF3E3">Idioma</label><select id="chatLanguage" aria-label="Idioma de la aplicación" data-i18n-aria="settings.language" style="max-width:112px;padding:8px 7px;border:1px solid #F2A90066;border-radius:10px;background:#092B45;color:#FAF3E3;font:inherit;font-size:11px"><option value="es">Español</option><option value="en">English</option><option value="guc">Wayuunaiki</option><option value="ar">Árabe</option></select><a class="yoo-icon-button" href="diccionario.html" aria-label="Abrir diccionario Wayuunaiki" title="Diccionario Wayuunaiki" data-i18n-aria="chat_ui.open_dictionary" data-i18n-title="chat_ui.dictionary_title" style="text-decoration:none;display:grid;place-items:center">文</a><button id="chatTopCameraButton" class="yoo-icon-button" type="button" aria-label="Abrir cámara" title="Cámara" data-i18n-aria="chat_ui.open_camera" data-i18n-title="chat_ui.camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.5-2h7l1.5 2h3v10H4z"/><circle cx="12" cy="13.5" r="3.2"/></svg></button><button id="chatMoreButton" class="yoo-icon-button" type="button" aria-label="Más opciones" aria-expanded="false" title="Más opciones" data-i18n-aria="chat_ui.more_options" data-i18n-title="chat_ui.more_options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/></svg></button><span id="sessionLabel" hidden data-i18n="chat_ui.checking_session">Comprobando sesión…</span><button id="exitChat" type="button" hidden data-i18n="chat_ui.sign_out">Salir</button></div></header>

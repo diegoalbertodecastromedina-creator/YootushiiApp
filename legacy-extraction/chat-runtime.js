@@ -155,15 +155,37 @@
         bubble.append(time);
         chatMessages.appendChild(bubble);
       }
+      function chatClearStorageKey(conversationId){return "yootushii.chat.clearedAt."+currentSession.user.id+"."+conversationId;}
+      function chatGetClearBefore(conversationId){
+        try{return Number(localStorage.getItem(chatClearStorageKey(conversationId))||0)||0;}
+        catch(error){console.warn("No se pudo leer el estado local del chat:",error);return 0;}
+      }
+      function chatShowEmptyState(message){
+        const empty=document.createElement("p");empty.className="chat-empty";empty.textContent=message;chatMessages.appendChild(empty);
+      }
+      function chatClearConversationForDevice(){
+        if(!activeChatId||!currentSession?.user){chatShowActionDialog("Abre una conversación","Selecciona primero el chat que quieres vaciar.");return;}
+        const confirmed=window.confirm("¿Vaciar esta conversación en este dispositivo? Los mensajes dejarán de mostrarse aquí, pero no se borrarán de la cuenta ni del teléfono de la otra persona. Los mensajes nuevos seguirán apareciendo.");
+        if(!confirmed)return;
+        try{
+          localStorage.setItem(chatClearStorageKey(activeChatId),String(Date.now()));
+          chatMessages.replaceChildren();
+          chatShowEmptyState("Has vaciado esta conversación en este dispositivo. Los mensajes nuevos aparecerán aquí.");
+          chatMessages.scrollTop=chatMessages.scrollHeight;
+          chatSetStatus("Chat vaciado solo en este dispositivo.");
+        }catch(error){chatShowActionDialog("No se pudo vaciar el chat","El navegador no permitió guardar este cambio local. Revisa el espacio y los permisos del sitio.");}
+      }
       async function chatLoadMessages(conversationId) {
         const token = ++chatLoadToken;
         const result = await supabaseClient.from("vanluc_messages").select("id,conversation_id,sender_id,body,created_at").eq("conversation_id", conversationId).order("created_at", {ascending:true}).limit(100);
         if (token !== chatLoadToken || activeChatId !== conversationId) return;
         if (result.error) { chatSetStatus(chatTranslate("chat_runtime.messages_load_failed","No se pudieron cargar los mensajes: ")+result.error.message); return; }
+        const clearBefore=chatGetClearBefore(conversationId);
+        const visibleMessages=(result.data||[]).filter(message=>new Date(message.created_at||0).getTime()>clearBefore);
         chatMessages.replaceChildren();
-        if (!result.data || !result.data.length) {
-          const empty = document.createElement("p"); empty.className="chat-empty"; empty.textContent=chatTranslate("chat_runtime.first_message_prompt","Esta conversación está lista. ¡Envía el primer mensaje!"); chatMessages.appendChild(empty);
-        } else result.data.forEach(chatRenderMessage);
+        if (!visibleMessages.length) {
+          chatShowEmptyState(clearBefore?"Has vaciado esta conversación en este dispositivo. Los mensajes nuevos aparecerán aquí.":chatTranslate("chat_runtime.first_message_prompt","Esta conversación está lista. ¡Envía el primer mensaje!"));
+        } else visibleMessages.forEach(chatRenderMessage);
         chatMessages.scrollTop = chatMessages.scrollHeight;
       }
       const chatSectionElement = document.getElementById("chatSection");
@@ -211,7 +233,7 @@
         let root=document.getElementById("vanlucCallOverlay");
         if(root)return root;
         root=document.createElement("div");root.id="vanlucCallOverlay";root.className="vanluc-call-overlay";
-        root.innerHTML='<div class="vanluc-call-top"><b>YOOTUSHII <span>CONNECT</span></b><span id="vanlucCallMode">'+chatTranslate("calls.call_label","LLAMADA")+'</span><div class="vanluc-call-top-actions"><button id="vanlucCallMuteTop" type="button" aria-label="Silenciar micrófono" title="Micrófono">🎙</button><button id="vanlucCallCameraTop" type="button" aria-label="Apagar cámara" title="Cámara">▣</button><button id="vanlucCallSwitchTop" type="button" aria-label="Cambiar cámara" title="Cambiar cámara">↻</button><button id="vanlucCallSpeakerTop" type="button" aria-label="Altavoz" title="Audio">🔊</button><button id="vanlucCallHangupTop" type="button" aria-label="Colgar" title="Colgar">✕</button></div></div><div class="vanluc-call-stage"><h2 id="vanlucCallName">Usuario Yootushii</h2><p id="vanlucCallStatus">Conectando…</p><div id="vanlucCallVideos" class="vanluc-call-videos"><div id="vanlucRemotePlaceholder" class="vanluc-call-remote-placeholder"><div id="vanlucRemoteAvatar"></div><strong id="vanlucRemotePlaceholderName">Contacto</strong></div><video id="vanlucRemoteVideo" autoplay playsinline></video><video id="vanlucLocalVideo" autoplay muted playsinline></video></div></div><div id="vanlucCallIncomingActions" class="vanluc-call-incoming"><button id="vanlucCallAccept" type="button">✓ '+chatTranslate("calls.accept","ACEPTAR")+'</button><button id="vanlucCallReject" type="button">✕ '+chatTranslate("calls.reject","RECHAZAR")+'</button></div>';
+        root.innerHTML='<div class="vanluc-call-top"><b>YOOTUSHII <span>CONNECT</span></b><span id="vanlucCallMode">'+chatTranslate("calls.call_label","LLAMADA")+'</span><div class="vanluc-call-top-actions"><button id="vanlucCallMuteTop" type="button" aria-label="Silenciar micrófono" title="Micrófono">🎙</button><button id="vanlucCallCameraTop" type="button" aria-label="Apagar cámara" title="Cámara">▣</button><button id="vanlucCallSwitchTop" type="button" aria-label="Cambiar cámara" title="Cambiar cámara"><span aria-hidden="true">↻</span><small>CAMBIAR</small></button><button id="vanlucCallSpeakerTop" type="button" aria-label="Altavoz" title="Audio">🔊</button><button id="vanlucCallHangupTop" type="button" aria-label="Colgar" title="Colgar">✕</button></div></div><div class="vanluc-call-stage"><h2 id="vanlucCallName">Usuario Yootushii</h2><p id="vanlucCallStatus">Conectando…</p><div id="vanlucCallVideos" class="vanluc-call-videos"><div id="vanlucRemotePlaceholder" class="vanluc-call-remote-placeholder"><div id="vanlucRemoteAvatar"></div><strong id="vanlucRemotePlaceholderName">Contacto</strong></div><video id="vanlucRemoteVideo" autoplay playsinline></video><video id="vanlucLocalVideo" autoplay muted playsinline></video></div></div><div id="vanlucCallIncomingActions" class="vanluc-call-incoming"><button id="vanlucCallAccept" type="button">✓ '+chatTranslate("calls.accept","ACEPTAR")+'</button><button id="vanlucCallReject" type="button">✕ '+chatTranslate("calls.reject","RECHAZAR")+'</button></div>';
         document.body.appendChild(root);
         root.querySelector("#vanlucCallHangupTop").addEventListener("click",()=>vanlucEndCall(true));
         root.querySelector("#vanlucCallMuteTop").addEventListener("click",function(){if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getAudioTracks();if(!tracks.length)return;const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);});
@@ -227,6 +249,7 @@
         return root;
       }
       function vanlucSwapVideoViews(){const stage=document.getElementById("vanlucCallVideos");if(stage)stage.classList.toggle("local-large");}
+      function vanlucApplyLocalMirror(){const local=document.getElementById("vanlucLocalVideo");if(local)local.classList.toggle("is-mirrored",!!vanlucCall&&(vanlucCall.cameraFacing||"user")==="user");}
       async function vanlucSwitchCamera(){
         const call=vanlucCall;
         if(!call||!call.localStream||call.mode!=="video"||call.cameraSwitching)return;
@@ -257,7 +280,7 @@
             call.localStream.addTrack(restoredTrack);
             if(sender)await sender.replaceTrack(restoredTrack);
             call.cameraFacing=oldFacing;
-            if(local){local.srcObject=call.localStream;local.play().catch(()=>{});}
+            if(local){local.srcObject=call.localStream;local.play().catch(()=>{});}vanlucApplyLocalMirror();
             throw new Error(firstError.message+" (se recuperó la cámara anterior).");
           }
           const nextTrack=fresh.getVideoTracks()[0];
@@ -265,7 +288,7 @@
           if(sender)await sender.replaceTrack(nextTrack);
           call.localStream.addTrack(nextTrack);
           call.cameraFacing=nextFacing;
-          if(local){local.srcObject=call.localStream;local.play().catch(()=>{});}
+          if(local){local.srcObject=call.localStream;local.play().catch(()=>{});}vanlucApplyLocalMirror();
         }catch(error){
           vanlucCallStatus(chatTranslate("calls.camera_switch_failed","No se pudo cambiar la cámara: ")+error.message);
         }finally{
@@ -280,7 +303,7 @@
         }catch(error){console.warn("No se pudo cargar el perfil del contacto:",error);return {};}
       }
       function vanlucCallShow(name,mode,status,incoming,avatarUrl){
-        const root=vanlucCallOverlay();root.style.display="flex";root.classList.toggle("audio-only",mode!=="video");
+        const root=vanlucCallOverlay();root.style.position="fixed";root.style.inset="0";root.style.width="100vw";root.style.height="100vh";root.style.height="100dvh";root.style.minHeight="100dvh";root.style.maxHeight="none";root.style.zIndex="2147483647";root.style.display="flex";root.dataset.callMode=mode;root.classList.toggle("video-call",mode==="video");root.classList.toggle("audio-only",mode!=="video");
         root.querySelector("#vanlucCallName").textContent=name||chatTranslate("calls.default_contact","Usuario Yootushii");
         root.querySelector("#vanlucCallMode").textContent=mode==="video"?chatTranslate("calls.video_call","VIDEOLLAMADA"):chatTranslate("calls.audio_call","LLAMADA DE VOZ");
         const placeholder=root.querySelector("#vanlucRemotePlaceholder");
@@ -421,7 +444,7 @@
           vanlucCall.localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:mode==="video"?{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
           if(mode==="video"){
             const local=document.getElementById("vanlucLocalVideo");
-            if(local){local.srcObject=vanlucCall.localStream;local.play().catch(function(){});}
+            if(local){local.srcObject=vanlucCall.localStream;local.play().catch(function(){});}vanlucApplyLocalMirror();
           }
           const pc=await vanlucCreatePeerConnection();
           const offer=await pc.createOffer();
@@ -444,7 +467,7 @@
           call.cameraFacing="user";
           if(call.mode==="video"){
             const local=document.getElementById("vanlucLocalVideo");
-            if(local){local.srcObject=call.localStream;local.play().catch(function(){});}
+            if(local){local.srcObject=call.localStream;local.play().catch(function(){});}vanlucApplyLocalMirror();
           }
           const pc=await vanlucCreatePeerConnection();
           await pc.setRemoteDescription(new RTCSessionDescription(call.incomingOffer));
@@ -567,7 +590,7 @@
           menu.querySelector(".yoo-menu-content")?.remove();
           const content=document.createElement("div");content.className="yoo-menu-content";
           const pages={
-            chat:{title:tr("menu.chat_title","Chats y conversación"),items:[["customize","✦",tr("menu.customize","Personalizar sala"),tr("menu.customize_hint","Ajustar la apariencia de esta conversación")],["search","⌕",tr("menu.search_chat","Buscar en conversación"),tr("menu.search_chat_hint","Encontrar una palabra entre los mensajes cargados")],["latest","↓",tr("menu.latest","Ir al último mensaje"),tr("menu.latest_hint","Volver al final del chat")]]},
+            chat:{title:tr("menu.chat_title","Chats y conversación"),items:[["customize","✦",tr("menu.customize","Personalizar sala"),tr("menu.customize_hint","Ajustar la apariencia de esta conversación")],["search","⌕",tr("menu.search_chat","Buscar en conversación"),tr("menu.search_chat_hint","Encontrar una palabra entre los mensajes cargados")],["latest","↓",tr("menu.latest","Ir al último mensaje"),tr("menu.latest_hint","Volver al final del chat")],["clear-chat","⊘","Vaciar chat","Ocultar los mensajes de esta conversación solo en este dispositivo"]]]},
             privacy:{title:tr("menu.privacy_title","Privacidad"),items:[["blocked","⊘",tr("menu.blocked","Contactos bloqueados"),tr("menu.blocked_hint","Control de bloqueo: todavía no conectado")],["temporary","◷",tr("menu.temporary","Mensajes temporales"),tr("menu.temporary_hint","Duración automática: todavía no conectada")]]},
             account:{title:tr("menu.account_title","Cuenta"),items:[["username","＠",tr("menu.username","Nombre de usuario"),tr("menu.username_hint","Editar tu identificador @")],["password","⌑",tr("menu.password","Contraseña"),tr("menu.password_hint","Abrir el acceso seguro de la cuenta")],["phone","☎",tr("menu.phone","Cambiar número"),tr("menu.phone_hint","Cambio seguro de número: en preparación")],["passkey","⌘",tr("menu.passkey","Clave de acceso"),tr("menu.passkey_hint","Inicio con passkey: en preparación")],["security","盾",tr("menu.security","Notificaciones de seguridad"),tr("menu.security_hint","Avisos de seguridad: en preparación")],["logout","↪",tr("menu.logout","Cerrar sesión"),tr("menu.logout_hint","Salir de esta cuenta en este dispositivo")]]},
             notifications:{title:tr("menu.notifications_title","Notificaciones"),items:[["enable-notifications","♧",tr("menu.enable_notifications","Activar notificaciones"),tr("menu.enable_notifications_hint","Permitir avisos mientras YootushiiApp esté abierto")]]},
@@ -607,6 +630,7 @@
           const action=event.target.closest("[data-action]")?.dataset.action;if(!action)return;
           menu.remove();if(menu.__dismissHandler)document.removeEventListener("click",menu.__dismissHandler,true);if(menu.__escapeHandler)document.removeEventListener("keydown",menu.__escapeHandler);chatMoreButton.setAttribute("aria-expanded","false");
           if(action==="customize"){chatShowRoomSettings();return;}
+          if(action==="clear-chat"){chatClearConversationForDevice();return;}
           if(action==="latest"){chatMessages.scrollTo({top:chatMessages.scrollHeight,behavior:"smooth"});return;}
           if(action==="search"){
             const term=window.prompt(chatTranslate("dialogs.search_prompt","¿Qué palabra quieres buscar en esta conversación?"));
@@ -676,7 +700,7 @@
         await chatLoadMessages(conversationId);
         activeChatChannel = supabaseClient.channel("vanluc-chat-" + conversationId)
           .on("postgres_changes", {event:"INSERT", schema:"public", table:"vanluc_messages", filter:"conversation_id=eq." + conversationId}, function(payload) {
-            if (!payload.new || payload.new.sender_id === currentSession.user.id) return;
+            if (!payload.new || payload.new.sender_id === currentSession.user.id || new Date(payload.new.created_at||0).getTime()<=chatGetClearBefore(conversationId)) return;
             if (!chatMessages.querySelector('[data-message-id="' + payload.new.id + '"]')) {
               chatRenderMessage(payload.new);
               chatMessages.scrollTop = chatMessages.scrollHeight;

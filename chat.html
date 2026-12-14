@@ -228,41 +228,45 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 
 
-/* Cenefa original aportada por el usuario: silueta tejida angular,
-   entramado oscuro y huecos transparentes. Colores alternados de la app. */
-#chatSection{
+/* Regla global retirada: la cenefa solo se aplica a .chat-conversation. */
+
+/* Cenefa original: solo dentro de la ventana de conversación.
+   La lista de contactos permanece limpia, sin tejido ni adornos. */
+#chatSection .chat-conversation{
   position:relative!important;
   isolation:isolate;
+  padding-left:27px!important;
+  padding-right:27px!important;
 }
-#chatSection::before,
-#chatSection::after{
+#chatSection .chat-conversation::before,
+#chatSection .chat-conversation::after{
   content:"";
   position:absolute;
-  z-index:3;
+  z-index:2;
   top:0!important;
   bottom:0;
-  width:18px;
+  width:20px;
   pointer-events:none;
   opacity:1;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='88' viewBox='0 0 100 240'%3E%3Cg stroke='%23071B2D' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M50 0 90 20 90 45 72 60 90 75 90 100 50 120 10 100 10 75 28 60 10 45 10 20Z' fill='%23D94E34'/%3E%3Cpath d='M50 0 50 18 M50 102 50 120 M10 45 32 32 M90 45 68 32 M10 75 32 88 M90 75 68 88' fill='none' stroke-width='2'/%3E%3Cpath d='M50 18 68 32 58 48 42 48 32 32Z M42 72 58 72 68 88 50 102 32 88Z' fill='none' stroke-width='2'/%3E%3Cpath d='M50 120 90 140 90 165 72 180 90 195 90 220 50 240 10 220 10 195 28 180 10 165 10 140Z' fill='%23F2A900'/%3E%3Cpath d='M50 120 50 138 M50 222 50 240 M10 165 32 152 M90 165 68 152 M10 195 32 208 M90 195 68 208' fill='none' stroke-width='2'/%3E%3Cpath d='M50 138 68 152 58 168 42 168 32 152Z M42 192 58 192 68 208 50 222 32 208Z' fill='none' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E")!important;
   background-repeat:repeat-y!important;
-  background-size:18px 43.2px!important;
+  background-size:20px 48px!important;
 }
-#chatSection::before{left:0!important}
-#chatSection::after{right:0!important;transform:scaleX(-1)}
-@media(min-width:761px){
-  #chatSection .chat-conversation{padding-left:27px!important;padding-right:27px!important}
-  #chatSection::before,#chatSection::after{width:20px;background-size:20px 48px!important}
-}
+#chatSection .chat-conversation::before{left:0!important}
+#chatSection .chat-conversation::after{right:0!important;transform:scaleX(-1)}
+#chatSection .chat-conversation > *{position:relative;z-index:1}
+#chatSection .chat-conversation::before,
+#chatSection .chat-conversation::after{display:block!important;visibility:visible!important;opacity:1!important}
 @media(max-width:700px){
   #chatSection .chat-conversation{padding-left:20px!important;padding-right:20px!important}
-  #chatSection::before,#chatSection::after{width:15px;background-size:15px 36px!important}
+  #chatSection .chat-conversation::before,
+  #chatSection .chat-conversation::after{width:15px;background-size:15px 36px!important}
 }
 @media(max-width:360px){
   #chatSection .chat-conversation{padding-left:19px!important;padding-right:19px!important}
-  #chatSection::before,#chatSection::after{width:13px;background-size:13px 31.2px!important}
+  #chatSection .chat-conversation::before,
+  #chatSection .chat-conversation::after{width:13px;background-size:13px 31.2px!important}
 }
-
 
 </style><link rel="icon" href="logo.svg" type="image/svg+xml">
 </head><body>

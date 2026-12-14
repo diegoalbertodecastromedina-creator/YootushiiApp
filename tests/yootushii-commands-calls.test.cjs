@@ -92,3 +92,11 @@ test("La misma oferta entrante duplicada no responde ocupado a su propia llamada
   assert.ok(handler.includes("vanlucIncomingOfferId=signal.call_id;"));
   assert.ok(handler.includes("vanlucIncomingOfferId=null;"));
 });
+
+test("El canal de señalización de llamadas se reconstruye al recuperar Internet", () => {
+  assert.ok(runtime.includes('window.addEventListener("online",function(){'));
+  assert.ok(runtime.includes("vanlucStartCallSignalListener();"));
+  assert.ok(runtime.includes('status==="SUBSCRIBED"'));
+  assert.ok(runtime.includes("vanlucCallChannelStarting"));
+  assert.ok(runtime.includes("Se intentará recuperar al volver la conexión."));
+});

@@ -219,6 +219,7 @@
       }
       // VANLUC CONNECT: señalización y medios en tiempo real mediante WebRTC + Supabase.
       let vanlucCallChannel = null;
+      let vanlucCallChannelStarting = false;
       let vanlucCall = null;
       let vanlucPendingCandidates = [];
       let vanlucEarlyIceSignals = new Map();
@@ -489,16 +490,30 @@
         }
       }
       function vanlucStartCallSignalListener() {
-        if(!supabaseClient || !currentSession || !currentSession.user)return;
-        if(vanlucCallChannel)supabaseClient.removeChannel(vanlucCallChannel);
+        if(!supabaseClient || !currentSession || !currentSession.user || vanlucCallChannelStarting)return;
+        vanlucCallChannelStarting=true;
+        const previous=vanlucCallChannel;
+        vanlucCallChannel=null;
         const uid=currentSession.user.id;
-        vanlucCallChannel=supabaseClient.channel("vanluc-call-signals-"+uid)
-          .on("postgres_changes",{event:"INSERT",schema:"public",table:"vanluc_call_signals",filter:"recipient_id=eq."+uid},function(payload){
-            vanlucHandleSignal(payload.new).catch(function(error){console.error("Señal de llamada:",error);chatShowActionDialog(chatTranslate("calls.dialog_title","YOOTUSHII · LLAMADAS"),error.message||chatTranslate("calls.process_failed","No se pudo procesar la llamada."));});
-          }).subscribe(function(status){
-            if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Yootushii: no se pudo recibir la señalización de llamadas ("+status+").");
-          });
+        const start=function(){
+          vanlucCallChannel=supabaseClient.channel("vanluc-call-signals-"+uid)
+            .on("postgres_changes",{event:"INSERT",schema:"public",table:"vanluc_call_signals",filter:"recipient_id=eq."+uid},function(payload){
+              vanlucHandleSignal(payload.new).catch(function(error){console.error("Señal de llamada:",error);chatShowActionDialog(chatTranslate("calls.dialog_title","YOOTUSHII · LLAMADAS"),error.message||chatTranslate("calls.process_failed","No se pudo procesar la llamada."));});
+            }).subscribe(function(status){
+              if(status==="SUBSCRIBED")console.info("Yootushii: señalización de llamadas conectada.");
+              if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Yootushii: señalización de llamadas interrumpida ("+status+"). Se intentará recuperar al volver la conexión.");
+            });
+          vanlucCallChannelStarting=false;
+        };
+        if(previous)supabaseClient.removeChannel(previous).then(start).catch(function(error){console.warn("No se pudo reemplazar el canal de llamadas:",error);start();});
+        else start();
       }
+      window.addEventListener("online",function(){
+        if(currentSession && currentSession.user){
+          console.info("Yootushii: conexión recuperada; reactivando señalización de llamadas.");
+          vanlucStartCallSignalListener();
+        }
+      });
       async function vanlucBeginCall(mode) {
         if(!chatRequireSession())return;
         if(!activeChatId){chatShowActionDialog(chatTranslate("calls.open_chat_title","Abre una conversación"),chatTranslate("calls.open_chat_message","Para llamar, primero entra al chat de la persona."));return;}

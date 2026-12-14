@@ -230,12 +230,12 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 /* Cenefa original aportada por el usuario: silueta tejida angular,
    entramado oscuro y huecos transparentes. Colores alternados de la app. */
-#chatSection .chat-conversation{
+#chatSection{
   position:relative!important;
   isolation:isolate;
 }
-#chatSection .chat-conversation::before,
-#chatSection .chat-conversation::after{
+#chatSection::before,
+#chatSection::after{
   content:"";
   position:absolute;
   z-index:3;
@@ -248,19 +248,19 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   background-repeat:repeat-y!important;
   background-size:18px 43.2px!important;
 }
-#chatSection .chat-conversation::before{left:0!important}
-#chatSection .chat-conversation::after{right:0!important;transform:scaleX(-1)}
+#chatSection::before{left:0!important}
+#chatSection::after{right:0!important;transform:scaleX(-1)}
 @media(min-width:761px){
   #chatSection .chat-conversation{padding-left:27px!important;padding-right:27px!important}
-  #chatSection .chat-conversation::before,#chatSection .chat-conversation::after{width:20px;background-size:20px 48px!important}
+  #chatSection::before,#chatSection::after{width:20px;background-size:20px 48px!important}
 }
 @media(max-width:700px){
   #chatSection .chat-conversation{padding-left:20px!important;padding-right:20px!important}
-  #chatSection .chat-conversation::before,#chatSection .chat-conversation::after{width:15px;background-size:15px 36px!important}
+  #chatSection::before,#chatSection::after{width:15px;background-size:15px 36px!important}
 }
 @media(max-width:360px){
   #chatSection .chat-conversation{padding-left:19px!important;padding-right:19px!important}
-  #chatSection .chat-conversation::before,#chatSection .chat-conversation::after{width:13px;background-size:13px 31.2px!important}
+  #chatSection::before,#chatSection::after{width:13px;background-size:13px 31.2px!important}
 }
 
 

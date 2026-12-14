@@ -47,3 +47,13 @@ test("El control de audio remoto funciona en llamadas de voz y videollamadas", (
   assert.ok(handler.includes('setAttribute("aria-pressed"'),
     "Debe comunicar el estado del control a tecnologías de asistencia");
 });
+
+test("Una segunda llamada entrante no reemplaza la llamada activa al responder ocupado", () => {
+  const start = runtime.indexOf('if(signal.signal_type==="offer")');
+  const end = runtime.indexOf('if(!vanlucCall || signal.call_id!==vanlucCall.id', start);
+  const handler = runtime.slice(start, end);
+  assert.ok(handler.includes('signal_type:"busy"'));
+  assert.ok(handler.includes('recipient_id:signal.sender_id'));
+  assert.ok(!handler.includes("vanlucCall=busy"),
+    "Responder ocupado no debe sobrescribir ni borrar el estado de la llamada en curso");
+});

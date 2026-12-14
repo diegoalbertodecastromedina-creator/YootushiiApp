@@ -226,6 +226,7 @@
       let vanlucIceReady = false;
       let vanlucCallBusy = false;
       let vanlucCallEnding = false;
+      let vanlucIncomingOfferId = null;
       let vanlucRingAudioContext = null;
       let vanlucRingTimer = null;
 
@@ -437,6 +438,7 @@
         }
         if(signal.signal_type==="offer"){
           if(vanlucCallBusy || vanlucCall){
+            if(vanlucCallBusy && vanlucIncomingOfferId===signal.call_id)return;
             const busyResult=await supabaseClient.from("vanluc_call_signals").insert({
               call_id:signal.call_id,conversation_id:signal.conversation_id,
               sender_id:currentSession.user.id,recipient_id:signal.sender_id,
@@ -448,9 +450,10 @@
           // Reserve the incoming-call slot before any network/profile await so duplicate
           // offers cannot race and open two incoming-call screens.
           vanlucCallBusy=true;
+          vanlucIncomingOfferId=signal.call_id;
           try{
             const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:signal.conversation_id});
-            if(peer.error || peer.data!==signal.sender_id){vanlucCallBusy=false;return;}
+            if(peer.error || peer.data!==signal.sender_id){vanlucIncomingOfferId=null;vanlucCallBusy=false;return;}
             const profile=await vanlucGetPeerProfile(signal.sender_id);
             const incomingName=profile.display_name||"Contacto Yootushii";
             if(document.getElementById("chatSection")?.hidden){document.getElementById("chatTabButton")?.click();}
@@ -460,6 +463,7 @@
             vanlucEarlyIceSignals.delete(signal.call_id);
             vanlucCallShow(vanlucCall.peerName,vanlucCall.mode,chatTranslate("calls.incoming","Te están llamando por YootushiiApp."),true,vanlucCall.peerAvatarUrl);
           }catch(error){
+            vanlucIncomingOfferId=null;
             vanlucCallBusy=false;
             throw error;
           }
@@ -580,6 +584,7 @@
           const audio=document.getElementById("vanlucRemoteAudio");if(audio){audio.pause();audio.srcObject=null;audio.remove();}
           if(vanlucCall===call)vanlucCall=null;
           vanlucCallBusy=false;
+          vanlucIncomingOfferId=null;
           vanlucCallEnding=false;
           vanlucCallHide();
         }

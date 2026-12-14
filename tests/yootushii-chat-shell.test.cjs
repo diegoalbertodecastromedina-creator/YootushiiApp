@@ -414,3 +414,10 @@ test("active voice and video call UI occupies the full device viewport", () => {
   assert.ok(runtime.includes("document.body.appendChild(root);"));
   assert.ok(!runtime.includes('(conversationPane||document.body).appendChild(root)'));
 });
+
+
+test("video call stage scales with the visible mobile viewport", () => {
+  assert.ok(html.includes("height:clamp(250px,56dvh,560px)"));
+  assert.ok(html.includes("env(safe-area-inset-top)"));
+  assert.ok(html.includes("env(safe-area-inset-bottom)"));
+});

@@ -387,3 +387,18 @@ test("auth page does not jump to chat during delayed initial session lookup", ()
   assert.ok(authBootstrap.includes('$("continueToChat").hidden=false'));
   assert.ok(authBootstrap.includes('window.location.replace("chat.html")'));
 });
+
+\ntest("Wayuu-inspired side textile reaches the top and alternates the four Yootushii palette colors", () => {
+  const page = fs.readFileSync("chat.html", "utf8");
+  assert.ok(page.includes("Cenefa superior-lateral: módulos geométricos alternados"));
+  assert.ok(page.includes("top:0!important"));
+  for (const color of ["%23D94E34", "%23F2A900", "%230F4C81", "%23FAF3E3"]) assert.ok(page.includes(color), "Falta el color de paleta " + color);
+  assert.ok(page.includes("background-repeat:repeat-y!important"));
+});
+\ntest("OTP signup-disabled error explains the email-registration fallback without changing backend settings", () => {
+  const auth = fs.readFileSync("auth-bootstrap.js", "utf8");
+  assert.ok(auth.includes("signups? not allowed for otp"));
+  assert.ok(auth.includes("Entrar con correo"));
+  assert.ok(auth.includes("Crear cuenta"));
+  assert.ok(!auth.includes("vanluc_handle_available", "auth-bootstrap.js"));
+});

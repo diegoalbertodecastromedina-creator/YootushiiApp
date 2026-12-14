@@ -864,7 +864,7 @@
        const chatVoicePreviewPlayer = document.getElementById("chatVoicePreviewPlayer");
        const chatSendVoicePreviewButton = document.getElementById("chatSendVoicePreviewButton");
        const chatCancelVoicePreviewButton = document.getElementById("chatCancelVoicePreviewButton");
-       let chatPendingVoiceFile = null, chatPendingVoiceUrl = null, chatPendingVoiceConversationId = null;
+       let chatPendingVoiceFile = null, chatPendingVoiceUrl = null, chatPendingVoiceConversationId = null, chatRecordingConversationId = null;
        function chatClearVoicePreview(){
          if(chatPendingVoiceUrl)URL.revokeObjectURL(chatPendingVoiceUrl);
          chatPendingVoiceUrl=null;chatPendingVoiceFile=null;chatPendingVoiceConversationId=null;
@@ -1019,6 +1019,7 @@
        }
        function chatStopRecordingClock(){if(chatRecordingClock){clearInterval(chatRecordingClock);chatRecordingClock=null;}}
        async function chatStartVoiceRecording(){
+         if(chatPendingVoiceFile){chatSetStatus(chatTranslate("chat_runtime.voice_preview_pending","Envía o cancela la nota pendiente antes de grabar otra."));return;}
          if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){chatSetStatus(chatTranslate("chat_runtime.voice_unsupported","Este navegador no permite grabar voz. Revisa los permisos de Chrome."));return;}
          try{
            chatRecorderStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
@@ -1037,21 +1038,21 @@
              if(blob.size){
                const ext=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";
                chatPendingVoiceFile=new File([blob],"Nota-de-voz-"+Date.now()+"."+ext,{type:type});
-               chatPendingVoiceConversationId=activeChatId;
+               chatPendingVoiceConversationId=chatRecordingConversationId;chatRecordingConversationId=null;
                chatPendingVoiceUrl=URL.createObjectURL(blob);
                if(chatVoicePreviewPlayer)chatVoicePreviewPlayer.src=chatPendingVoiceUrl;
                if(chatVoicePreview)chatVoicePreview.hidden=false;
                chatSetStatus(chatTranslate("chat_runtime.voice_preview_ready","Escucha la nota. Puedes enviarla o cancelarla."));
              } else chatSetStatus(chatTranslate("chat_runtime.recording_empty","La grabación quedó vacía. Inténtalo de nuevo."));
            });
-           chatRecorder.start();chatRecordingStartedAt=Date.now();chatDiscardVoiceRecording=false;
+           chatRecordingConversationId=activeChatId;chatRecorder.start();chatRecordingStartedAt=Date.now();chatDiscardVoiceRecording=false;
            if(chatRecordingTime){chatRecordingTime.hidden=false;chatRecordingTime.textContent="● 00:00";}
            if(chatDiscardRecordingButton)chatDiscardRecordingButton.hidden=false;
            chatRecordingClock=setInterval(function(){if(!chatRecordingTime)return;const elapsed=Math.floor((Date.now()-chatRecordingStartedAt)/1000);chatRecordingTime.textContent="● "+String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");},250);
            chatUpdateSendButton();chatSetStatus(chatTranslate("chat_runtime.recording_now","Grabando nota de voz. Pulsa el mismo botón para terminar y enviar."));
          }catch(error){
            if(chatRecorderStream)chatRecorderStream.getTracks().forEach(function(track){track.stop();});
-           chatRecorderStream=null;chatRecorder=null;chatStopRecordingClock();if(chatRecordingTime)chatRecordingTime.hidden=true;chatUpdateSendButton();
+           chatRecorderStream=null;chatRecorder=null;chatRecordingConversationId=null;chatStopRecordingClock();if(chatRecordingTime)chatRecordingTime.hidden=true;chatUpdateSendButton();
            chatSetStatus(chatTranslate("chat_runtime.microphone_denied","No se pudo acceder al micrófono. Revisa el permiso del navegador."));
          }
        }

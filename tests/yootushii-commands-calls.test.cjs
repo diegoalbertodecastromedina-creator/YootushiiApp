@@ -57,3 +57,16 @@ test("Una segunda llamada entrante no reemplaza la llamada activa al responder o
   assert.ok(!handler.includes("vanlucCall=busy"),
     "Responder ocupado no debe sobrescribir ni borrar el estado de la llamada en curso");
 });
+
+test("El cierre de llamada conserva el bloqueo hasta completar la señal de colgado", () => {
+  const start = runtime.indexOf("async function vanlucEndCall(notifyPeer)");
+  const end = runtime.indexOf("if (chatAudioCallButton)", start);
+  const handler = runtime.slice(start, end);
+  assert.ok(handler.includes("if(vanlucCallEnding)return;"));
+  assert.ok(handler.includes("vanlucCallEnding=true;"));
+  assert.ok(handler.includes('signal_type:"hangup"'));
+  assert.ok(handler.indexOf("await supabaseClient.from(\"vanluc_call_signals\")") <
+    handler.indexOf("if(vanlucCall===call)vanlucCall=null;"),
+    "La llamada no debe borrarse antes de terminar el envío de la señal");
+  assert.ok(handler.includes("vanlucCallEnding=false;"));
+});

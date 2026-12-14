@@ -34,3 +34,26 @@ test("La Guajira wallpaper is selectable and keeps message text legible", () => 
   assert.ok(styles.includes("backdrop-filter:blur(5px)"));
   assert.ok(fs.existsSync("assets/guajira-wallpaper.svg"));
 });
+
+test("El control de audio remoto funciona en llamadas de voz y videollamadas", () => {
+  const start = runtime.indexOf('root.querySelector("#vanlucCallSpeakerTop").addEventListener("click"');
+  const end = runtime.indexOf("\n", start);
+  const handler = runtime.slice(start, end);
+  assert.ok(start >= 0, "Debe existir el control de altavoz");
+  assert.ok(handler.includes('document.getElementById("vanlucRemoteAudio")'),
+    "Debe controlar el elemento de audio usado en llamadas solo de voz");
+  assert.ok(handler.includes('document.getElementById("vanlucRemoteVideo")'),
+    "Debe controlar el elemento de vídeo usado en videollamadas");
+  assert.ok(handler.includes('setAttribute("aria-pressed"'),
+    "Debe comunicar el estado del control a tecnologías de asistencia");
+});
+
+test("Una segunda llamada entrante no reemplaza la llamada activa al responder ocupado", () => {
+  const start = runtime.indexOf('if(signal.signal_type==="offer")');
+  const end = runtime.indexOf('if(!vanlucCall || signal.call_id!==vanlucCall.id', start);
+  const handler = runtime.slice(start, end);
+  assert.ok(handler.includes('signal_type:"busy"'));
+  assert.ok(handler.includes('recipient_id:signal.sender_id'));
+  assert.ok(!handler.includes("vanlucCall=busy"),
+    "Responder ocupado no debe sobrescribir ni borrar el estado de la llamada en curso");
+});

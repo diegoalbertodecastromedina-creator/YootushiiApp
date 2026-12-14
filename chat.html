@@ -155,6 +155,29 @@ body{font-family:Inter,"Aptos","Segoe UI",Roboto,Arial,sans-serif;letter-spacing
 .vanluc-call-overlay.video-expanded .vanluc-call-incoming{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));z-index:4}
 .vanluc-call-expand{border:1px solid #F2A90055;background:#0b2942;color:#F2A900}
 .vanluc-call-overlay.video-expanded .vanluc-call-expand{background:#F2A900;color:#071b2d}
+/* Videollamada: el contacto ocupa el escenario; la cámara propia es una miniatura táctil. */
+.vanluc-call-overlay .vanluc-call-top{position:relative;z-index:8;min-height:46px}
+.vanluc-call-top-actions{display:flex;align-items:center;gap:8px}
+.vanluc-call-top-actions button{width:38px;height:38px;display:grid;place-items:center;border:1px solid #F2A90055;border-radius:50%;background:#ffffff12;color:#FAF3E3;font-size:17px}
+.vanluc-call-top-actions .is-off{opacity:.55;background:#D94E3440}
+.vanluc-call-controls{display:none!important}
+.vanluc-call-overlay.video-expanded .vanluc-call-controls{display:none!important}
+.vanluc-call-stage{position:relative;min-height:0}
+.vanluc-call-videos{height:100%;min-height:0;max-height:none;width:100%;border:0;border-radius:0;background:#071b2d;box-shadow:none}
+.vanluc-call-videos #vanlucRemoteVideo{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;background:#071b2d}
+.vanluc-call-videos #vanlucLocalVideo{position:absolute;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:3;width:clamp(94px,26vw,138px);height:clamp(132px,25vh,184px);border:2px solid #F2A900;border-radius:14px;object-fit:cover;background:#102d45;box-shadow:0 6px 22px #0009;cursor:pointer;touch-action:manipulation}
+.vanluc-call-videos.local-large #vanlucRemoteVideo{position:absolute;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));left:auto;top:auto;z-index:3;width:clamp(94px,26vw,138px);height:clamp(132px,25vh,184px);border:2px solid #F2A900;border-radius:14px}
+.vanluc-call-videos.local-large #vanlucLocalVideo{inset:0;z-index:1;width:100%;height:100%;border:0;border-radius:0;max-width:none;max-height:none}
+.vanluc-call-videos .vanluc-video-hint{display:none!important}
+.vanluc-call-overlay.video-expanded .vanluc-call-stage{position:relative;inset:auto;display:flex;flex:1;min-height:0}
+.vanluc-call-overlay.video-expanded .vanluc-call-videos{position:relative;inset:auto;flex:1;min-height:0}
+.vanluc-call-overlay.video-expanded .vanluc-call-top{position:relative;top:auto;left:auto;right:auto;pointer-events:auto}
+.vanluc-call-overlay.video-expanded .vanluc-call-incoming{position:relative;left:auto;right:auto;bottom:auto}
+.vanluc-call-remote-placeholder{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at center,#123e5e,#071b2d 70%);color:#FAF3E3}
+.vanluc-call-remote-placeholder img{width:116px;height:116px;border:2px solid #F2A900;border-radius:50%;object-fit:cover}
+.vanluc-call-remote-placeholder strong{font-size:16px}
+@media(orientation:landscape){.vanluc-call-videos #vanlucLocalVideo,.vanluc-call-videos.local-large #vanlucRemoteVideo{width:clamp(100px,19vw,150px);height:clamp(82px,25vh,128px)}}
+
 @media(orientation:landscape) and (max-height:600px){
  .vanluc-call-overlay:not(.video-expanded){gap:6px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
  .vanluc-call-overlay:not(.video-expanded) .vanluc-call-stage{min-height:0}

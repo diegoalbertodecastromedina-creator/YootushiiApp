@@ -369,3 +369,21 @@ test("chat conversation restores the right textile border and keeps message/call
   }
   assert.ok(page.includes("#chatSection.chat-in-conversation .chat-compose .chat-inline-tool{display:grid!important"));
 });
+
+
+test("chat shell stays centered and does not overflow horizontally on narrow screens", () => {
+  assert.ok(html.includes(".yoo-main{width:100%;max-width:760px;margin-left:auto!important;margin-right:auto!important}"));
+  assert.ok(html.includes("#chatSection.chat-in-conversation .chat-shell{width:100%!important;max-width:760px!important;margin-left:auto!important;margin-right:auto!important}"));
+  assert.ok(html.includes("@media(max-width:760px)"));
+  assert.ok(html.includes("overflow-x:hidden"));
+});
+
+test("auth page does not jump to chat during delayed initial session lookup", () => {
+  const authPage = fs.readFileSync("auth.html", "utf8");
+  const authBootstrap = fs.readFileSync("auth-bootstrap.js", "utf8");
+  assert.ok(authPage.includes("display:flex;align-items:flex-start"));
+  assert.ok(authPage.includes('id="continueToChat"'));
+  assert.ok(authBootstrap.includes('if(event==="INITIAL_SESSION")'));
+  assert.ok(authBootstrap.includes('$("continueToChat").hidden=false'));
+  assert.ok(authBootstrap.includes('window.location.replace("chat.html")'));
+});

@@ -1,5 +1,4 @@
 {
-  "app_name": "YootushiiApp",
   "welcome_title": "Antaa anain sünain YootushiiApp",
   "welcome_subtitle": "Wapütchi, wakuaippa",
   "tabs": {
@@ -96,9 +95,8 @@
     "done": "Aja'ttüsü",
     "loading": "Achajawaa..."
   },
-  "_notice": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español. Catálogo provisional elaborado con materiales aportados; las variantes lingüísticas deben validarse con hablantes competentes antes de considerarse definitivas.",
+  "_notice": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español. Conservar literalmente las variantes aportadas y validar con hablantes competentes.",
   "menu": {
-    "language_note": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español.",
     "privacy": "Anajawaa pütchi",
     "account": "Takuaippa",
     "notifications": "Pütchi antüsü",
@@ -111,27 +109,10 @@
     "updates": "Kasachiki",
     "updates_title": "Kasachiki",
     "enable_notifications": "Pütchi antüsü",
-    "security": "Aa'inmajaa"
+    "security": "Aa'inmajaa",
+    "language_note": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español. Conservar literalmente las variantes aportadas y validar con hablantes competentes."
   },
-  "home": {
-    "nav_community": "La comunidad",
-    "nav_essence": "Nuestra esencia",
-    "eyebrow": "DESDE LA GUAJIRA · PARA EL MUNDO",
-    "trust": "Tu espacio. Tu voz. Tu comunidad.",
-    "brand_tag": "NUESTRA PALABRA, NUESTRA CONEXIÓN",
-    "section_label": "UN LUGAR PARA ENCONTRARNOS",
-    "section_title": "La comunidad empieza con una conversación.",
-    "feature_chat_title": "Mensajería personal",
-    "feature_chat_text": "Conversa de forma privada con otras personas de la comunidad.",
-    "feature_calls_title": "Voz y video",
-    "feature_calls_text": "Una experiencia pensada para acercarnos, incluso a la distancia.",
-    "feature_identity_title": "Una identidad propia",
-    "feature_identity_text": "Una plataforma con raíces guajiras y una mirada abierta al mundo.",
-    "footer": "YOOTUSHIIAPP · HECHA DESDE LA GUAJIRA, CON RESPETO POR NUESTRA IDENTIDAD."
-  },
-  "welcome_description": "Un espacio para encontrarnos, conversar y compartir. Una comunidad digital con identidad propia, nacida en La Guajira.",
-  "welcome_enter": "ENTRAR A YOOTUSHII",
-  "welcome_discover": "DESCUBRIR LA COMUNIDAD",
+  "home": {},
   "welcome": {
     "title": "Antaa anain sünain YootushiiApp",
     "subtitle": "Wapütchi, wakuaippa",

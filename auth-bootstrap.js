@@ -53,6 +53,7 @@ function friendly(error){
  if(/invalid login credentials/i.test(msg))return tr("auth.messages.invalid_credentials");
  if(/user already registered/i.test(msg))return tr("auth.messages.already_registered");
  if(/rate limit/i.test(msg))return tr("auth.messages.rate_limit");
+ if(/signups? not allowed for otp|signup.*disabled|new users.*disabled/i.test(msg))return "El registro de cuentas nuevas por SMS está desactivado en el servicio de autenticación. Para crear tu cuenta ahora, cambia a «Entrar con correo» y selecciona «Crear cuenta». El acceso por SMS queda disponible para cuentas ya registradas.";
  if(/sms|phone provider|provider.*disabled|not configured/i.test(msg))return tr("auth.messages.sms_unavailable");
  return msg;
 }

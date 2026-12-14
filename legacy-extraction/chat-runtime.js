@@ -336,7 +336,7 @@
           if(peer.error || peer.data!==signal.sender_id)return;
           const profile=await vanlucGetPeerProfile(signal.sender_id);
           const incomingName=profile.display_name||"Contacto Yootushii";
-          if(document.getElementById("callsScreen")&&!document.getElementById("callsScreen").hidden){document.getElementById("chatTabButton")?.click();}
+          if(document.getElementById("chatSection")?.hidden){document.getElementById("chatTabButton")?.click();}
           await chatOpenConversation(signal.conversation_id,incomingName);
           vanlucCall={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id,peerName:incomingName,peerAvatarUrl:profile.avatar_url||"",mode:(signal.payload&&signal.payload.mode)==="video"?"video":"audio",incomingOffer:signal.payload&&signal.payload.description};
           vanlucCallBusy=true;

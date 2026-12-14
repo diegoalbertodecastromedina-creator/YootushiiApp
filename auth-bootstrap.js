@@ -18,6 +18,8 @@ function inform(text,error=false){notice.textContent=text;notice.classList.toggl
 function clearNotice(){notice.textContent="";notice.classList.remove("show","error");}
 function setMode(mode){
  currentMode=mode;clearNotice();
+ $("continueToChat").hidden=true;
+ $("logout").hidden=true;
  formIds.forEach(id=>$(id).hidden=id!==mode);
  const titles={login:tr("auth.modes.login.title"),signup:tr("auth.modes.signup.title"),reset:tr("auth.modes.reset.title"),update:tr("auth.modes.update.title"),phoneLogin:tr("auth.modes.phoneLogin.title"),phoneSignup:tr("auth.modes.phoneSignup.title"),otpVerify:tr("auth.modes.otpVerify.title")};
  const intros={login:tr("auth.modes.login.intro"),signup:tr("auth.modes.signup.intro"),reset:tr("auth.modes.reset.intro"),update:tr("auth.modes.update.intro"),phoneLogin:tr("auth.modes.phoneLogin.intro"),phoneSignup:tr("auth.modes.phoneSignup.intro"),otpVerify:tr("auth.modes.otpVerify.intro")+" "+pendingPhone+"."};
@@ -32,7 +34,19 @@ function setMode(mode){
 }
 function sessionChanged(session,event){
  if(event==="PASSWORD_RECOVERY"){setMode("update");return;}
- if(session?.user){window.location.replace("chat.html");}
+ if(session?.user){
+  if(event==="INITIAL_SESSION"){
+   formIds.forEach(id=>$(id).hidden=true);
+   $("phoneMode").hidden=true;$("emailMode").hidden=true;
+   $("mode").hidden=true;$("forgot").hidden=true;
+   $("title").textContent="Ya tienes una sesión iniciada";
+   $("intro").textContent="Puedes continuar a tus conversaciones o cerrar esta sesión para registrar otra cuenta.";
+   $("continueToChat").hidden=false;$("logout").hidden=false;
+   inform("Tu cuenta ya está abierta en este dispositivo.");
+   return;
+  }
+  window.location.replace("chat.html");
+ }
 }
 function friendly(error){
  const msg=String(error?.message||tr("auth.messages.generic_error"));
@@ -55,7 +69,8 @@ $("mode").addEventListener("click",()=>setMode(currentMode==="signup"||currentMo
 $("forgot").addEventListener("click",()=>setMode("reset"));
 $("phoneMode").addEventListener("click",()=>setMode("phoneLogin"));
 $("emailMode").addEventListener("click",()=>setMode("login"));
-$("logout").addEventListener("click",()=>run(async()=>{await auth.signOut();$("logout").hidden=true;setMode("phoneLogin");inform(tr("auth.messages.session_closed"));}));
+$("continueToChat").addEventListener("click",()=>{window.location.href="chat.html";});
+$("logout").addEventListener("click",()=>run(async()=>{await auth.signOut();$("logout").hidden=true;$("continueToChat").hidden=true;setMode("phoneLogin");inform(tr("auth.messages.session_closed"));}));
 async function boot(){
  if(!config?.url||!config?.publishableKey||!adapterFactory?.create||!phoneFactory?.create)throw new Error("Falta la configuración pública o los adaptadores de acceso.");
  const supabase=createClient(config.url,config.publishableKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,flowType:"pkce"}});

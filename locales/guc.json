@@ -1,7 +1,7 @@
 {
   "app_name": "YootushiiApp",
   "welcome_title": "Antaa anain sünain YootushiiApp",
-  "welcome_subtitle": "Wapütchi, wakua'ipa",
+  "welcome_subtitle": "Wapütchi, wakuaippa",
   "tabs": {
     "chats": "Yootoo",
     "groups": "Outkajawaa",
@@ -131,5 +131,55 @@
   },
   "welcome_description": "Un espacio para encontrarnos, conversar y compartir. Una comunidad digital con identidad propia, nacida en La Guajira.",
   "welcome_enter": "ENTRAR A YOOTUSHII",
-  "welcome_discover": "DESCUBRIR LA COMUNIDAD"
+  "welcome_discover": "DESCUBRIR LA COMUNIDAD",
+  "welcome": {
+    "title": "Antaa anain sünain YootushiiApp",
+    "subtitle": "Wapütchi, wakuaippa",
+    "agree_and_continue": "Anasü, o'unaa",
+    "terms": "Pütchi akuaippa"
+  },
+  "auth": {
+    "enter_phone": "Ashajaa pünuumerotse",
+    "verify_code": "Ashajaa pütchi e'raajia",
+    "resend_code": "Alu'ujawaa waneejatü",
+    "invalid_code": "Nnojoishi anain pütchi e'raajia",
+    "phone_label": "Ashajaa pünuumerotse",
+    "otp_label": "Ashajaa pütchi e'raajia",
+    "resend": "Alu'ujawaa waneejatü",
+    "messages": {
+      "invalid_code": "Nnojoishi anain pütchi e'raajia"
+    }
+  },
+  "labels": {
+    "contacts": "Wayuukana",
+    "chats": "Yootoo",
+    "groups": "Outkajawaa",
+    "calls": "Aashajawaa",
+    "updates": "Kasachiki",
+    "search": "Achajawaa...",
+    "write_message": "Ashajaa pütchi..."
+  },
+  "chat_ui": {
+    "camera": "Ayaawajia",
+    "open_camera": "Ayaawajia"
+  },
+  "chat_runtime": {
+    "send_message": "Alu'ujawaa",
+    "record_voice": "Atüjaa pütchi...",
+    "voice_note_label": "Pütchi e'raajia"
+  },
+  "composer": {
+    "gallery": "Ayaakuwaa",
+    "camera": "Ayaawajia",
+    "audio": "Pütchi aashajaalaa",
+    "document": "Karaloukta",
+    "location": "Eere taya",
+    "contact": "Wayuu"
+  },
+  "calls": {
+    "video_call": "Aashajawaa e'raajia",
+    "audio_call": "Aashajawaa",
+    "end": "Aja'ttaa aashajawaa",
+    "incoming": "Aashajawaa antüsü"
+  }
 }

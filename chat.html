@@ -164,8 +164,8 @@ body{font-family:Inter,"Aptos","Segoe UI",Roboto,Arial,sans-serif;letter-spacing
 @media(max-width:420px){.yoo-calls-screen{padding:24px 6px 100px}.yoo-calls-card{padding:18px}.yoo-calls-actions{gap:8px}}
 .yoo-wayuu-notice{max-width:980px;margin:8px auto;padding:9px 14px;border:1px solid #F2A90044;border-radius:12px;background:#F2A90012;color:#F6D99A;font-size:11px;line-height:1.5}.yoo-wayuu-notice[hidden]{display:none!important}
 
-/* Cenefa lateral geométrica inspirada en el módulo compartido por el usuario.
-   Se dibuja con CSS/SVG porque la app es HTML/CSS/JS, no Jetpack Compose. */
+/* Cenefa lateral basada en el vector aportado: módulo rojo 100x120,
+   huecos realmente transparentes y líneas de entramado. */
 #chatSection .chat-conversation{
   position:relative!important;
   isolation:isolate;
@@ -182,11 +182,10 @@ body{font-family:Inter,"Aptos","Segoe UI",Roboto,Arial,sans-serif;letter-spacing
   bottom:8px;
   width:14px;
   pointer-events:none;
-  opacity:.92;
-  background-color:rgba(217,78,52,.08);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='34' viewBox='0 0 28 34'%3E%3Cpath d='M14 1 L25 7 L25 13 L20 17 L25 21 L25 27 L14 33 L3 27 L3 21 L8 17 L3 13 L3 7 Z' fill='%23D94E34' stroke='%23F2A900' stroke-width='1'/%3E%3Cpath d='M14 6 L19 10 L16 14 L12 14 L9 10 Z' fill='%230B1D2C' stroke='%231A1A1A' stroke-width='.8'/%3E%3Cpath d='M12 20 L16 20 L19 24 L14 28 L9 24 Z' fill='%230B1D2C' stroke='%231A1A1A' stroke-width='.8'/%3E%3C/svg%3E");
+  opacity:.94;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='44' viewBox='0 0 100 120'%3E%3Cpath d='M50 0 L90 20 L90 45 L72 60 L90 75 L90 100 L50 120 L10 100 L10 75 L28 60 L10 45 L10 20 Z' fill='%23D32F2F' stroke='%231A1A1A' stroke-width='2.5'/%3E%3Cpath d='M50 18 L68 32 L58 48 L42 48 L32 32 Z' fill='none' stroke='%231A1A1A' stroke-width='2'/%3E%3Cpath d='M42 72 L58 72 L68 88 L50 102 L32 88 Z' fill='none' stroke='%231A1A1A' stroke-width='2'/%3E%3Cpath d='M50 0 L50 18 M50 102 L50 120 M10 45 L32 32 M90 45 L68 32 M10 75 L32 88 M90 75 L68 88' fill='none' stroke='%231A1A1A' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat:repeat-y;
-  background-size:14px 34px;
+  background-size:14px 17px;
 }
 #chatSection .chat-conversation::before{left:3px}
 #chatSection .chat-conversation::after{right:3px}
@@ -197,14 +196,14 @@ body{font-family:Inter,"Aptos","Segoe UI",Roboto,Arial,sans-serif;letter-spacing
 @media(min-width:761px){
   #chatSection .chat-conversation{padding-left:27px!important;padding-right:27px!important}
   #chatSection .chat-conversation::before,
-  #chatSection .chat-conversation::after{width:18px;background-size:18px 34px;top:62px}
+  #chatSection .chat-conversation::after{width:18px;background-size:18px 22px;top:62px}
   #chatSection .chat-conversation::before{left:4px}
   #chatSection .chat-conversation::after{right:4px}
 }
 @media(max-width:360px){
   #chatSection .chat-conversation{padding-left:19px!important;padding-right:19px!important}
   #chatSection .chat-conversation::before,
-  #chatSection .chat-conversation::after{width:11px;background-size:11px 30px}
+  #chatSection .chat-conversation::after{width:11px;background-size:11px 13.2px}
 }
 
 </style><link rel="icon" href="logo.svg" type="image/svg+xml">

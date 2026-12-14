@@ -221,6 +221,7 @@
       let vanlucCallChannel = null;
       let vanlucCall = null;
       let vanlucPendingCandidates = [];
+      let vanlucEarlyIceSignals = new Map();
       let vanlucOutgoingCandidates = [];
       let vanlucIceReady = false;
       let vanlucCallBusy = false;
@@ -424,6 +425,15 @@
       }
       async function vanlucHandleSignal(signal) {
         if(!signal || !currentSession || signal.recipient_id!==currentSession.user.id)return;
+        // ICE can arrive while the offer handler is still awaiting the peer/profile.
+        // Keep those candidates by call id instead of dropping them before vanlucCall exists.
+        if(signal.signal_type==="ice" && (!vanlucCall || signal.call_id!==vanlucCall.id)){
+          const early=vanlucEarlyIceSignals.get(signal.call_id)||[];
+          if(early.length<64)early.push(signal.payload);
+          vanlucEarlyIceSignals.set(signal.call_id,early);
+          while(vanlucEarlyIceSignals.size>8)vanlucEarlyIceSignals.delete(vanlucEarlyIceSignals.keys().next().value);
+          return;
+        }
         if(signal.signal_type==="offer"){
           if(vanlucCallBusy || vanlucCall){
             const busy={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id};
@@ -439,6 +449,8 @@
           if(document.getElementById("chatSection")?.hidden){document.getElementById("chatTabButton")?.click();}
           await chatOpenConversation(signal.conversation_id,incomingName);
           vanlucCall={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id,peerName:incomingName,peerAvatarUrl:profile.avatar_url||"",mode:(signal.payload&&signal.payload.mode)==="video"?"video":"audio",incomingOffer:signal.payload&&signal.payload.description};
+          vanlucPendingCandidates=vanlucEarlyIceSignals.get(signal.call_id)||[];
+          vanlucEarlyIceSignals.delete(signal.call_id);
           vanlucCallBusy=true;
           vanlucCallShow(vanlucCall.peerName,vanlucCall.mode,chatTranslate("calls.incoming","Te están llamando por YootushiiApp."),true,vanlucCall.peerAvatarUrl);
           return;
@@ -538,7 +550,7 @@
       async function vanlucEndCall(notifyPeer) {
         vanlucStopRingback();
         const call=vanlucCall;
-        vanlucCall=null;vanlucCallBusy=false;vanlucPendingCandidates=[];vanlucOutgoingCandidates=[];vanlucIceReady=false;
+        vanlucCall=null;vanlucCallBusy=false;vanlucPendingCandidates=[];vanlucEarlyIceSignals.clear();vanlucOutgoingCandidates=[];vanlucIceReady=false;
         if(call && notifyPeer && currentSession){
           vanlucCall={id:call.id,conversationId:call.conversationId,peerId:call.peerId};
           try{await vanlucSendSignal("hangup",{});}catch(error){console.warn(error);}
@@ -577,7 +589,7 @@
         modal.innerHTML=`<div style="width:min(100%,390px);max-height:92dvh;overflow:auto;padding:18px;border:1px solid #287ac0;border-radius:18px;background:linear-gradient(145deg,#122943,#07111f);color:#fff;box-shadow:0 18px 50px #000b">
         <h3 style="margin:0 0 5px;color:#F2A900">${tr("room.title","ESTILO DE TU CHAT")}</h3><p style="margin:0 0 14px;color:#a9c9e9;font-size:12px">${tr("room.description","Personaliza tu sala con los colores de YootushiiApp.")}</p>
         <label style="display:block;margin:12px 0 7px;font-weight:800">${tr("room.wallpaper_label","DISEÑO DEL FONDO")}</label>
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px" id="vanlucWallpaperChoices"><button type="button" data-wall="signature" class="vl-wall-choice">${tr("room.wall_terracotta","✦ Terracota")}</button><button type="button" data-wall="soundwave" class="vl-wall-choice">${tr("room.wall_dunes","〰 Dunas")}</button><button type="button" data-wall="aurora" class="vl-wall-choice">${tr("room.wall_sun","☀ Sol guajiro")}</button><button type="button" data-wall="orbit" class="vl-wall-choice">${tr("room.wall_caribbean","≈ Mar Caribe")}</button></div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px" id="vanlucWallpaperChoices"><button type="button" data-wall="signature" class="vl-wall-choice">${tr("room.wall_terracotta","✦ Terracota")}</button><button type="button" data-wall="soundwave" class="vl-wall-choice">${tr("room.wall_dunes","〰 Dunas")}</button><button type="button" data-wall="aurora" class="vl-wall-choice">${tr("room.wall_sun","☀ Sol guajiro")}</button><button type="button" data-wall="guajira" class="vl-wall-choice">${tr("room.wall_guajira","🌵 Paisaje de La Guajira")}</button><button type="button" data-wall="orbit" class="vl-wall-choice">${tr("room.wall_caribbean","≈ Mar Caribe")}</button></div>
         <label style="display:block;margin:14px 0 7px;font-weight:800">${tr("room.color_label","COLOR DEL DISEÑO")}</label>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px" id="vanlucRoomColors">
         <button type="button" class="vl-room-color" data-bg="#0b1d2c" data-accent="#F2A900" aria-label="${tr("room.color_black_yellow","Negro y amarillo")}" style="background:linear-gradient(135deg,#0b1d2c 50%,#F2A900 50%)"></button><button type="button" class="vl-room-color" data-bg="#10243a" data-accent="#0F4C81" aria-label="${tr("room.color_blue","Azul eléctrico")}" style="background:linear-gradient(135deg,#10243a 50%,#0F4C81 50%)"></button><button type="button" class="vl-room-color" data-bg="#24152f" data-accent="#c69aff" aria-label="${tr("room.color_violet","Violeta")}" style="background:linear-gradient(135deg,#24152f 50%,#c69aff 50%)"></button><button type="button" class="vl-room-color" data-bg="#202020" data-accent="#f4f4f4" aria-label="${tr("room.color_graphite","Grafito")}" style="background:linear-gradient(135deg,#202020 50%,#f4f4f4 50%)"></button><button type="button" class="vl-room-color" data-bg="#183027" data-accent="#71d6a2" aria-label="${tr("room.color_green","Verde profundo")}" style="background:linear-gradient(135deg,#183027 50%,#71d6a2 50%)"></button><button type="button" class="vl-room-color" data-bg="#321b19" data-accent="#D94E34" aria-label="${tr("room.color_copper","Cobre")}" style="background:linear-gradient(135deg,#321b19 50%,#D94E34 50%)"></button><button type="button" class="vl-room-color" data-bg="#20213b" data-accent="#9daaff" aria-label="${tr("room.color_indigo","Índigo")}" style="background:linear-gradient(135deg,#20213b 50%,#9daaff 50%)"></button><button type="button" class="vl-room-color" data-bg="#30251a" data-accent="#f3c77b" aria-label="${tr("room.color_amber","Ámbar")}" style="background:linear-gradient(135deg,#30251a 50%,#f3c77b 50%)"></div>
@@ -602,12 +614,12 @@
         menu = document.createElement("section");
         menu.id = "vanlucChatMoreMenu";
         menu.setAttribute("role","dialog");
+        const tr=(key,fallback)=>window.YootushiiI18n?.t(key)||fallback;
         menu.setAttribute("aria-label",tr("menu.accessibility_label","Opciones de YootushiiApp"));
-        menu.style.cssText = "position:fixed;z-index:950;top:calc(66px + env(safe-area-inset-top));right:10px;width:min( min(340px, calc(100vw - 20px)), 340px);max-height:calc(100dvh - 92px);overflow:auto;padding:14px;border:1px solid rgba(242,169,0,.42);border-radius:20px;background:linear-gradient(155deg,#12314B,#071827 78%);box-shadow:0 18px 54px #000c;color:#FAF3E3";
+        menu.style.cssText = "position:fixed;z-index:950;top:calc(66px + env(safe-area-inset-top));right:10px;width:min(340px, calc(100vw - 20px));max-height:calc(100dvh - 92px);overflow:auto;padding:14px;border:1px solid rgba(242,169,0,.42);border-radius:20px;background:linear-gradient(155deg,#12314B,#071827 78%);box-shadow:0 18px 54px #000c;color:#FAF3E3";
         const style=document.createElement("style");
         style.textContent="#vanlucChatMoreMenu .yoo-menu-eyebrow{display:block;color:#F2A900;font-size:10px;font-weight:900;letter-spacing:2px;margin:2px 0 8px}#vanlucChatMoreMenu .yoo-menu-title{font-size:18px;font-weight:900;margin:0 0 12px}#vanlucChatMoreMenu .yoo-menu-list{display:grid;gap:7px}#vanlucChatMoreMenu .yoo-menu-icon svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#vanlucChatMoreMenu button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff09;color:#FAF3E3;font:inherit;font-size:13px;font-weight:750}#vanlucChatMoreMenu button:active{background:#D94E3433}#vanlucChatMoreMenu button .yoo-menu-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:50%;background:#F2A90018;color:#F2A900}#vanlucChatMoreMenu button .yoo-menu-copy{display:grid;gap:2px}#vanlucChatMoreMenu button small{font-size:10px;font-weight:500;color:#a9c0cf}#vanlucChatMoreMenu .yoo-menu-back{margin-bottom:12px;border-color:#F2A90035;color:#F2A900}#vanlucChatMoreMenu .yoo-menu-foot{margin:12px 2px 0;color:#8fa9b9;font-size:10px;line-height:1.5}";
         menu.appendChild(style);
-        const tr=(key,fallback)=>window.YootushiiI18n?.t(key)||fallback;
         const menuIconPaths={
           "☰":'<path d="M4 5.5h16v11H9l-5 3z"/><path d="M8 9h8M8 13h5"/>',
           "◈":'<path d="M12 3 20 7v5c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V7z"/><path d="m9 12 2 2 4-4"/>',

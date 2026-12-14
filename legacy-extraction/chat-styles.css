@@ -121,7 +121,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 .chat-head-actions .chat-call-button.video{background:linear-gradient(135deg,#8ee0ff 0%,#159cff 45%,#0751b4 100%);border-color:#9ce6ff;color:#04101e;box-shadow:0 0 0 1px #168cff33,0 5px 18px #168cff55,inset 0 1px #ffffff88}
 .chat-head-actions .chat-call-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chat-head-actions .chat-call-button:active{transform:scale(.92);filter:brightness(1.25);box-shadow:0 0 24px currentColor}
-#chatSection.chat-in-conversation .chat-media-tools{display:none!important}
+
 #chatSection.chat-in-conversation .chat-compose{display:flex;align-items:center;gap:7px;padding:8px 9px;border:1px solid rgba(255,255,255,.10);border-radius:28px;background:rgba(19,29,32,.96);box-shadow:0 5px 22px #0005}
 #chatSection.chat-in-conversation .chat-compose input{background:transparent;border:0;outline:0;box-shadow:none;padding:10px 3px;min-width:0;font-size:16px}
 #chatSection.chat-in-conversation .chat-compose button.chat-inline-tool{flex:0 0 34px;min-width:34px;width:34px;height:38px;padding:0;border-radius:50%;background:transparent;color:#aab4b8;font-size:25px;font-weight:400}

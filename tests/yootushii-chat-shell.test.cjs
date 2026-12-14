@@ -325,3 +325,26 @@ test("group conversation helper opens only with an identified group and closes l
   assert.equal(list.hidden, false);
   assert.equal(conversation.hidden, true);
 });
+
+
+test("A'yatawaa is integrated as a separate localized main tab", () => {
+  assert.ok(html.includes('id="ayatawaaTabButton"'));
+  assert.ok(html.includes('id="ayatawaaScreen"'));
+  assert.ok(bootstrap.includes("showAyatawaaTab"));
+  assert.ok(bootstrap.includes('ayatawaaTabButton?.addEventListener("click", showAyatawaaTab)'));
+  assert.ok(fs.existsSync("ayatawaa.js"));
+  assert.ok(fs.readFileSync("ayatawaa.js","utf8").includes("Molokonoutayaa"));
+  for (const locale of ["es","en","ar"]) {
+    const catalog=JSON.parse(fs.readFileSync("locales/"+locale+".json","utf8"));
+    assert.ok(catalog.tabs.ayatawaa);
+    assert.ok(catalog.ayatawaa_screen.review_notice);
+  }
+});
+test("voice recordings require preview confirmation before upload", () => {
+  assert.ok(html.includes('id="chatVoicePreviewPlayer"'));
+  assert.ok(html.includes('id="chatSendVoicePreviewButton"'));
+  assert.ok(html.includes('id="chatCancelVoicePreviewButton"'));
+  assert.ok(runtime.includes("chatPendingVoiceFile=new File"));
+  assert.ok(runtime.includes("const sent=await chatUploadMedia(chatPendingVoiceFile"));
+  assert.ok(!runtime.includes('await chatUploadMedia(file,"audio","Nota de voz");'));
+});

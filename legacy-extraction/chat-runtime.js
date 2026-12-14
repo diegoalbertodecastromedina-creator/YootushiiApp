@@ -211,28 +211,19 @@
         let root=document.getElementById("vanlucCallOverlay");
         if(root)return root;
         root=document.createElement("div");root.id="vanlucCallOverlay";root.className="vanluc-call-overlay";
-        root.innerHTML='<div class="vanluc-call-top"><b>YOOTUSHII <span>CONNECT</span></b><span id="vanlucCallMode">'+chatTranslate("calls.call_label","LLAMADA")+'</span></div><div class="vanluc-call-stage"><div id="vanlucCallAvatar" class="vanluc-call-avatar">V</div><h2 id="vanlucCallName">Usuario Yootushii</h2><p id="vanlucCallStatus">Conectando…</p><div id="vanlucCallVideos" class="vanluc-call-videos"><video id="vanlucRemoteVideo" autoplay playsinline></video><video id="vanlucLocalVideo" autoplay muted playsinline></video><span class="vanluc-video-hint">'+chatTranslate("calls.video_hint","Toca una ventana para ampliarla")+'</span></div></div><div id="vanlucCallIncomingActions" class="vanluc-call-incoming"><button id="vanlucCallAccept" type="button">✓ '+chatTranslate("calls.accept","ACEPTAR")+'</button><button id="vanlucCallReject" type="button">✕ '+chatTranslate("calls.reject","RECHAZAR")+'</button></div><div class="vanluc-call-controls"><button id="vanlucCallMute" class="vanluc-call-control" type="button"><span>🎙</span><small>'+chatTranslate("calls.mute","Silenciar")+'</small></button><button id="vanlucCallCamera" class="vanluc-call-control" type="button"><span>▣</span><small>'+chatTranslate("calls.camera","Cámara")+'</small></button><button id="vanlucCallSwitchCamera" class="vanluc-call-control" type="button"><span>↻</span><small>'+chatTranslate("calls.switch_camera","Girar")+'</small></button><button id="vanlucCallExpand" class="vanluc-call-control vanluc-call-expand" type="button" aria-label="Ampliar videollamada" aria-pressed="false"><span>⛶</span><small>Ampliar</small></button><button id="vanlucCallHangup" class="vanluc-call-end" type="button"><span>☎</span><small>'+chatTranslate("calls.end","Finalizar")+'</small></button></div>';
+        root.innerHTML='<div class="vanluc-call-top"><b>YOOTUSHII <span>CONNECT</span></b><span id="vanlucCallMode">'+chatTranslate("calls.call_label","LLAMADA")+'</span><div class="vanluc-call-top-actions"><button id="vanlucCallMuteTop" type="button" aria-label="Silenciar micrófono" title="Micrófono">🎙</button><button id="vanlucCallCameraTop" type="button" aria-label="Apagar cámara" title="Cámara">▣</button><button id="vanlucCallSwitchTop" type="button" aria-label="Cambiar cámara" title="Cambiar cámara">↻</button><button id="vanlucCallSpeakerTop" type="button" aria-label="Altavoz" title="Audio">🔊</button><button id="vanlucCallHangupTop" type="button" aria-label="Colgar" title="Colgar">✕</button></div></div><div class="vanluc-call-stage"><h2 id="vanlucCallName">Usuario Yootushii</h2><p id="vanlucCallStatus">Conectando…</p><div id="vanlucCallVideos" class="vanluc-call-videos"><div id="vanlucRemotePlaceholder" class="vanluc-call-remote-placeholder"><div id="vanlucRemoteAvatar"></div><strong id="vanlucRemotePlaceholderName">Contacto</strong></div><video id="vanlucRemoteVideo" autoplay playsinline></video><video id="vanlucLocalVideo" autoplay muted playsinline></video></div></div><div id="vanlucCallIncomingActions" class="vanluc-call-incoming"><button id="vanlucCallAccept" type="button">✓ '+chatTranslate("calls.accept","ACEPTAR")+'</button><button id="vanlucCallReject" type="button">✕ '+chatTranslate("calls.reject","RECHAZAR")+'</button></div>';
         document.body.appendChild(root);
-        root.querySelector("#vanlucCallHangup").addEventListener("click",()=>vanlucEndCall(true));
-        root.querySelector("#vanlucCallMute").addEventListener("click",function(){
-          if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getAudioTracks();if(!tracks.length)return;
-          const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);this.querySelector("small").textContent=enabled?chatTranslate("calls.mute","Silenciar"):chatTranslate("calls.microphone_off","Micrófono off");
-        });
-        root.querySelector("#vanlucCallCamera").addEventListener("click",function(){
-          if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getVideoTracks();if(!tracks.length)return;
-          const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);this.querySelector("small").textContent=enabled?chatTranslate("calls.camera","Cámara"):chatTranslate("calls.camera_off","Cámara off");
-        });
-        root.querySelector("#vanlucCallSwitchCamera").addEventListener("click",vanlucSwitchCamera);
+        root.querySelector("#vanlucCallHangupTop").addEventListener("click",()=>vanlucEndCall(true));
+        root.querySelector("#vanlucCallMuteTop").addEventListener("click",function(){if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getAudioTracks();if(!tracks.length)return;const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);});
+        root.querySelector("#vanlucCallCameraTop").addEventListener("click",function(){if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getVideoTracks();if(!tracks.length)return;const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);});
+        root.querySelector("#vanlucCallSwitchTop").addEventListener("click",vanlucSwitchCamera);
+        root.querySelector("#vanlucCallSpeakerTop").addEventListener("click",function(){const video=document.getElementById("vanlucRemoteVideo");if(!video)return;video.muted=!video.muted;this.classList.toggle("is-off",video.muted);});
+
         root.querySelector("#vanlucCallAccept").addEventListener("click",vanlucAcceptIncoming);
         root.querySelector("#vanlucCallReject").addEventListener("click",vanlucRejectIncoming);
-        root.querySelector("#vanlucCallExpand").addEventListener("click",function(){
-          const expanded=root.classList.toggle("video-expanded");this.setAttribute("aria-pressed",String(expanded));
-          this.querySelector("small").textContent=expanded?"Reducir":"Ampliar";
-          if(expanded&&root.requestFullscreen)root.requestFullscreen().catch(()=>{});
-          else if(!expanded&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
-        });
-        root.querySelector("#vanlucRemoteVideo").addEventListener("click",function(){const stage=document.getElementById("vanlucCallVideos");if(stage)stage.classList.remove("local-large");const button=document.getElementById("vanlucCallExpand");if(button&&!root.classList.contains("video-expanded"))button.click();});
-        root.querySelector("#vanlucLocalVideo").addEventListener("click",function(){const stage=document.getElementById("vanlucCallVideos");if(stage)stage.classList.add("local-large");const button=document.getElementById("vanlucCallExpand");if(button&&!root.classList.contains("video-expanded"))button.click();});
+        const stage=root.querySelector("#vanlucCallVideos");
+        root.querySelector("#vanlucLocalVideo").addEventListener("click",function(){stage.classList.toggle("local-large");});
+        root.querySelector("#vanlucRemoteVideo").addEventListener("click",function(){stage.classList.remove("local-large");});
         return root;
       }
       function vanlucSwapVideoViews(){const stage=document.getElementById("vanlucCallVideos");if(stage)stage.classList.toggle("local-large");}
@@ -258,21 +249,19 @@
         const root=vanlucCallOverlay();root.style.display="flex";root.classList.toggle("audio-only",mode!=="video");
         root.querySelector("#vanlucCallName").textContent=name||chatTranslate("calls.default_contact","Usuario Yootushii");
         root.querySelector("#vanlucCallMode").textContent=mode==="video"?chatTranslate("calls.video_call","VIDEOLLAMADA"):chatTranslate("calls.audio_call","LLAMADA DE VOZ");
-        const avatar=root.querySelector("#vanlucCallAvatar");
-        avatar.style.display=mode==="video"?"none":"grid";
+        const placeholder=root.querySelector("#vanlucRemotePlaceholder");
+        const avatar=root.querySelector("#vanlucRemoteAvatar");
+        root.querySelector("#vanlucRemotePlaceholderName").textContent=name||chatTranslate("calls.default_contact","Usuario Yootushii");
         avatar.replaceChildren();
-        if(avatarUrl){
-          const photo=document.createElement("img");photo.src=avatarUrl;photo.alt=chatTranslate("calls.profile_photo","Foto de perfil");
-          photo.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%;";
-          photo.onerror=function(){photo.remove();avatar.textContent=(name||"V").trim().charAt(0).toUpperCase();};
-          avatar.appendChild(photo);
-        }else avatar.textContent=(name||"V").trim().charAt(0).toUpperCase();
+        if(avatarUrl){const photo=document.createElement("img");photo.src=avatarUrl;photo.alt=chatTranslate("calls.profile_photo","Foto de perfil");photo.onerror=function(){photo.remove();avatar.textContent=(name||"V").trim().charAt(0).toUpperCase();};avatar.appendChild(photo);}
+        else avatar.textContent=(name||"V").trim().charAt(0).toUpperCase();
+        placeholder.style.display=mode==="video"?"flex":"none";
         root.querySelector("#vanlucCallVideos").style.display=mode==="video"?"block":"none";
         root.querySelector("#vanlucCallIncomingActions").style.display=incoming?"flex":"none";
-        root.querySelector("#vanlucCallHangup").style.display=incoming?"none":"flex";
-        root.querySelector("#vanlucCallMute").style.display=incoming?"none":"flex";
-        root.querySelector("#vanlucCallCamera").style.display=mode==="video"&&!incoming?"flex":"none";
-        root.querySelector("#vanlucCallSwitchCamera").style.display=mode==="video"&&!incoming?"flex":"none";
+        root.querySelector("#vanlucCallHangupTop").style.display=incoming?"none":"grid";
+        root.querySelector("#vanlucCallMuteTop").style.display=incoming?"none":"grid";
+        root.querySelector("#vanlucCallCameraTop").style.display=mode==="video"&&!incoming?"grid":"none";
+        root.querySelector("#vanlucCallSwitchTop").style.display=mode==="video"&&!incoming?"grid":"none";
       }
       function vanlucCallHide() {
         const root=document.getElementById("vanlucCallOverlay");
@@ -296,16 +285,22 @@
           if(!vanlucIceReady){vanlucOutgoingCandidates.push(candidate);return;}
           vanlucSendSignal("ice",candidate).catch(function(error){vanlucCallStatus("No se pudo enviar la conexión: "+error.message);});
         };
+        const remoteStream=new MediaStream();
         pc.ontrack=function(event){
-          const stream=event.streams && event.streams[0];
-          if(!stream)return;
+          const track=event.track;
+          if(!track)return;
+          if(!remoteStream.getTracks().some(item=>item.id===track.id))remoteStream.addTrack(track);
           if(vanlucCall && vanlucCall.mode==="video"){
             const remoteVideo=document.getElementById("vanlucRemoteVideo");
-            if(remoteVideo){remoteVideo.srcObject=stream;remoteVideo.play().catch(function(){});}
+            if(remoteVideo){remoteVideo.muted=false;remoteVideo.srcObject=remoteStream;remoteVideo.play().catch(function(){});
+              if(track.kind==="video"){const placeholder=document.getElementById("vanlucRemotePlaceholder");if(placeholder)placeholder.style.display="none";}
+              track.addEventListener("unmute",function(){if(track.kind==="video"){const p=document.getElementById("vanlucRemotePlaceholder");if(p)p.style.display="none";}});
+              track.addEventListener("mute",function(){if(track.kind==="video"){const p=document.getElementById("vanlucRemotePlaceholder");if(p)p.style.display="flex";}});
+            }
           }else{
             let audio=document.getElementById("vanlucRemoteAudio");
-            if(!audio){audio=document.createElement("audio");audio.id="vanlucRemoteAudio";audio.autoplay=true;document.body.appendChild(audio);}
-            audio.srcObject=stream;audio.play().catch(function(){});
+            if(!audio){audio=document.createElement("audio");audio.id="vanlucRemoteAudio";audio.autoplay=true;audio.playsInline=true;document.body.appendChild(audio);}
+            audio.srcObject=remoteStream;audio.play().catch(function(){});
           }
         };
         pc.onconnectionstatechange=function(){

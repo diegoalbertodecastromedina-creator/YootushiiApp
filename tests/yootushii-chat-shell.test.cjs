@@ -400,5 +400,5 @@ test("auth page does not jump to chat during delayed initial session lookup", ()
   assert.ok(auth.includes("signups? not allowed for otp"));
   assert.ok(auth.includes("Entrar con correo"));
   assert.ok(auth.includes("Crear cuenta"));
-  assert.ok(!auth.includes("vanluc_handle_available", "auth-bootstrap.js"));
+  assert.ok(auth.includes("phoneSignup").valueOf());
 });

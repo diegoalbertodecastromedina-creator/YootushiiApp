@@ -224,6 +224,48 @@
       let vanlucOutgoingCandidates = [];
       let vanlucIceReady = false;
       let vanlucCallBusy = false;
+      let vanlucRingAudioContext = null;
+      let vanlucRingTimer = null;
+
+      function vanlucStopRingback() {
+        if (vanlucRingTimer) { clearInterval(vanlucRingTimer); vanlucRingTimer = null; }
+        const context = vanlucRingAudioContext;
+        vanlucRingAudioContext = null;
+        if (context && context.state !== "closed") context.close().catch(function () {});
+      }
+      function vanlucStartRingback() {
+        vanlucStopRingback();
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          const context = new AudioContextClass();
+          vanlucRingAudioContext = context;
+          const beep = function () {
+            if (vanlucRingAudioContext !== context || context.state === "closed") return;
+            const oscillator = context.createOscillator();
+            const gain = context.createGain();
+            const now = context.currentTime;
+            oscillator.type = "sine";
+            oscillator.frequency.setValueAtTime(425, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.075, now + 0.045);
+            gain.gain.setValueAtTime(0.075, now + 0.72);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.82);
+            oscillator.connect(gain);
+            gain.connect(context.destination);
+            oscillator.start(now);
+            oscillator.stop(now + 0.84);
+          };
+          context.resume().then(function () {
+            if (vanlucRingAudioContext !== context) return;
+            beep();
+            vanlucRingTimer = setInterval(beep, 3000);
+          }).catch(function () { vanlucStopRingback(); });
+        } catch (error) {
+          console.warn("No se pudo iniciar el tono de llamada:", error);
+          vanlucStopRingback();
+        }
+      }
 
       function vanlucCallStatus(message) {
         const node = document.getElementById("vanlucCallStatus");
@@ -350,6 +392,7 @@
           if(vanlucCall && vanlucCall.mode==="video"){
             const remoteVideo=document.getElementById("vanlucRemoteVideo");
             if(remoteVideo){remoteVideo.muted=false;remoteVideo.srcObject=remoteStream;remoteVideo.play().catch(function(){});
+              vanlucStopRingback();
               if(track.kind==="video"){const placeholder=document.getElementById("vanlucRemotePlaceholder");if(placeholder)placeholder.style.display="none";}
               track.addEventListener("unmute",function(){if(track.kind==="video"){const p=document.getElementById("vanlucRemotePlaceholder");if(p)p.style.display="none";}});
               track.addEventListener("mute",function(){if(track.kind==="video"){const p=document.getElementById("vanlucRemotePlaceholder");if(p)p.style.display="flex";}});
@@ -362,7 +405,7 @@
         };
         pc.onconnectionstatechange=function(){
           if(!vanlucCall)return;
-          if(pc.connectionState==="connected")vanlucCallStatus(chatTranslate("calls.connected","Conexión establecida. Disfruta la llamada."));
+          if(pc.connectionState==="connected"){vanlucStopRingback();vanlucCallStatus(chatTranslate("calls.connected","Conexión establecida. Disfruta la llamada."));}
           if(pc.connectionState==="failed")vanlucCallStatus(chatTranslate("calls.connection_failed","No se pudo conectar. La red puede necesitar un servidor TURN."));
           if(pc.connectionState==="disconnected")vanlucCallStatus(chatTranslate("calls.connection_interrupted","Conexión interrumpida. Intentando recuperar…"));
         };
@@ -402,11 +445,14 @@
         }
         if(!vanlucCall || signal.call_id!==vanlucCall.id || signal.sender_id!==vanlucCall.peerId)return;
         if(signal.signal_type==="reject" || signal.signal_type==="busy"){
+          vanlucStopRingback();
           vanlucCallStatus(signal.signal_type==="busy"?chatTranslate("calls.peer_busy","La persona está ocupada."):chatTranslate("calls.rejected","La llamada fue rechazada."));
           setTimeout(function(){vanlucEndCall(false);},1300);return;
         }
-        if(signal.signal_type==="hangup"){vanlucCallStatus(chatTranslate("calls.peer_ended","La otra persona terminó la llamada."));setTimeout(function(){vanlucEndCall(false);},900);return;}
+        if(signal.signal_type==="hangup"){
+          vanlucStopRingback();vanlucCallStatus(chatTranslate("calls.peer_ended","La otra persona terminó la llamada."));setTimeout(function(){vanlucEndCall(false);},900);return;}
         if(signal.signal_type==="answer" && vanlucCall.pc){
+          vanlucStopRingback();
           await vanlucCall.pc.setRemoteDescription(new RTCSessionDescription(signal.payload.description));
           await vanlucApplyQueuedCandidates();
         }
@@ -435,6 +481,7 @@
           chatShowActionDialog(chatTranslate("calls.unsupported_title","Dispositivo no compatible"),chatTranslate("calls.unsupported_message","Este navegador no permite acceder a cámara/micrófono o no admite WebRTC. Abre YootushiiApp desde Chrome actualizado y mediante HTTPS."));return;
         }
         vanlucCallBusy=true;
+        vanlucStartRingback();
         try{
           const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:activeChatId});
           if(peer.error)throw peer.error;
@@ -453,6 +500,7 @@
           await vanlucFlushOutgoingCandidates();
           vanlucCallStatus(chatTranslate("calls.calling_prefix","Llamando a ")+activeChatTitle+chatTranslate("calls.calling_suffix","… Esperando respuesta."));
         }catch(error){
+          vanlucStopRingback();
           await vanlucEndCall(false);
           chatShowActionDialog(chatTranslate("calls.start_failed_title","No se pudo iniciar la llamada"),error.message||chatTranslate("calls.permission_help","Revisa los permisos de cámara y micrófono."));
         }
@@ -488,6 +536,7 @@
         await vanlucEndCall(false);
       }
       async function vanlucEndCall(notifyPeer) {
+        vanlucStopRingback();
         const call=vanlucCall;
         vanlucCall=null;vanlucCallBusy=false;vanlucPendingCandidates=[];vanlucOutgoingCandidates=[];vanlucIceReady=false;
         if(call && notifyPeer && currentSession){

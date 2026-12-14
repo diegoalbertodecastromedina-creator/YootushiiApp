@@ -436,10 +436,12 @@
         }
         if(signal.signal_type==="offer"){
           if(vanlucCallBusy || vanlucCall){
-            const busy={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id};
-            vanlucCall=busy;
-            await vanlucSendSignal("busy",{});
-            vanlucCall=null;
+            const busyResult=await supabaseClient.from("vanluc_call_signals").insert({
+              call_id:signal.call_id,conversation_id:signal.conversation_id,
+              sender_id:currentSession.user.id,recipient_id:signal.sender_id,
+              signal_type:"busy",payload:{}
+            });
+            if(busyResult.error)throw busyResult.error;
             return;
           }
           const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:signal.conversation_id});

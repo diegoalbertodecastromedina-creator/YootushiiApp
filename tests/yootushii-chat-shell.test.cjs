@@ -405,3 +405,12 @@ test("incoming calls restore the chat tab when another app section is open", () 
   assert.ok(runtime.includes('if(document.getElementById("chatSection")?.hidden){document.getElementById("chatTabButton")?.click();}'));
   assert.ok(!runtime.includes('if(document.getElementById("callsScreen")&&!document.getElementById("callsScreen").hidden)'));
 });
+
+
+test("active voice and video call UI occupies the full device viewport", () => {
+  assert.ok(html.includes(".vanluc-call-overlay{position:fixed!important;inset:0!important;"));
+  assert.ok(html.includes("height:100dvh"));
+  assert.ok(html.includes("max-height:calc(100dvh - 230px)"));
+  assert.ok(runtime.includes("document.body.appendChild(root);"));
+  assert.ok(!runtime.includes('(conversationPane||document.body).appendChild(root)'));
+});

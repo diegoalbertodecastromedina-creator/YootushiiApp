@@ -455,3 +455,30 @@ test("Android camera switching releases the active camera and restores it when t
   assert.ok(switcher.includes("call.cameraSwitching=false"));
   assert.ok(runtime.includes('cameraFacing:"user",localStream:null'));
 });
+
+test("video calls use the full visible viewport and expose a clearly labeled camera switch", () => {
+  assert.ok(runtime.includes('root.style.position="fixed";root.style.inset="0";root.style.width="100vw";root.style.height="100vh";root.style.height="100dvh"'));
+  assert.ok(runtime.includes('root.classList.toggle("video-call",mode==="video")'));
+  assert.ok(runtime.includes('id="vanlucCallSwitchTop" type="button" aria-label="Cambiar cámara" title="Cambiar cámara"><span aria-hidden="true">↻</span><small>CAMBIAR</small>'));
+  assert.ok(html.includes(".vanluc-call-overlay.video-call .vanluc-call-videos{position:relative;display:block;flex:1 1 auto"));
+  assert.ok(html.includes("z-index:2147483647!important"));
+});
+
+test("self camera preview is mirrored while the remote camera remains unmirrored", () => {
+  assert.ok(runtime.includes("function vanlucApplyLocalMirror()"));
+  assert.ok(runtime.includes('local.classList.toggle("is-mirrored",!!vanlucCall&&(vanlucCall.cameraFacing||"user")==="user")'));
+  assert.ok(runtime.includes("vanlucApplyLocalMirror();"));
+  assert.ok(html.includes("#vanlucLocalVideo.is-mirrored{transform:scaleX(-1)}"));
+  assert.ok(!html.includes("#vanlucRemoteVideo.is-mirrored"));
+});
+
+test("clear chat hides existing messages only on this device without deleting shared messages", () => {
+  assert.ok(runtime.includes('return "yootushii.chat.clearedAt."+currentSession.user.id+"."+conversationId'));
+  assert.ok(runtime.includes("window.confirm("));
+  assert.ok(runtime.includes("localStorage.setItem(chatClearStorageKey(activeChatId),String(Date.now()))"));
+  assert.ok(runtime.includes("new Date(message.created_at||0).getTime()>clearBefore"));
+  assert.ok(runtime.includes("getTime()<=chatGetClearBefore(conversationId)"));
+  assert.ok(runtime.includes('["clear-chat","⊘","Vaciar chat"'));
+  assert.ok(runtime.includes('if(action==="clear-chat"){chatClearConversationForDevice();return;}'));
+  assert.ok(!runtime.includes('from("vanluc_messages").delete()'));
+});

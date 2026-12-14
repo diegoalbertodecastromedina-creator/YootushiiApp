@@ -325,7 +325,8 @@
     "messages_load_failed": "No se pudieron cargar los mensajes: ",
     "messaging_unavailable": "La mensajería todavía no está habilitada para esta cuenta. Contacta con soporte.",
     "file_send_failed": "No se pudo enviar el archivo: ",
-    "check_connection_storage": "comprueba la conexión y los permisos de almacenamiento."
+    "check_connection_storage": "comprueba la conexión y los permisos de almacenamiento.",
+    "voice_preview_pending": "Envía o cancela la nota pendiente antes de grabar otra."
   },
   "room": {
     "title": "ESTILO DE TU CHAT",

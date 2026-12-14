@@ -421,3 +421,14 @@ test("video call stage scales with the visible mobile viewport", () => {
   assert.ok(html.includes("env(safe-area-inset-top)"));
   assert.ok(html.includes("env(safe-area-inset-bottom)"));
 });
+
+
+test("video calls adapt to portrait and landscape and support immersive expansion", () => {
+  assert.ok(html.includes("@media(orientation:landscape) and (max-height:600px)"));
+  assert.ok(html.includes(".vanluc-call-overlay.video-expanded .vanluc-call-videos"));
+  assert.ok(html.includes(".vanluc-call-videos.local-large #vanlucLocalVideo"));
+  assert.ok(runtime.includes('id="vanlucCallExpand"'));
+  assert.ok(runtime.includes('root.requestFullscreen().catch(()=>{})'));
+  assert.ok(runtime.includes('root.classList.toggle("video-expanded")'));
+  assert.ok(runtime.includes('stage.classList.add("local-large")'));
+});

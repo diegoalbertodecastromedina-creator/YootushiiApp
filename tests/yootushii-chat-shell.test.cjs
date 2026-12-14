@@ -348,3 +348,9 @@ test("voice recordings require preview confirmation before upload", () => {
   assert.ok(runtime.includes("const sent=await chatUploadMedia(chatPendingVoiceFile"));
   assert.ok(!runtime.includes('await chatUploadMedia(file,"audio","Nota de voz");'));
 });
+
+test("voice recording stays tied to the conversation where it began", () => {
+  assert.ok(runtime.includes("chatRecordingConversationId=activeChatId;chatRecorder.start()"));
+  assert.ok(runtime.includes("chatPendingVoiceConversationId=chatRecordingConversationId"));
+  assert.ok(runtime.includes("if(chatPendingVoiceFile){chatSetStatus"));
+});

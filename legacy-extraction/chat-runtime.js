@@ -202,6 +202,16 @@
       let vanlucOutgoingCandidates = [];
       let vanlucIceReady = false;
       let vanlucCallBusy = false;
+      let vanlucRingAudioContext=null,vanlucRingTimer=null;
+      function vanlucStopRingback(){if(vanlucRingTimer){clearInterval(vanlucRingTimer);vanlucRingTimer=null;}if(vanlucRingAudioContext&&vanlucRingAudioContext.state!=="closed"){vanlucRingAudioContext.close().catch(function(){});vanlucRingAudioContext=null;}}
+      function vanlucStartRingback(){
+        vanlucStopRingback();
+        try{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;vanlucRingAudioContext=new AudioContextClass();const ctx=vanlucRingAudioContext;
+          const beep=function(){if(!vanlucRingAudioContext||ctx.state==="closed")return;const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;osc.type="sine";osc.frequency.setValueAtTime(425,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.10,now+.045);gain.gain.setValueAtTime(.10,now+.72);gain.gain.exponentialRampToValueAtTime(.0001,now+.82);osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+.84);};
+          ctx.resume().then(function(){beep();vanlucRingTimer=setInterval(beep,3000);}).catch(function(){});
+        }catch(error){console.warn("No se pudo iniciar el tono de llamada:",error);}
+      }
+
 
       function vanlucCallStatus(message) {
         const node = document.getElementById("vanlucCallStatus");
@@ -293,7 +303,7 @@
           if(vanlucCall && vanlucCall.mode==="video"){
             const remoteVideo=document.getElementById("vanlucRemoteVideo");
             if(remoteVideo){remoteVideo.muted=false;remoteVideo.srcObject=remoteStream;remoteVideo.play().catch(function(){});
-              if(track.kind==="video"){const placeholder=document.getElementById("vanlucRemotePlaceholder");if(placeholder)placeholder.style.display="none";}
+              if(track.kind==="video"){vanlucStopRingback();const placeholder=document.getElementById("vanlucRemotePlaceholder");if(placeholder)placeholder.style.display="none";}else if(track.kind==="audio"){vanlucStopRingback();}
               track.addEventListener("unmute",function(){if(track.kind==="video"){const p=document.getElementById("vanlucRemotePlaceholder");if(p)p.style.display="none";}});
               track.addEventListener("mute",function(){if(track.kind==="video"){const p=document.getElementById("vanlucRemotePlaceholder");if(p)p.style.display="flex";}});
             }
@@ -305,7 +315,7 @@
         };
         pc.onconnectionstatechange=function(){
           if(!vanlucCall)return;
-          if(pc.connectionState==="connected")vanlucCallStatus(chatTranslate("calls.connected","Conexión establecida. Disfruta la llamada."));
+          if(pc.connectionState==="connected"){vanlucStopRingback();vanlucCallStatus(chatTranslate("calls.connected","Conexión establecida. Disfruta la llamada."));}
           if(pc.connectionState==="failed")vanlucCallStatus(chatTranslate("calls.connection_failed","No se pudo conectar. La red puede necesitar un servidor TURN."));
           if(pc.connectionState==="disconnected")vanlucCallStatus(chatTranslate("calls.connection_interrupted","Conexión interrumpida. Intentando recuperar…"));
         };
@@ -344,12 +354,12 @@
           return;
         }
         if(!vanlucCall || signal.call_id!==vanlucCall.id || signal.sender_id!==vanlucCall.peerId)return;
-        if(signal.signal_type==="reject" || signal.signal_type==="busy"){
+        if(signal.signal_type==="reject" || signal.signal_type==="busy"){vanlucStopRingback();
           vanlucCallStatus(signal.signal_type==="busy"?chatTranslate("calls.peer_busy","La persona está ocupada."):chatTranslate("calls.rejected","La llamada fue rechazada."));
           setTimeout(function(){vanlucEndCall(false);},1300);return;
         }
-        if(signal.signal_type==="hangup"){vanlucCallStatus(chatTranslate("calls.peer_ended","La otra persona terminó la llamada."));setTimeout(function(){vanlucEndCall(false);},900);return;}
-        if(signal.signal_type==="answer" && vanlucCall.pc){
+        if(signal.signal_type==="hangup"){vanlucStopRingback();vanlucCallStatus(chatTranslate("calls.peer_ended","La otra persona terminó la llamada."));setTimeout(function(){vanlucEndCall(false);},900);return;}
+        if(signal.signal_type==="answer" && vanlucCall.pc){vanlucStopRingback();
           await vanlucCall.pc.setRemoteDescription(new RTCSessionDescription(signal.payload.description));
           await vanlucApplyQueuedCandidates();
         }
@@ -430,7 +440,7 @@
         try{await vanlucSendSignal("reject",{});}catch(error){console.warn(error);}
         await vanlucEndCall(false);
       }
-      async function vanlucEndCall(notifyPeer) {
+      async function vanlucEndCall(notifyPeer) {\n        vanlucStopRingback();
         const call=vanlucCall;
         vanlucCall=null;vanlucCallBusy=false;vanlucPendingCandidates=[];vanlucOutgoingCandidates=[];vanlucIceReady=false;
         if(call && notifyPeer && currentSession){
@@ -444,8 +454,8 @@
         vanlucCallHide();
       }
 
-      if (chatAudioCallButton) chatAudioCallButton.addEventListener("click", function(){vanlucBeginCall("audio");});
-      if (chatVideoCallButton) chatVideoCallButton.addEventListener("click", function(){vanlucBeginCall("video");});
+      if (chatAudioCallButton) chatAudioCallButton.addEventListener("click", function(){vanlucStartRingback();vanlucBeginCall("audio");});
+      if (chatVideoCallButton) chatVideoCallButton.addEventListener("click", function(){vanlucStartRingback();vanlucBeginCall("video");});
       window.YootushiiGetActiveCallTarget = function () {
         return activeChatId ? (activeChatTitle || (chatActiveName && chatActiveName.textContent) || "Contacto Yootushii") : "";
       };

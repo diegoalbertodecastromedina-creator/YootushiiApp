@@ -491,5 +491,5 @@ test("outgoing calls play a gentle ringback and stop it on answer, connection or
   assert.ok(runtime.includes("vanlucStartRingback();"));
   assert.ok(runtime.includes('if(signal.signal_type==="answer" && vanlucCall.pc){\n          vanlucStopRingback();'));
   assert.ok(runtime.includes('if(pc.connectionState==="connected"){vanlucStopRingback();'));
-  assert.ok(runtime.includes("async function vanlucEndCall(notifyPeer) {\n        vanlucStopRingback();"));
+  assert.ok(runtime.includes("async function vanlucEndCall(notifyPeer) {\n        if(vanlucCallEnding)return;\n        vanlucCallEnding=true;\n        vanlucCallBusy=true;\n        vanlucStopRingback();"));
 });

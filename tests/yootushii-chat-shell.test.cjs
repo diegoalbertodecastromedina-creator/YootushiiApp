@@ -444,3 +444,14 @@ test("video call uses a small tappable self-view, no bottom toolbar, and contact
   assert.ok(!runtime.includes('id="vanlucCallExpand"'));
   assert.ok(!runtime.includes('id="vanlucCallHangup" class="vanluc-call-end"'));
 });
+
+test("Android camera switching releases the active camera and restores it when the new source fails", () => {
+  const switcher = runtime.slice(runtime.indexOf("async function vanlucSwitchCamera()"), runtime.indexOf("async function vanlucGetPeerProfile("));
+  assert.ok(switcher.indexOf("call.localStream.removeTrack(oldTrack)") < switcher.indexOf("oldTrack.stop()"));
+  assert.ok(switcher.indexOf("oldTrack.stop()") < switcher.indexOf("getUserMedia({video:{facingMode:{ideal:nextFacing}"));
+  assert.ok(switcher.includes("facingMode:{ideal:oldFacing}"));
+  assert.ok(switcher.includes("sender.replaceTrack(restoredTrack)"));
+  assert.ok(switcher.includes("call.cameraSwitching=true"));
+  assert.ok(switcher.includes("call.cameraSwitching=false"));
+  assert.ok(runtime.includes('cameraFacing:"user",localStream:null'));
+});

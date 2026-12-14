@@ -228,15 +228,49 @@
       }
       function vanlucSwapVideoViews(){const stage=document.getElementById("vanlucCallVideos");if(stage)stage.classList.toggle("local-large");}
       async function vanlucSwitchCamera(){
-        if(!vanlucCall||!vanlucCall.localStream||vanlucCall.mode!=="video")return;
-        const oldTrack=vanlucCall.localStream.getVideoTracks()[0];if(!oldTrack)return;
-        const nextFacing=(vanlucCall.cameraFacing||"user")==="user"?"environment":"user";
+        const call=vanlucCall;
+        if(!call||!call.localStream||call.mode!=="video"||call.cameraSwitching)return;
+        const oldTrack=call.localStream.getVideoTracks()[0];if(!oldTrack)return;
+        const oldFacing=call.cameraFacing||"user";
+        const nextFacing=oldFacing==="user"?"environment":"user";
+        const sender=call.pc&&call.pc.getSenders().find(item=>item.track&&item.track.kind==="video");
+        const local=document.getElementById("vanlucLocalVideo");
+        call.cameraSwitching=true;
+        // Android browsers often cannot open the second camera while the first is still active.
+        // Release the current hardware track before requesting the opposite-facing camera.
+        call.localStream.removeTrack(oldTrack);
+        oldTrack.stop();
         try{
-          const fresh=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:nextFacing},width:{ideal:1280},height:{ideal:720}},audio:false});
-          const nextTrack=fresh.getVideoTracks()[0];const sender=vanlucCall.pc&&vanlucCall.pc.getSenders().find(item=>item.track&&item.track.kind==="video");
-          if(sender)await sender.replaceTrack(nextTrack);vanlucCall.localStream.removeTrack(oldTrack);vanlucCall.localStream.addTrack(nextTrack);oldTrack.stop();vanlucCall.cameraFacing=nextFacing;
-          const local=document.getElementById("vanlucLocalVideo");if(local){local.srcObject=vanlucCall.localStream;local.play().catch(()=>{});}
-        }catch(error){vanlucCallStatus(chatTranslate("calls.camera_switch_failed","No se pudo cambiar la cámara: ")+error.message);}
+          let fresh;
+          try{
+            fresh=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:nextFacing},width:{ideal:1280},height:{ideal:720}},audio:false});
+          }catch(firstError){
+            // If the new camera cannot start, restore the previous facing mode so the call keeps its preview.
+            let restored;
+            try{
+              restored=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:oldFacing},width:{ideal:1280},height:{ideal:720}},audio:false});
+            }catch(restoreError){
+              throw new Error(firstError.message+"; tampoco se pudo recuperar la cámara anterior: "+restoreError.message);
+            }
+            const restoredTrack=restored.getVideoTracks()[0];
+            if(!restoredTrack){restored.getTracks().forEach(track=>track.stop());throw firstError;}
+            call.localStream.addTrack(restoredTrack);
+            if(sender)await sender.replaceTrack(restoredTrack);
+            call.cameraFacing=oldFacing;
+            if(local){local.srcObject=call.localStream;local.play().catch(()=>{});}
+            throw new Error(firstError.message+" (se recuperó la cámara anterior).");
+          }
+          const nextTrack=fresh.getVideoTracks()[0];
+          if(!nextTrack){fresh.getTracks().forEach(track=>track.stop());throw new Error("El dispositivo no entregó una pista de video.");}
+          if(sender)await sender.replaceTrack(nextTrack);
+          call.localStream.addTrack(nextTrack);
+          call.cameraFacing=nextFacing;
+          if(local){local.srcObject=call.localStream;local.play().catch(()=>{});}
+        }catch(error){
+          vanlucCallStatus(chatTranslate("calls.camera_switch_failed","No se pudo cambiar la cámara: ")+error.message);
+        }finally{
+          call.cameraSwitching=false;
+        }
       }
       async function vanlucGetPeerProfile(userId){
         try{
@@ -382,7 +416,7 @@
           const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:activeChatId});
           if(peer.error)throw peer.error;
           const profile=await vanlucGetPeerProfile(peer.data);
-          vanlucCall={id:crypto.randomUUID(),conversationId:activeChatId,peerId:peer.data,peerName:profile.display_name||activeChatTitle||"Contacto Yootushii",peerAvatarUrl:profile.avatar_url||"",mode:mode,localStream:null,pc:null};
+          vanlucCall={id:crypto.randomUUID(),conversationId:activeChatId,peerId:peer.data,peerName:profile.display_name||activeChatTitle||"Contacto Yootushii",peerAvatarUrl:profile.avatar_url||"",mode:mode,cameraFacing:"user",localStream:null,pc:null};
           vanlucCallShow(vanlucCall.peerName,mode,chatTranslate("calls.permission_prefix","Solicitando permiso de ")+(mode==="video"?chatTranslate("calls.camera_and_microphone","cámara y micrófono…"):chatTranslate("calls.microphone","micrófono…")),false,vanlucCall.peerAvatarUrl);
           vanlucCall.localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:mode==="video"?{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
           if(mode==="video"){

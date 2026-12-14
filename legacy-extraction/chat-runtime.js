@@ -212,7 +212,8 @@
         if(root)return root;
         root=document.createElement("div");root.id="vanlucCallOverlay";root.className="vanluc-call-overlay";
         root.innerHTML='<div class="vanluc-call-top"><b>YOOTUSHII <span>CONNECT</span></b><span id="vanlucCallMode">'+chatTranslate("calls.call_label","LLAMADA")+'</span></div><div class="vanluc-call-stage"><div id="vanlucCallAvatar" class="vanluc-call-avatar">V</div><h2 id="vanlucCallName">Usuario Yootushii</h2><p id="vanlucCallStatus">Conectando…</p><div id="vanlucCallVideos" class="vanluc-call-videos"><video id="vanlucRemoteVideo" autoplay playsinline></video><video id="vanlucLocalVideo" autoplay muted playsinline></video><span class="vanluc-video-hint">'+chatTranslate("calls.video_hint","Toca una ventana para ampliarla")+'</span></div></div><div id="vanlucCallIncomingActions" class="vanluc-call-incoming"><button id="vanlucCallAccept" type="button">✓ '+chatTranslate("calls.accept","ACEPTAR")+'</button><button id="vanlucCallReject" type="button">✕ '+chatTranslate("calls.reject","RECHAZAR")+'</button></div><div class="vanluc-call-controls"><button id="vanlucCallMute" class="vanluc-call-control" type="button"><span>🎙</span><small>'+chatTranslate("calls.mute","Silenciar")+'</small></button><button id="vanlucCallCamera" class="vanluc-call-control" type="button"><span>▣</span><small>'+chatTranslate("calls.camera","Cámara")+'</small></button><button id="vanlucCallSwitchCamera" class="vanluc-call-control" type="button"><span>↻</span><small>'+chatTranslate("calls.switch_camera","Girar")+'</small></button><button id="vanlucCallHangup" class="vanluc-call-end" type="button"><span>☎</span><small>'+chatTranslate("calls.end","Finalizar")+'</small></button></div>';
-        document.body.appendChild(root);
+        const conversationPane=document.querySelector("#chatSection .chat-conversation");
+        (conversationPane||document.body).appendChild(root);
         root.querySelector("#vanlucCallHangup").addEventListener("click",()=>vanlucEndCall(true));
         root.querySelector("#vanlucCallMute").addEventListener("click",function(){
           if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getAudioTracks();if(!tracks.length)return;
@@ -334,7 +335,10 @@
           const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:signal.conversation_id});
           if(peer.error || peer.data!==signal.sender_id)return;
           const profile=await vanlucGetPeerProfile(signal.sender_id);
-          vanlucCall={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id,peerName:profile.display_name||"Contacto Yootushii",peerAvatarUrl:profile.avatar_url||"",mode:(signal.payload&&signal.payload.mode)||"audio",incomingOffer:signal.payload&&signal.payload.description};
+          const incomingName=profile.display_name||"Contacto Yootushii";
+          if(document.getElementById("callsScreen")&&!document.getElementById("callsScreen").hidden){document.getElementById("chatTabButton")?.click();}
+          await chatOpenConversation(signal.conversation_id,incomingName);
+          vanlucCall={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id,peerName:incomingName,peerAvatarUrl:profile.avatar_url||"",mode:(signal.payload&&signal.payload.mode)==="video"?"video":"audio",incomingOffer:signal.payload&&signal.payload.description};
           vanlucCallBusy=true;
           vanlucCallShow(vanlucCall.peerName,vanlucCall.mode,chatTranslate("calls.incoming","Te están llamando por YootushiiApp."),true,vanlucCall.peerAvatarUrl);
           return;
@@ -362,7 +366,9 @@
         vanlucCallChannel=supabaseClient.channel("vanluc-call-signals-"+uid)
           .on("postgres_changes",{event:"INSERT",schema:"public",table:"vanluc_call_signals",filter:"recipient_id=eq."+uid},function(payload){
             vanlucHandleSignal(payload.new).catch(function(error){console.error("Señal de llamada:",error);chatShowActionDialog(chatTranslate("calls.dialog_title","YOOTUSHII · LLAMADAS"),error.message||chatTranslate("calls.process_failed","No se pudo procesar la llamada."));});
-          }).subscribe();
+          }).subscribe(function(status){
+            if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Yootushii: no se pudo recibir la señalización de llamadas ("+status+").");
+          });
       }
       async function vanlucBeginCall(mode) {
         if(!chatRequireSession())return;
@@ -447,6 +453,8 @@
         if (mode !== "audio" && mode !== "video") return;
         return vanlucBeginCall(mode);
       };
+      // Receptor permanente de llamadas entrantes mientras la sesión esté autenticada.
+      vanlucStartCallSignalListener();
 
 
       function chatRoomPreferences(){try{return JSON.parse(localStorage.getItem("yootushiiChatRoomPreferences")||"{}");}catch(e){return {};}}

@@ -325,7 +325,8 @@
     "messages_load_failed": "Could not load messages: ",
     "messaging_unavailable": "Messaging is not enabled for this account yet. Contact support.",
     "file_send_failed": "Could not send the file: ",
-    "check_connection_storage": "check your connection and storage permissions."
+    "check_connection_storage": "check your connection and storage permissions.",
+    "voice_preview_pending": "Send or cancel the pending voice note before recording another."
   },
   "room": {
     "title": "CHAT APPEARANCE",

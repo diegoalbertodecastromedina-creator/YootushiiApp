@@ -406,6 +406,7 @@
           await vanlucFlushOutgoingCandidates();
           vanlucCallStatus(chatTranslate("calls.calling_prefix","Llamando a ")+activeChatTitle+chatTranslate("calls.calling_suffix","… Esperando respuesta."));
         }catch(error){
+          vanlucStopRingback();
           await vanlucEndCall(false);
           chatShowActionDialog(chatTranslate("calls.start_failed_title","No se pudo iniciar la llamada"),error.message||chatTranslate("calls.permission_help","Revisa los permisos de cámara y micrófono."));
         }
@@ -440,7 +441,8 @@
         try{await vanlucSendSignal("reject",{});}catch(error){console.warn(error);}
         await vanlucEndCall(false);
       }
-      async function vanlucEndCall(notifyPeer) {\n        vanlucStopRingback();
+      async function vanlucEndCall(notifyPeer) {
+        vanlucStopRingback();
         const call=vanlucCall;
         vanlucCall=null;vanlucCallBusy=false;vanlucPendingCandidates=[];vanlucOutgoingCandidates=[];vanlucIceReady=false;
         if(call && notifyPeer && currentSession){

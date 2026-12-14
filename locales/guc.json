@@ -181,5 +181,6 @@
     "audio_call": "Aashajawaa",
     "end": "Aja'ttaa aashajawaa",
     "incoming": "Aashajawaa antüsü"
-  }
+  },
+  "_source_note": "Catálogo Wayuunaiki integrado desde el bloque JSON aportado por el usuario el 14 de diciembre de 2026. Conservar literalmente sus variantes; no completar claves faltantes sin validación."
 }

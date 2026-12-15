@@ -481,26 +481,37 @@
             if(busyResult.error)throw busyResult.error;
             return;
           }
-          // Reserve the incoming-call slot before any network/profile await so duplicate
-          // offers cannot race and open two incoming-call screens.
           vanlucCallBusy=true;
           vanlucIncomingOfferId=signal.call_id;
-          vanlucStartRingback();
           try{
             const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:signal.conversation_id});
             if(peer.error || peer.data!==signal.sender_id){vanlucIncomingOfferId=null;vanlucCallBusy=false;return;}
-            const profile=await vanlucGetPeerProfile(signal.sender_id);
-            const incomingName=profile.display_name||"Contacto Yootushii";
-            if(document.getElementById("chatSection")?.hidden){document.getElementById("chatTabButton")?.click();}
-            await chatOpenConversation(signal.conversation_id,incomingName);
-            vanlucCall={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id,peerName:incomingName,peerAvatarUrl:profile.avatar_url||"",mode:(signal.payload&&signal.payload.mode)==="video"?"video":"audio",incomingOffer:signal.payload&&signal.payload.description};
+            const mode=(signal.payload&&signal.payload.mode)==="video"?"video":"audio";
+            vanlucCall={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id,peerName:"Contacto Yootushii",peerAvatarUrl:"",mode:mode,incomingOffer:signal.payload&&signal.payload.description};
             vanlucPendingCandidates=vanlucEarlyIceSignals.get(signal.call_id)||[];
             vanlucEarlyIceSignals.delete(signal.call_id);
-            vanlucCallShow(vanlucCall.peerName,vanlucCall.mode,chatTranslate("calls.incoming","Te están llamando por YootushiiApp."),true,vanlucCall.peerAvatarUrl);
+            // La pantalla para contestar se presenta antes de cargar el perfil o el historial.
+            vanlucCallShow(vanlucCall.peerName,mode,chatTranslate("calls.incoming","Te están llamando por YootushiiApp."),true,"");
+            vanlucStartIncomingRingtone();
+            if(navigator.vibrate)navigator.vibrate([350,180,350,180,600]);
+            if(document.hidden && "Notification" in window && Notification.permission==="granted"){
+              try{
+                const notice=new Notification("Llamada entrante · YootushiiApp",{body:"Tienes una llamada de voz o vídeo. Abre YootushiiApp para contestar.",tag:"yootushii-call-"+signal.call_id,requireInteraction:true,renotify:true});
+                notice.onclick=function(){window.focus();notice.close();};
+              }catch(notificationError){console.warn("No se pudo mostrar el aviso de llamada:",notificationError);}
+            }
+            vanlucGetPeerProfile(signal.sender_id).then(function(profile){
+              if(vanlucCall && vanlucCall.id===signal.call_id){
+                vanlucCall.peerName=profile.display_name||vanlucCall.peerName;
+                vanlucCall.peerAvatarUrl=profile.avatar_url||"";
+                const nameNode=document.getElementById("vanlucCallName");if(nameNode)nameNode.textContent=vanlucCall.peerName;
+                const placeholderName=document.getElementById("vanlucRemotePlaceholderName");if(placeholderName)placeholderName.textContent=vanlucCall.peerName;
+              }
+              if(document.getElementById("chatSection")?.hidden)document.getElementById("chatTabButton")?.click();
+              chatOpenConversation(signal.conversation_id,profile.display_name||"Contacto Yootushii").catch(function(error){console.warn("No se pudo abrir la conversación durante la llamada:",error);});
+            }).catch(function(error){console.warn("No se pudo cargar el perfil de quien llama:",error);});
           }catch(error){
-            vanlucIncomingOfferId=null;
-            vanlucCallBusy=false;
-            throw error;
+            vanlucStopRingback();vanlucIncomingOfferId=null;vanlucCallBusy=false;vanlucCall=null;vanlucCallHide();throw error;
           }
           return;
         }

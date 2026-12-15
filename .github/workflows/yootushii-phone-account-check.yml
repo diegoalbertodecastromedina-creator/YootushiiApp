@@ -13,7 +13,7 @@ jobs:
         with:
           node-version: 22
       - name: Check browser adapter syntax
-        run: node --check legacy-extraction/yootushii-phone-auth.js
+        run: node --check legacy-extraction/yootushii-independent-phone-auth.js
       - name: Run phone account tests
         run: node --test tests/yootushii-phone-auth.test.cjs
       - uses: denoland/setup-deno@v2

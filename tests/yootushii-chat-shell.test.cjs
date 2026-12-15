@@ -6,6 +6,7 @@ const html = fs.readFileSync("chat.html", "utf8");
 const bootstrap = fs.readFileSync("yootushii-chat-bootstrap.js", "utf8");
 const runtime = fs.readFileSync("legacy-extraction/chat-runtime.js", "utf8");
 const styles = fs.readFileSync("legacy-extraction/chat-styles.css", "utf8");
+const ayatawaa = fs.readFileSync("ayatawaa.js", "utf8");
 const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
 
 test("chat page mounts every required static runtime control", () => {

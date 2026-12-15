@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
-const source = fs.readFileSync("legacy-extraction/yootushii-phone-auth.js", "utf8");
+const source = fs.readFileSync("legacy-extraction/yootushii-independent-phone-auth.js", "utf8");
 
 function makeClient() {
   const calls = [];

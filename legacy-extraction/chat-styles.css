@@ -247,3 +247,19 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 #vanlucCallAccept{background:linear-gradient(120deg,#20c875,#078a55);color:white}
 #vanlucCallReject{background:linear-gradient(120deg,#f35b5b,#b51e32);color:white}
 @media(max-width:520px){.vanluc-call-overlay{gap:10px;padding-left:11px;padding-right:11px}.vanluc-call-top{justify-content:center}.vanluc-call-top>b{margin-right:auto}.vanluc-call-top>span{order:3;width:100%;text-align:center}.vanluc-call-top-actions{gap:6px;margin-left:0}.vanluc-call-top-actions button{min-width:39px;min-height:40px;padding:6px 8px}.vanluc-call-videos{height:52dvh;min-height:220px;border-radius:17px}}
+
+.chat-contact-section[hidden],.chat-request-section[hidden]{display:none!important}
+.chat-search-row{display:flex!important;align-items:center;gap:0!important}
+.chat-search-row input{flex:1!important;width:100%!important;min-width:0!important}
+.chat-search-row .chat-search-submit-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.yoo-mochila-button svg{width:22px;height:22px;fill:none;stroke:#F2D7A3;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.yoo-wayuu-pair svg{width:38px;height:38px;display:block}
+.yoo-wayuu-pair-large svg{width:54px;height:54px}
+.yoo-groups-mark.yoo-wayuu-pair{width:60px;height:60px;flex-basis:60px;border-radius:19px}
+.yoo-groups-empty-icon.yoo-wayuu-pair-large{width:88px;height:88px;border-radius:27px}
+.yoo-kanasu-card{overflow:hidden}
+.yoo-kanasu-art{height:118px;margin:-1px -1px 12px;overflow:hidden;border-radius:13px 13px 8px 8px;background:#102d45}
+.yoo-kanasu-image{display:block;width:100%;height:100%;object-fit:cover}
+.yoo-kanasu-card h3{margin-top:0}
+.yoo-glossary-entry strong{color:#F2D7A3}
+.yoo-ayatawaa-footnote{line-height:1.7}

@@ -519,6 +519,7 @@
     "provenance": "Meanings are contributed references and may depend on context. Unvalidated translations are identified as provisional."
   },
   "welcome": {
-    "origin_banner": "FROM LA GUAJIRA · TO THE WORLD"
+    "origin_banner": "FROM LA GUAJIRA · TO THE WORLD",
+    "description": "A space to meet, talk, and share. A digital community with its own identity, born in La Guajira."
   }
 }

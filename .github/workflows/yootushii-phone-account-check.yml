@@ -1,0 +1,23 @@
+name: Check independent Yootushii phone account
+on:
+  pull_request:
+    branches: ["main"]
+permissions:
+  contents: read
+jobs:
+  phone-account:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check browser adapter syntax
+        run: node --check legacy-extraction/yootushii-independent-phone-auth.js
+      - name: Run phone account tests
+        run: node --test tests/yootushii-phone-auth.test.cjs
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check account deletion Edge Function
+        run: deno check supabase/functions/delete-yootushii-account/index.ts

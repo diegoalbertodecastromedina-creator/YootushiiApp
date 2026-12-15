@@ -201,3 +201,12 @@ test("Push configuration endpoint exposes only the public VAPID key to authentic
   assert.ok(pushConfig.includes("BP9lNT5KiHFAxPrBwmPV4VfeilvCtc9xUlxChJJpxC6pxuqLXseAVjio5mziyzUPbE1N-3fDBnss65vFctRkkvg"));
   assert.ok(!pushConfig.includes("YOOTUSHII_VAPID_PRIVATE_KEY"));
 });
+
+test("El ajuste visible de notificaciones activa el registro Web Push real", () => {
+  const row = runtime.indexOf('addOption("♧","Notificaciones"');
+  assert.ok(row >= 0);
+  const end = runtime.indexOf('addOption("文"', row);
+  const handler = runtime.slice(row, end > row ? end : row + 400);
+  assert.ok(handler.includes("chatRequestNotifications();"));
+  assert.ok(!handler.includes("chatStartNotificationListener();"));
+});

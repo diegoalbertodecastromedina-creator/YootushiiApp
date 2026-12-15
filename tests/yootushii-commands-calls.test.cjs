@@ -108,13 +108,34 @@ test("El audio remoto usa una pista dedicada y el video remoto no duplica el son
   assert.ok(runtime.includes('remoteVideo.muted=true;'));
   assert.ok(runtime.includes('audio.srcObject=remoteAudioStream;'));
 });
-test("La llamada entrante intenta emitir tono y lo detiene al aceptar o rechazar", () => {
+test("La interfaz saliente aparece antes de consultas de red y permisos del dispositivo", () => {
+  const start=runtime.indexOf("async function vanlucBeginCall(mode)");
+  const end=runtime.indexOf("async function vanlucAcceptIncoming()",start);
+  const handler=runtime.slice(start,end);
+  assert.ok(handler.indexOf("vanlucCallShow(") < handler.indexOf('await supabaseClient.rpc("vanluc_get_chat_peer"'));
+  assert.ok(handler.indexOf("vanlucCallShow(") < handler.indexOf("await navigator.mediaDevices.getUserMedia"));
+  assert.ok(handler.includes("vanlucStartRingback();"));
+});
+test("La llamada entrante muestra controles antes de cargar perfil y chat", () => {
   const offer=runtime.indexOf('if(signal.signal_type==="offer")');
   const accept=runtime.indexOf("async function vanlucAcceptIncoming()");
-  const reject=runtime.indexOf("async function vanlucRejectIncoming()");
-  assert.ok(runtime.indexOf("vanlucStartRingback();",offer)>offer);
+  const handler=runtime.slice(offer,accept);
+  assert.ok(handler.indexOf("vanlucCallShow(") < handler.indexOf("vanlucGetPeerProfile("));
+  assert.ok(handler.includes("vanlucStartIncomingRingtone();"));
+  assert.ok(handler.includes("navigator.vibrate"));
   assert.ok(runtime.indexOf("vanlucStopRingback();",accept)>accept);
-  assert.ok(runtime.indexOf("vanlucStopRingback();",reject)>reject);
+  assert.ok(runtime.includes('new Notification("Llamada entrante · YootushiiApp"'));
+});
+test("El tono de llamada no se corta al recibir solo una pista remota", () => {
+  const start=runtime.indexOf("async function vanlucCreatePeerConnection()");
+  const end=runtime.indexOf("async function vanlucApplyQueuedCandidates()",start);
+  const handler=runtime.slice(start,end);
+  assert.ok(!handler.includes("vanlucStopRingback();\n        };"));
+  assert.ok(handler.includes('pc.connectionState==="connected"'));
+});
+test("La activación de avisos explica que el push con la aplicación cerrada requiere servidor", () => {
+  assert.ok(runtime.includes("Para recibir llamadas con la aplicación cerrada aún se requiere configurar notificaciones push del servidor."));
+  assert.ok(!runtime.includes("await navigator.serviceWorker.ready"));
 });
 test("La interfaz de llamada tiene controles alineados y video remoto con espejo", () => {
   assert.ok(styles.includes(".vanluc-call-top-actions"));

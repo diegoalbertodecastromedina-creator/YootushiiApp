@@ -395,7 +395,7 @@ test("voice and video calls mount in a full-screen layer and receive incoming si
   assert.ok(runtime.includes('document.body.appendChild(root);'));
   assert.ok(!runtime.includes('(conversationPane||document.body).appendChild(root)'));
   assert.ok(runtime.includes('vanlucStartCallSignalListener();'));
-  assert.ok(runtime.includes('await chatOpenConversation(signal.conversation_id,incomingName);'));
+  assert.ok(runtime.includes('chatOpenConversation(signal.conversation_id,profile.display_name||"Contacto Yootushii").catch'));
   assert.ok(runtime.includes('status==="CHANNEL_ERROR"||status==="TIMED_OUT"'));
   assert.ok(html.includes('.vanluc-call-overlay{position:fixed!important;inset:0!important;'));
   assert.ok(html.includes('.chat-head-actions #chatAudioCallButton'));
@@ -404,7 +404,7 @@ test("voice and video calls mount in a full-screen layer and receive incoming si
 
 
 test("incoming calls restore the chat tab when another app section is open", () => {
-  assert.ok(runtime.includes('if(document.getElementById("chatSection")?.hidden){document.getElementById("chatTabButton")?.click();}'));
+  assert.ok(runtime.includes('if(document.getElementById("chatSection")?.hidden)document.getElementById("chatTabButton")?.click();'));
   assert.ok(!runtime.includes('if(document.getElementById("callsScreen")&&!document.getElementById("callsScreen").hidden)'));
 });
 

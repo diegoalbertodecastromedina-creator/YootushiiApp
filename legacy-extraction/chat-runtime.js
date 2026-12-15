@@ -44,8 +44,7 @@
               throw new Error(chatTranslate("chat_runtime.push_unsupported","Este navegador no admite notificaciones push. Actualiza Chrome."));
             }
             // Reutiliza el trabajador único registrado al iniciar la aplicación.
-            await navigator.serviceWorker.ready;
-            chatUpdateNotificationStatus(chatTranslate("chat_runtime.notifications_ready","Permiso concedido y receptor de notificaciones instalado. Estamos conectando los avisos de llamadas."));
+            chatUpdateNotificationStatus("Permiso concedido. Los avisos funcionan mientras YootushiiApp y su conexión en tiempo real estén activos. Para recibir llamadas con la aplicación cerrada aún se requiere configurar notificaciones push del servidor.");
             if (chatEnableNotifications) chatEnableNotifications.textContent = chatTranslate("chat_runtime.notifications_activated","NOTIFICACIONES ACTIVADAS");
             chatStartNotificationListener();
             new Notification("YootushiiApp", {body:chatTranslate("chat_runtime.notifications_preparing","Permiso concedido. Estamos preparando los avisos de llamadas y mensajes.")});
@@ -296,6 +295,27 @@
         }
       }
 
+      function vanlucStartIncomingRingtone() {
+        vanlucStopRingback();
+        try {
+          const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+          if(!AudioContextClass)return;
+          const context=new AudioContextClass();
+          vanlucRingAudioContext=context;
+          const ring=function(){
+            if(vanlucRingAudioContext!==context||context.state==="closed")return;
+            [480,620].forEach(function(frequency,index){
+              const oscillator=context.createOscillator(),gain=context.createGain(),now=context.currentTime+index*0.42;
+              oscillator.type="sine";oscillator.frequency.setValueAtTime(frequency,now);
+              gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.055,now+0.035);
+              gain.gain.setValueAtTime(0.055,now+0.24);gain.gain.exponentialRampToValueAtTime(0.0001,now+0.29);
+              oscillator.connect(gain);gain.connect(context.destination);oscillator.start(now);oscillator.stop(now+0.3);
+            });
+          };
+          context.resume().then(function(){if(vanlucRingAudioContext!==context)return;ring();vanlucRingTimer=setInterval(ring,1700);}).catch(function(){vanlucStopRingback();});
+        } catch(error){console.warn("No se pudo reproducir el tono entrante:",error);vanlucStopRingback();}
+      }
+
       function vanlucCallStatus(message) {
         const node = document.getElementById("vanlucCallStatus");
         if (node) node.textContent = message || "";
@@ -438,7 +458,6 @@
               track.addEventListener("mute",function(){const p=document.getElementById("vanlucRemotePlaceholder");if(p)p.style.display="flex";});
             }
           }
-          vanlucStopRingback();
         };
         pc.onconnectionstatechange=function(){
           if(!vanlucCall)return;
@@ -481,26 +500,37 @@
             if(busyResult.error)throw busyResult.error;
             return;
           }
-          // Reserve the incoming-call slot before any network/profile await so duplicate
-          // offers cannot race and open two incoming-call screens.
           vanlucCallBusy=true;
           vanlucIncomingOfferId=signal.call_id;
-          vanlucStartRingback();
           try{
             const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:signal.conversation_id});
             if(peer.error || peer.data!==signal.sender_id){vanlucIncomingOfferId=null;vanlucCallBusy=false;return;}
-            const profile=await vanlucGetPeerProfile(signal.sender_id);
-            const incomingName=profile.display_name||"Contacto Yootushii";
-            if(document.getElementById("chatSection")?.hidden){document.getElementById("chatTabButton")?.click();}
-            await chatOpenConversation(signal.conversation_id,incomingName);
-            vanlucCall={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id,peerName:incomingName,peerAvatarUrl:profile.avatar_url||"",mode:(signal.payload&&signal.payload.mode)==="video"?"video":"audio",incomingOffer:signal.payload&&signal.payload.description};
+            const mode=(signal.payload&&signal.payload.mode)==="video"?"video":"audio";
+            vanlucCall={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id,peerName:"Contacto Yootushii",peerAvatarUrl:"",mode:mode,incomingOffer:signal.payload&&signal.payload.description};
             vanlucPendingCandidates=vanlucEarlyIceSignals.get(signal.call_id)||[];
             vanlucEarlyIceSignals.delete(signal.call_id);
-            vanlucCallShow(vanlucCall.peerName,vanlucCall.mode,chatTranslate("calls.incoming","Te están llamando por YootushiiApp."),true,vanlucCall.peerAvatarUrl);
+            // La pantalla para contestar se presenta antes de cargar el perfil o el historial.
+            vanlucCallShow(vanlucCall.peerName,mode,chatTranslate("calls.incoming","Te están llamando por YootushiiApp."),true,"");
+            vanlucStartIncomingRingtone();
+            if(navigator.vibrate)navigator.vibrate([350,180,350,180,600]);
+            if(document.hidden && "Notification" in window && Notification.permission==="granted"){
+              try{
+                const notice=new Notification("Llamada entrante · YootushiiApp",{body:"Tienes una llamada de voz o vídeo. Abre YootushiiApp para contestar.",tag:"yootushii-call-"+signal.call_id,requireInteraction:true,renotify:true});
+                notice.onclick=function(){window.focus();notice.close();};
+              }catch(notificationError){console.warn("No se pudo mostrar el aviso de llamada:",notificationError);}
+            }
+            vanlucGetPeerProfile(signal.sender_id).then(function(profile){
+              if(vanlucCall && vanlucCall.id===signal.call_id){
+                vanlucCall.peerName=profile.display_name||vanlucCall.peerName;
+                vanlucCall.peerAvatarUrl=profile.avatar_url||"";
+                const nameNode=document.getElementById("vanlucCallName");if(nameNode)nameNode.textContent=vanlucCall.peerName;
+                const placeholderName=document.getElementById("vanlucRemotePlaceholderName");if(placeholderName)placeholderName.textContent=vanlucCall.peerName;
+              }
+              if(document.getElementById("chatSection")?.hidden)document.getElementById("chatTabButton")?.click();
+              chatOpenConversation(signal.conversation_id,profile.display_name||"Contacto Yootushii").catch(function(error){console.warn("No se pudo abrir la conversación durante la llamada:",error);});
+            }).catch(function(error){console.warn("No se pudo cargar el perfil de quien llama:",error);});
           }catch(error){
-            vanlucIncomingOfferId=null;
-            vanlucCallBusy=false;
-            throw error;
+            vanlucStopRingback();vanlucIncomingOfferId=null;vanlucCallBusy=false;vanlucCall=null;vanlucCallHide();throw error;
           }
           return;
         }
@@ -557,12 +587,22 @@
         }
         vanlucCallBusy=true;
         vanlucStartRingback();
+        vanlucCall={id:crypto.randomUUID(),conversationId:activeChatId,peerId:null,peerName:activeChatTitle||"Contacto Yootushii",peerAvatarUrl:"",mode:mode,cameraFacing:"user",localStream:null,pc:null};
+        const callId=vanlucCall.id;
+        // La interfaz aparece en el mismo gesto, antes de cualquier consulta o permiso.
+        vanlucCallShow(vanlucCall.peerName,mode,"Preparando llamada…",false,"");
         try{
           const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:activeChatId});
           if(peer.error)throw peer.error;
-          const profile=await vanlucGetPeerProfile(peer.data);
-          vanlucCall={id:crypto.randomUUID(),conversationId:activeChatId,peerId:peer.data,peerName:profile.display_name||activeChatTitle||"Contacto Yootushii",peerAvatarUrl:profile.avatar_url||"",mode:mode,cameraFacing:"user",localStream:null,pc:null};
-          vanlucCallShow(vanlucCall.peerName,mode,chatTranslate("calls.permission_prefix","Solicitando permiso de ")+(mode==="video"?chatTranslate("calls.camera_and_microphone","cámara y micrófono…"):chatTranslate("calls.microphone","micrófono…")),false,vanlucCall.peerAvatarUrl);
+          if(!peer.data)throw new Error("No se encontró el contacto de esta conversación.");
+          vanlucCall.peerId=peer.data;
+          vanlucGetPeerProfile(peer.data).then(function(profile){
+            if(!vanlucCall||vanlucCall.id!==callId)return;
+            vanlucCall.peerName=profile.display_name||vanlucCall.peerName;
+            vanlucCall.peerAvatarUrl=profile.avatar_url||"";
+            const nameNode=document.getElementById("vanlucCallName");if(nameNode)nameNode.textContent=vanlucCall.peerName;
+          }).catch(function(){});
+          vanlucCallStatus(chatTranslate("calls.permission_prefix","Solicitando permiso de ")+(mode==="video"?chatTranslate("calls.camera_and_microphone","cámara y micrófono…"):chatTranslate("calls.microphone","micrófono…")));
           vanlucCall.localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:mode==="video"?{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
           if(mode==="video"){
             const local=document.getElementById("vanlucLocalVideo");
@@ -573,7 +613,7 @@
           await pc.setLocalDescription(offer);
           await vanlucSendSignal("offer",{mode:mode,description:pc.localDescription.toJSON()});
           await vanlucFlushOutgoingCandidates();
-          vanlucCallStatus(chatTranslate("calls.calling_prefix","Llamando a ")+activeChatTitle+chatTranslate("calls.calling_suffix","… Esperando respuesta."));
+          vanlucCallStatus(chatTranslate("calls.calling_prefix","Llamando a ")+vanlucCall.peerName+chatTranslate("calls.calling_suffix","… Esperando respuesta."));
         }catch(error){
           vanlucStopRingback();
           await vanlucEndCall(false);

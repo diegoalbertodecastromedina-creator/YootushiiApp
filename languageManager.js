@@ -115,10 +115,20 @@
     }, 0);
   }
 
+  function countTranslated(base, target) {
+    if (!base || typeof base !== "object" || !target || typeof target !== "object") return 0;
+    return Object.entries(base).reduce(function (total, entry) {
+      const key = entry[0], baseValue = entry[1], translatedValue = target[key];
+      if (typeof baseValue === "string") return total + (typeof translatedValue === "string" && translatedValue.trim() ? 1 : 0);
+      if (baseValue && typeof baseValue === "object" && !Array.isArray(baseValue)) return total + countTranslated(baseValue, translatedValue);
+      return total;
+    }, 0);
+  }
+
   function getCoverage(code) {
     const target = supported.includes(code) ? catalogs[code] : catalogs[current];
     const total = countStrings(catalogs.es);
-    const translated = countStrings(target);
+    const translated = countTranslated(catalogs.es, target);
     return { code: supported.includes(code) ? code : current, translated: translated, total: total, percent: total ? Math.round(translated / total * 100) : 0 };
   }
 

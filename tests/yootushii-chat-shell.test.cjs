@@ -516,3 +516,23 @@ test("Grupos y memoria textil muestran ilustraciones visuales", () => {
   assert.match(html,/yoo-wayuu-pair/);
   assert.match(ayatawaa,/yoo-kanasu-image/);
 });
+
+test("chat removes duplicate avatar fallback and keeps the Guajira wallpaper visible behind translucent messages", () => {
+  assert.ok(html.includes(".chat-peer-avatar-fallback[hidden],.chat-peer-avatar[hidden]{display:none!important}"));
+  assert.ok(html.includes(".chat-messages:before,"));
+  assert.ok(html.includes("content:none!important;display:none!important"));
+  assert.ok(html.includes("rgba(9,30,43,.46)"));
+  assert.ok(html.includes('url("../assets/guajira-wallpaper.svg")'));
+});
+test("contact profile opens from the avatar or name and exposes real conversation tools", () => {
+  assert.ok(runtime.includes("function chatShowPeerProfile()"));
+  assert.ok(runtime.includes("activeChatPeerId = peerResult.data"));
+  assert.ok(runtime.includes('addOption("▣","Administrar almacenamiento"'));
+  assert.ok(runtime.includes('addOption("♧","Notificaciones"'));
+  assert.ok(runtime.includes('addOption("◉","Restringir y ocultar este chat en el dispositivo"'));
+  assert.ok(runtime.includes('addOption("⊘","Bloquear este contacto"'));
+  assert.ok(runtime.includes('addOption("⌫","Vaciar chat"'));
+  assert.ok(runtime.includes('addOption("↗","Compartir este chat"'));
+  assert.ok(runtime.includes('addOption("✎","Editar este chat"'));
+  assert.ok(runtime.includes('createSignedUrl(item.path,3600)'));
+});

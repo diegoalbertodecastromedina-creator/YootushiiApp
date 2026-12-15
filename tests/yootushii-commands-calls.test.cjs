@@ -195,6 +195,6 @@ test("Push sender authenticates the caller and validates conversation membership
 
 test("Push configuration endpoint exposes only the public VAPID key to authenticated users", () => {
   assert.ok(pushConfig.includes("supabase.auth.getUser(token)"));
-  assert.ok(pushConfig.includes("YOOTUSHII_VAPID_PUBLIC_KEY"));
+  assert.ok(pushConfig.includes("BP9lNT5KiHFAxPrBwmPV4VfeilvCtc9xUlxChJJpxC6pxuqLXseAVjio5mziyzUPbE1N-3fDBnss65vFctRkkvg"));
   assert.ok(!pushConfig.includes("YOOTUSHII_VAPID_PRIVATE_KEY"));
 });

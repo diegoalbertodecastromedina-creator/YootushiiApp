@@ -59,7 +59,17 @@ async function start() {
   if (topCameraButton && cameraInput) topCameraButton.addEventListener("click", () => cameraInput.click());
   const addContactButton = document.getElementById("yooAddContactButton");
   const searchInput = document.getElementById("chatSearchInput");
-  if (addContactButton && searchInput) addContactButton.addEventListener("click", () => { searchInput.focus(); searchInput.scrollIntoView({behavior:"smooth",block:"center"}); });
+  const contactsPanel = document.querySelector(".chat-contact-section");
+  const requestsPanel = document.querySelector(".chat-request-section");
+  if (contactsPanel) contactsPanel.hidden = true;
+  if (requestsPanel) requestsPanel.hidden = true;
+  if (addContactButton) addContactButton.addEventListener("click", () => {
+    const opening = !!contactsPanel?.hidden;
+    if (contactsPanel) contactsPanel.hidden = !opening;
+    if (requestsPanel) requestsPanel.hidden = !opening;
+    addContactButton.setAttribute("aria-expanded", String(opening));
+    if (opening && searchInput) { searchInput.focus(); searchInput.scrollIntoView({behavior:"smooth",block:"center"}); }
+  });
 
   // YootushiiApp: emoji picker attached to the real message composer.
   const emojiButton = document.getElementById("chatEmojiButton");
@@ -128,7 +138,7 @@ async function start() {
   syncChatLanguage(window.YootushiiI18n?.getLanguage() || "es");
   syncCallsTarget();
   const clearTabStates = () => {
-    [chatTabButton,groupsTabButton,callsTabButton,ayatawaaTabButton].forEach(button => {
+    [chatTabButton,groupsTabButton,ayatawaaTabButton].forEach(button => {
       button?.classList.remove("active");
       button?.setAttribute("aria-pressed","false");
     });

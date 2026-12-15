@@ -136,6 +136,18 @@
     "resend": "Alu'ujawaa waneejatü",
     "messages": {
       "invalid_code": "Nnojoishi anain pütchi e'raajia"
+    },
+    "phone_mode": "Antaa sulu'u püwayuuse",
+    "email_mode": "Antaa süka korreeo",
+    "send_sms": "ALU'UJAWAA PÜTCHI E'RAAJIA SMS",
+    "create_account": "Akumajaa takuaippa",
+    "create_account_link": "Akumajaa takuaippa",
+    "back_chat": "← O'unaa sünain yootoo",
+    "modes": {
+      "phoneLogin": {
+        "title": "Antaa sulu'u püwayuuse",
+        "intro": "Ashajaa pünuumerotse sümaa pütchi e'raajia mma. Walu'ujeerü pümüin wanee pütchi e'raajia waneejatü."
+      }
     }
   },
   "labels": {

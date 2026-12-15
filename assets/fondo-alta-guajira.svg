@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Cielo cálido del atardecer en la Alta Guajira -->
+    <linearGradient id="cieloGuajira" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FCE7C8" />
+      <stop offset="55%" stop-color="#F8D29D" />
+      <stop offset="100%" stop-color="#F2B872" />
+    </linearGradient>
+
+    <!-- Mar Caribe turquesa -->
+    <linearGradient id="marCaribe" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E6B7B" />
+      <stop offset="60%" stop-color="#2A8C9E" />
+      <stop offset="100%" stop-color="#48A9B8" />
+    </linearGradient>
+
+    <!-- Arena dorada de las Dunas de Taroa -->
+    <linearGradient id="dunaPrincipal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F4C983" />
+      <stop offset="100%" stop-color="#E2A452" />
+    </linearGradient>
+
+    <linearGradient id="dunaSombra" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D9913B" />
+      <stop offset="100%" stop-color="#C47829" />
+    </linearGradient>
+
+    <!-- Textura sutil de tejido kanaas en el cielo -->
+    <pattern id="kanaasSutil" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M 30 5 L 55 30 L 30 55 L 5 30 Z" fill="none" stroke="#D94E34" stroke-width="1" opacity="0.06" />
+      <circle cx="30" cy="30" r="2" fill="#D94E34" opacity="0.06" />
+    </pattern>
+  </defs>
+
+  <!-- 1. Cielo + Trama sutil Wayuu -->
+  <rect width="800" height="820" fill="url(#cieloGuajira)" />
+  <rect width="800" height="820" fill="url(#kanaasSutil)" />
+
+  <!-- 2. Sol de La Guajira con halo suave -->
+  <circle cx="580" cy="340" r="145" fill="#FFF3D6" opacity="0.35" />
+  <circle cx="580" cy="340" r="95" fill="#FFF7E2" opacity="0.75" />
+
+  <!-- 3. Horizonte del Mar Caribe -->
+  <rect x="0" y="720" width="800" height="230" fill="url(#marCaribe)" />
+  <!-- Brillos suaves en el agua -->
+  <path d="M 40 760 H 220 M 320 790 H 540 M 110 830 H 360" stroke="#A8E1EA" stroke-width="3" stroke-linecap="round" opacity="0.45" />
+
+  <!-- 4. Silueta del Cerro Pilón de Azúcar (Cabo de la Vela) al fondo -->
+  <path d="M 0 725 L 70 675 L 145 645 L 220 680 L 310 725 Z" fill="#C98A5B" opacity="0.75" />
+  <path d="M 145 645 L 220 680 L 310 725 L 170 725 Z" fill="#B07144" opacity="0.75" />
+
+  <!-- 5. Espuma de la orilla donde el desierto toca el mar -->
+  <path d="M 0 855 Q 240 815 480 875 T 800 845 V 920 H 0 Z" fill="#E8F6F8" opacity="0.7" />
+
+  <!-- 6. Dunas de Taroa (Primer y segundo plano) -->
+  <!-- Duna media -->
+  <path d="M 0 870 Q 260 810 520 910 T 800 880 V 1400 H 0 Z" fill="url(#dunaSombra)" />
+  <!-- Cresta iluminada de la duna principal -->
+  <path d="M -20 930 Q 310 855 590 1010 T 830 980 V 1400 H -20 Z" fill="url(#dunaPrincipal)" />
+  <!-- Onda inferior de arena -->
+  <path d="M 0 1140 Q 280 1080 560 1190 T 800 1150 V 1400 H 0 Z" fill="#E7AE5E" opacity="0.8" />
+
+  <!-- 7. Cardón / Cactus Guajiro en primer plano (esquina inferior izquierda) -->
+  <g transform="translate(85, 990)" fill="#4D7838" opacity="0.9">
+    <!-- Tallo central -->
+    <rect x="26" y="10" width="22" height="190" rx="11" />
+    <!-- Brazo izquierdo -->
+    <path d="M 26 95 H 12 A 10 10 0 0 1 2 85 V 48 A 10 10 0 0 1 22 48 V 75 H 26 Z" />
+    <!-- Brazo derecho -->
+    <path d="M 48 80 H 64 A 10 10 0 0 0 74 70 V 35 A 10 10 0 0 0 54 35 V 62 H 48 Z" />
+    <!-- Líneas de textura del cactus -->
+    <line x1="37" y1="20" x2="37" y2="190" stroke="#365726" stroke-width="2" />
+  </g>
+</svg>

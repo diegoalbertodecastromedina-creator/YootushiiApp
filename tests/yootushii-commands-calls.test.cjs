@@ -30,9 +30,9 @@ test("incoming ICE candidates arriving before offer setup are queued by call id"
 test("La Guajira wallpaper is selectable and keeps message text legible", () => {
   assert.ok(runtime.includes('data-wall="guajira"'));
   assert.ok(styles.includes('.chat-messages[data-wallpaper="guajira"]'));
-  assert.ok(styles.includes('url("../assets/guajira-wallpaper.svg")'));
+  assert.ok(styles.includes('url("../assets/fondo-alta-guajira.svg")'));
   assert.ok(styles.includes("backdrop-filter:blur(5px)"));
-  assert.ok(fs.existsSync("assets/guajira-wallpaper.svg"));
+  assert.ok(fs.existsSync("assets/fondo-alta-guajira.svg"));
 });
 
 test("El control de audio remoto funciona en llamadas de voz y videollamadas", () => {

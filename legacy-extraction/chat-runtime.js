@@ -777,7 +777,7 @@
         <div style="display:flex;gap:8px;margin-top:16px"><button id="vanlucRoomSave" type="button" style="flex:1;padding:13px;border:0;border-radius:10px;background:#F2A900;color:#080b10;font-weight:900">${tr("common.save_changes","GUARDAR CAMBIOS")}</button><button id="vanlucRoomCancel" type="button" style="padding:13px;border:1px solid #4a83b5;border-radius:10px;background:transparent;color:#fff">${tr("common.close","CERRAR")}</button></div></div>`;
         document.body.appendChild(modal);
         const font=modal.querySelector("#vanlucRoomFont"),size=modal.querySelector("#vanlucRoomSize"),preview=modal.querySelector("#vanlucRoomPreviewText"),previewBox=modal.querySelector("#vanlucRoomPreview");
-        let background=p.background||"#0b1d2c",accent=p.accent||"#F2A900",wallpaper=p.wallpaper||"signature";
+        let background=p.background||"#0b1d2c",accent=p.accent||"#F2A900",wallpaper=p.wallpaper||"guajira";
         font.value=p.font||"Arial, Helvetica, sans-serif";size.value=p.size||"15";
         const updatePreview=()=>{preview.style.fontFamily=font.value;preview.style.fontSize=size.value+"px";previewBox.style.background=background;previewBox.style.borderColor=accent;previewBox.style.boxShadow="0 0 22px "+accent+"22";};
         modal.querySelectorAll("[data-wall]").forEach(btn=>{btn.classList.toggle("selected",btn.dataset.wall===wallpaper);btn.addEventListener("click",()=>{wallpaper=btn.dataset.wall;modal.querySelectorAll("[data-wall]").forEach(b=>b.classList.toggle("selected",b===btn));});});

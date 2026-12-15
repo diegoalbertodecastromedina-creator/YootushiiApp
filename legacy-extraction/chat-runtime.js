@@ -156,6 +156,29 @@
         }
         bubble.append(time);
         chatMessages.appendChild(bubble);
+        if(chatIsHidden(activeChatId)){bubble.style.filter="blur(12px)";bubble.setAttribute("aria-hidden","true");}
+      }
+      function chatHiddenStorageKey(conversationId){return "yootushii.chat.hidden."+currentSession.user.id+"."+conversationId;}
+      function chatIsHidden(conversationId){try{return localStorage.getItem(chatHiddenStorageKey(conversationId))==="1";}catch(error){return false;}}
+      function chatApplyHiddenState(){
+        const existing=document.getElementById("yootushiiHiddenChatCover");
+        if(existing)existing.remove();
+        const hidden=!!activeChatId&&chatIsHidden(activeChatId);
+        [...chatMessages.children].forEach(node=>{node.style.filter=hidden?"blur(12px)":"";node.setAttribute("aria-hidden",hidden?"true":"false");});
+        chatComposeInput.disabled=hidden;
+        chatSendButton.disabled=hidden;
+        [chatAttachButton,chatEmojiButton].forEach(button=>{if(button)button.disabled=hidden;});
+        if(!hidden)return;
+        chatMessages.style.position="relative";
+        const cover=document.createElement("div");cover.id="yootushiiHiddenChatCover";
+        cover.style.cssText="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;text-align:center;background:rgba(5,15,25,.78);backdrop-filter:blur(8px);color:#fff";
+        const title=document.createElement("strong");title.textContent="Conversación protegida";
+        const note=document.createElement("span");note.textContent="El contenido está oculto en este dispositivo. La otra persona no recibe ningún cambio.";
+        note.style.cssText="max-width:260px;color:#c2d2dc;font-size:12px;line-height:1.5";
+        const reveal=document.createElement("button");reveal.type="button";reveal.textContent="Mostrar conversación";
+        reveal.style.cssText="padding:11px 18px;border:0;border-radius:22px;background:#f2a900;color:#111;font-weight:800";
+        reveal.addEventListener("click",function(){try{localStorage.removeItem(chatHiddenStorageKey(activeChatId));chatApplyHiddenState();chatSetStatus("La conversación volvió a mostrarse en este dispositivo.");}catch(error){chatShowActionDialog("No se pudo mostrar","El navegador no permitió cambiar esta preferencia local.");}});
+        cover.append(title,note,reveal);chatMessages.append(cover);
       }
       function chatClearStorageKey(conversationId){return "yootushii.chat.clearedAt."+currentSession.user.id+"."+conversationId;}
       function chatGetClearBefore(conversationId){
@@ -792,6 +815,9 @@
         try { const alias=localStorage.getItem("yootushii.chat.alias."+currentSession.user.id+"."+conversationId); if(alias) activeChatTitle=alias; } catch(e) {}
         activeChatPeerId = null; activeChatPeerProfile = null;
         chatMessages.style.filter = "";
+        document.getElementById("yootushiiHiddenChatCover")?.remove();
+        chatComposeInput.disabled=false;chatSendButton.disabled=false;
+        [chatAttachButton,chatEmojiButton].forEach(button=>{if(button)button.disabled=false;});
         if (chatActiveName) chatActiveName.textContent = activeChatTitle;
         chatSectionElement.classList.add("chat-in-conversation");
         document.querySelector("#chatSection .chat-conversation")?.removeAttribute("hidden");
@@ -820,6 +846,7 @@
         chatSetStatus("");
         if (activeChatChannel) { await supabaseClient.removeChannel(activeChatChannel); activeChatChannel = null; }
         await chatLoadMessages(conversationId);
+        chatApplyHiddenState();
         activeChatChannel = supabaseClient.channel("vanluc-chat-" + conversationId)
           .on("postgres_changes", {event:"INSERT", schema:"public", table:"vanluc_messages", filter:"conversation_id=eq." + conversationId}, function(payload) {
             if (!payload.new || payload.new.sender_id === currentSession.user.id || new Date(payload.new.created_at||0).getTime()<=chatGetClearBefore(conversationId)) return;
@@ -844,7 +871,7 @@
         const addOption=(icon,title,detail,fn,danger)=>{const b=document.createElement("button");b.type="button";b.className="vanluc-peer-profile-row"+(danger?" danger":"");const mark=document.createElement("span");mark.className="profile-icon";mark.textContent=icon;const copy=document.createElement("span");const strong=document.createElement("b");strong.textContent=title;const small=document.createElement("small");small.textContent=detail;copy.append(strong,small);b.append(mark,copy);b.addEventListener("click",fn);options.append(b);return b;};
         const storage=addOption("▣","Administrar almacenamiento","Calculando…",()=>{});
         addOption("♧","Notificaciones","Activar avisos de mensajes en este dispositivo",async()=>{if(!("Notification" in window)){chatShowActionDialog("Notificaciones","Este navegador no admite notificaciones.");return;}const p=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;if(p==="granted"){chatStartNotificationListener();chatShowActionDialog("Notificaciones activas","Los avisos de mensajes se mostrarán mientras YootushiiApp esté abierto o el navegador permita ejecutar la página en segundo plano.");}else chatShowActionDialog("Notificaciones","No se concedió el permiso. Puedes habilitarlo en los ajustes del sitio.");});
-        addOption("◉","Restringir y ocultar este chat en el dispositivo","Ocultar el contenido en esta pantalla",()=>{if(!confirm("¿Ocultar el contenido de este chat en este dispositivo? No bloquea al contacto ni borra mensajes."))return;chatMessages.style.filter="blur(12px)";backdrop.remove();chatShowActionDialog("Chat oculto","El contenido quedó difuminado en esta pantalla. Al volver a abrir el chat se mostrará normalmente.");});
+        addOption("◉","Restringir y ocultar este chat en el dispositivo","Ocultar el contenido hasta que decidas mostrarlo",()=>{if(!confirm("¿Proteger esta conversación en este dispositivo? El contenido quedará oculto hasta que pulses Mostrar conversación. No bloquea al contacto ni borra mensajes."))return;try{localStorage.setItem(chatHiddenStorageKey(activeChatId),"1");chatApplyHiddenState();backdrop.remove();chatSetStatus("Conversación protegida en este dispositivo.");}catch(error){chatShowActionDialog("No se pudo ocultar","El navegador no permitió guardar esta preferencia local.");}});
         addOption("⊘","Bloquear este contacto","Pendiente de conectar el bloqueo seguro",()=>chatShowActionDialog("Bloqueo pendiente","El bloqueo real aún no está conectado al servicio. No se ha bloqueado a nadie."),true);
         addOption("⌫","Vaciar chat","Solo en este dispositivo",()=>{backdrop.remove();chatClearConversationForDevice();});
         addOption("↗","Compartir este chat","Compartir texto de los mensajes cargados",async()=>{const text=[...chatMessages.querySelectorAll(".chat-bubble")].map(x=>x.innerText).join("\n");if(!text){chatShowActionDialog("Chat vacío","No hay mensajes cargados.");return;}try{if(navigator.share)await navigator.share({title:"Conversación · YootushiiApp",text});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);chatShowActionDialog("Copiado","Se copiaron los mensajes cargados.");}else chatShowActionDialog("No disponible","Este navegador no permite compartir ni copiar.");}catch(e){if(e.name!=="AbortError")chatShowActionDialog("No se pudo compartir",e.message);}});

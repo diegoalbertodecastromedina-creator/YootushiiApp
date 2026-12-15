@@ -112,7 +112,9 @@
     "security": "Aa'inmajaa",
     "language_note": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español. Conservar literalmente las variantes aportadas y validar con hablantes competentes."
   },
-  "home": {},
+  "home": {
+    "brand_tag": "WAPÜTCHI, WA'ATAPAJIRAAYA"
+  },
   "welcome": {
     "title": "Antaa anain sünain YootushiiApp",
     "slogan": "Püma'ana. Pünüiki. Püwayuuse.",

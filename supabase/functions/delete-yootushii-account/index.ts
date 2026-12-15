@@ -23,7 +23,7 @@ Deno.serve(async (request: Request) => {
     return json(403, { error: "Origen no autorizado." });
   }
 
-  const match = (request.headers.get("authorization") || "").match(/^Bearer\\s+(.+)$/i);
+  const match = (request.headers.get("authorization") || "").match(/^Bearer\s+(.+)$/i);
   if (!match) return json(401, { error: "Debes iniciar sesión nuevamente." });
   const token = match[1];
 

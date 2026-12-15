@@ -525,5 +525,36 @@
     "description": "Un espacio para encontrarnos, conversar y compartir. Una comunidad digital con identidad propia, nacida en La Guajira.",
     "slogan": "Tu espacio. Tu voz. Tu comunidad.",
     "badge": "IDENTIDAD DE LA GUAJIRA"
+  },
+  "register": {
+    "title": "Crear cuenta",
+    "upload_photo": "Subir foto de perfil",
+    "name_label": "Tu nombre",
+    "name_placeholder": "Escribe tu nombre...",
+    "clan_label": "Tu clan / E'irukuu",
+    "clan_select": "Selecciona tu clan",
+    "clan_other": "Arijuna / Otro",
+    "location_label": "Territorio / Ciudad",
+    "location_placeholder": "Maicao, La Guajira...",
+    "bio_label": "Estado o frase (opcional)",
+    "bio_placeholder": "Nuestra palabra, nuestra conexión...",
+    "submit_btn": "COMPLETAR REGISTRO",
+    "already_have_account": "¿Ya tienes cuenta? Inicia sesión",
+    "clans": {
+      "pushaina": "Pushaina",
+      "uriana": "Uriana",
+      "epiayu": "Epiayú",
+      "jinnu": "Jinnu",
+      "ipuana": "Ipuana",
+      "jusayu": "Jusayú",
+      "jayaliyuu": "Jayaliyuu",
+      "uraliyuu": "Uraliyuu",
+      "aapushana": "Aapüshana",
+      "pausayuu": "Pausayuu",
+      "sapuana": "Sapüana",
+      "sijuana": "Sijuana",
+      "ulewana": "Ulewana",
+      "arijuna": "Arijuna / Otro"
+    }
   }
 }

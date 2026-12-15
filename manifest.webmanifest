@@ -1,0 +1,20 @@
+{
+  "id": "./chat.html",
+  "name": "YootushiiApp",
+  "short_name": "Yootushii",
+  "description": "Nuestra palabra, nuestra conexión. Mensajería nacida en La Guajira.",
+  "lang": "es-CO",
+  "start_url": "./chat.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071b2d",
+  "theme_color": "#0F4C81",
+  "icons": [
+    {
+      "src": "./logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -557,12 +557,22 @@
         }
         vanlucCallBusy=true;
         vanlucStartRingback();
+        vanlucCall={id:crypto.randomUUID(),conversationId:activeChatId,peerId:null,peerName:activeChatTitle||"Contacto Yootushii",peerAvatarUrl:"",mode:mode,cameraFacing:"user",localStream:null,pc:null};
+        const callId=vanlucCall.id;
+        // La interfaz aparece en el mismo gesto, antes de cualquier consulta o permiso.
+        vanlucCallShow(vanlucCall.peerName,mode,"Preparando llamada…",false,"");
         try{
           const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:activeChatId});
           if(peer.error)throw peer.error;
-          const profile=await vanlucGetPeerProfile(peer.data);
-          vanlucCall={id:crypto.randomUUID(),conversationId:activeChatId,peerId:peer.data,peerName:profile.display_name||activeChatTitle||"Contacto Yootushii",peerAvatarUrl:profile.avatar_url||"",mode:mode,cameraFacing:"user",localStream:null,pc:null};
-          vanlucCallShow(vanlucCall.peerName,mode,chatTranslate("calls.permission_prefix","Solicitando permiso de ")+(mode==="video"?chatTranslate("calls.camera_and_microphone","cámara y micrófono…"):chatTranslate("calls.microphone","micrófono…")),false,vanlucCall.peerAvatarUrl);
+          if(!peer.data)throw new Error("No se encontró el contacto de esta conversación.");
+          vanlucCall.peerId=peer.data;
+          vanlucGetPeerProfile(peer.data).then(function(profile){
+            if(!vanlucCall||vanlucCall.id!==callId)return;
+            vanlucCall.peerName=profile.display_name||vanlucCall.peerName;
+            vanlucCall.peerAvatarUrl=profile.avatar_url||"";
+            const nameNode=document.getElementById("vanlucCallName");if(nameNode)nameNode.textContent=vanlucCall.peerName;
+          }).catch(function(){});
+          vanlucCallStatus(chatTranslate("calls.permission_prefix","Solicitando permiso de ")+(mode==="video"?chatTranslate("calls.camera_and_microphone","cámara y micrófono…"):chatTranslate("calls.microphone","micrófono…")));
           vanlucCall.localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:mode==="video"?{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
           if(mode==="video"){
             const local=document.getElementById("vanlucLocalVideo");
@@ -573,7 +583,7 @@
           await pc.setLocalDescription(offer);
           await vanlucSendSignal("offer",{mode:mode,description:pc.localDescription.toJSON()});
           await vanlucFlushOutgoingCandidates();
-          vanlucCallStatus(chatTranslate("calls.calling_prefix","Llamando a ")+activeChatTitle+chatTranslate("calls.calling_suffix","… Esperando respuesta."));
+          vanlucCallStatus(chatTranslate("calls.calling_prefix","Llamando a ")+vanlucCall.peerName+chatTranslate("calls.calling_suffix","… Esperando respuesta."));
         }catch(error){
           vanlucStopRingback();
           await vanlucEndCall(false);

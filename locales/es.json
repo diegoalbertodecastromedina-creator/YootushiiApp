@@ -230,7 +230,9 @@
     "chat_title": "YOOTUSHII CHAT",
     "select_conversation": "Selecciona una conversación o busca una persona para comenzar.",
     "emojis": "Emojis",
-    "add_contact": "Añadir contacto"
+    "add_contact": "Añadir contacto",
+    "open_textile": "Abrir memoria textil y cultura",
+    "textile_title": "Memoria textil y cultura"
   },
   "groups_screen": {
     "empty_description": "Cuando los grupos estén habilitados podrás reunir contactos, compartir mensajes y participar en conversaciones colectivas.",

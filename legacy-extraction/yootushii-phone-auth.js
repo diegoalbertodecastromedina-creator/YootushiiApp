@@ -164,7 +164,7 @@
     async function verifyDeletionCode(value, token) {
       const phone = normalizePhone(value);
       const code = String(token || "").trim();
-      if (!/^\\d{6,8}$/.test(code)) {
+      if (!/^\d{6,8}$/.test(code)) {
         throw new Error("Escribe el código de verificación recibido por SMS.");
       }
       const result = await supabase.auth.verifyOtp({ phone, token: code, type: "sms" });

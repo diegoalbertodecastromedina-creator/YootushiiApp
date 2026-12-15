@@ -536,3 +536,11 @@ test("contact profile opens from the avatar or name and exposes real conversatio
   assert.ok(runtime.includes('addOption("✎","Editar este chat"'));
   assert.ok(runtime.includes('createSignedUrl(item.path,3600)'));
 });
+
+test("contact profile loads the local alias, activates notification listener, and filters shared files by type", () => {
+  assert.ok(runtime.includes('localStorage.getItem("yootushii.chat.alias."+currentSession.user.id+"."+conversationId)'));
+  assert.ok(runtime.includes('if(p==="granted"){chatStartNotificationListener();'));
+  assert.ok(runtime.includes('const labels={all:"Todo",image:"Fotos",video:"Vídeos",audio:"Audios",document:"Documentos",link:"Enlaces"}'));
+  assert.ok(runtime.includes('a.dataset.kind=item.kind'));
+  assert.ok(runtime.includes('createSignedUrl(item.path,3600)'));
+});

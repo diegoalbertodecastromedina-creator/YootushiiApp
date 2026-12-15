@@ -4,6 +4,12 @@ const gate = document.getElementById("authGate");
 const errorPanel = document.getElementById("chatError");
 const errorText = document.getElementById("chatErrorText");
 const chatTr = key => window.YootushiiI18n?.t(key) || key;
+// Register the push worker at the app origin before authentication completes.
+const yootushiiWorkerReady = ("serviceWorker" in navigator)
+  ? navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+      .then(() => navigator.serviceWorker.ready)
+      .catch(error => { console.warn("Yootushii service worker unavailable:", error); return null; })
+  : Promise.resolve(null);
 const wayuuNotice = document.getElementById("chatWayuuNotice");
 function syncChatLanguage(code) {
   if (wayuuNotice) wayuuNotice.hidden = code !== "guc";
@@ -52,6 +58,23 @@ async function start() {
   sessionLabel.textContent = "Sesión autenticada";
   await loadClassicScript("legacy-extraction/chat-runtime.js");
   await loadClassicScript("legacy-extraction/groups-ui.js");
+
+  // Deliver push events to the authenticated call runtime; fetch the persisted offer
+  // when the user opens a call notification, because Realtime may have been offline.
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener("message", event => {
+      if (event.data?.type === "YOOTUSHII_INCOMING_CALL") {
+        window.YootushiiHandleIncomingPush?.(event.data.callId, "answer")
+          .catch(error => console.warn("No se pudo abrir la llamada push:", error));
+      }
+    });
+  }
+  const callParams = new URLSearchParams(window.location.search);
+  const pendingCallId = callParams.get("incomingCall");
+  if (pendingCallId && window.YootushiiHandleIncomingPush) {
+    await window.YootushiiHandleIncomingPush(pendingCallId, callParams.get("callAction") || "answer");
+    window.history.replaceState({}, "", window.location.pathname);
+  }
 
   // Cámara superior: abre la cámara del dispositivo para adjuntar una foto al chat activo.
   const topCameraButton = document.getElementById("chatTopCameraButton");
@@ -248,6 +271,8 @@ async function start() {
 }
 exitButton.addEventListener("click", async () => {
   if (window.supabaseClient) {
+    try { await window.YootushiiUnregisterPushSubscription?.(); }
+    catch (error) { console.warn("No se pudo retirar la suscripción push:", error); }
     const { error } = await window.supabaseClient.auth.signOut();
     if (error) showError(error);
   } else window.location.href = "./";

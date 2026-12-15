@@ -106,12 +106,48 @@
     });
   }
 
+  function countStrings(object) {
+    if (!object || typeof object !== "object") return 0;
+    return Object.values(object).reduce(function (total, value) {
+      if (typeof value === "string") return total + (value.trim() ? 1 : 0);
+      if (value && typeof value === "object" && !Array.isArray(value)) return total + countStrings(value);
+      return total;
+    }, 0);
+  }
+
+  function countTranslated(base, target) {
+    if (!base || typeof base !== "object" || !target || typeof target !== "object") return 0;
+    return Object.entries(base).reduce(function (total, entry) {
+      const key = entry[0], baseValue = entry[1], translatedValue = target[key];
+      if (typeof baseValue === "string") return total + (typeof translatedValue === "string" && translatedValue.trim() ? 1 : 0);
+      if (baseValue && typeof baseValue === "object" && !Array.isArray(baseValue)) return total + countTranslated(baseValue, translatedValue);
+      return total;
+    }, 0);
+  }
+
+  function getCoverage(code) {
+    const target = supported.includes(code) ? catalogs[code] : catalogs[current];
+    const total = countStrings(catalogs.es);
+    const translated = countTranslated(catalogs.es, target);
+    return { code: supported.includes(code) ? code : current, translated: translated, total: total, percent: total ? Math.round(translated / total * 100) : 0 };
+  }
+
+  function updateWayuunaikiNotice() {
+    const notice = document.getElementById("wayuuNotice");
+    if (!notice) return;
+    if (current !== "guc") { notice.hidden = true; return; }
+    const coverage = getCoverage("guc");
+    notice.hidden = false;
+    notice.textContent = "Wayuunaiki: " + coverage.translated + " de " + coverage.total + " textos base disponibles (" + coverage.percent + "%). Catálogo provisional: las expresiones deben revisarse con hablantes y la comunidad Wayuu. Los textos aún no validados se muestran en español.";
+  }
+
   function apply(root) {
     const target = root && root.querySelectorAll ? root : document;
     if (target.nodeType === 1) translateNode(target);
     target.querySelectorAll("[data-i18n],[data-i18n-placeholder],[data-i18n-title],[data-i18n-aria],[data-i18n-value],[data-i18n-alt]").forEach(translateNode);
     ensureLanguageOptions();
     applyDirection();
+    updateWayuunaikiNotice();
     document.querySelectorAll("#authLanguage,#chatLanguage,#homeLanguage,#dictionaryLanguage").forEach(function (select) {
       if (select.value !== current) select.value = current;
     });
@@ -173,6 +209,7 @@
     t: translate,
     setLanguage: setLanguage,
     getLanguage: function () { return current; },
+    getCoverage: getCoverage,
     getLanguages: function () {
       return [
         { code: "es", label: "Español" },

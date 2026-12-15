@@ -517,5 +517,8 @@
     "culture": "Culture",
     "crafts": "Crafts",
     "provenance": "Meanings are contributed references and may depend on context. Unvalidated translations are identified as provisional."
+  },
+  "welcome": {
+    "origin_banner": "FROM LA GUAJIRA · TO THE WORLD"
   }
 }

@@ -519,5 +519,8 @@
     "culture": "Cultura",
     "crafts": "Artesanía",
     "provenance": "Los significados son referencias aportadas y pueden depender del contexto. Las traducciones no validadas se identifican como provisionales."
+  },
+  "welcome": {
+    "origin_banner": "DESDE LA GUAJIRA · PARA EL MUNDO"
   }
 }

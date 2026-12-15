@@ -119,6 +119,7 @@ async function start() {
   const chatTabButton = document.getElementById("chatTabButton");
   const callsTabButton = document.getElementById("callsTabButton");
   const ayatawaaTabButton = document.getElementById("ayatawaaTabButton");
+  const textileTopButton = document.getElementById("yooTextileTopButton");
   const groupsScreen = document.getElementById("groupsScreen");
   const callsScreen = document.getElementById("callsScreen");
   const ayatawaaScreen = document.getElementById("ayatawaaScreen");
@@ -186,6 +187,7 @@ async function start() {
   };
   groupsTabButton?.addEventListener("click", showGroupsTab);
   ayatawaaTabButton?.addEventListener("click", showAyatawaaTab);
+  textileTopButton?.addEventListener("click", event => { event.preventDefault(); showAyatawaaTab(); });
   callsTabButton?.addEventListener("click", showCallsTab);
   callsAudioButton?.addEventListener("click", () => window.YootushiiStartCall?.("audio"));
   callsVideoButton?.addEventListener("click", () => window.YootushiiStartCall?.("video"));

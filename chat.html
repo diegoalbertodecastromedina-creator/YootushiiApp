@@ -347,6 +347,43 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
  .vanluc-call-overlay.video-call .vanluc-call-videos #vanlucLocalVideo{width:110px;height:82px}
 }
 
+
+/* YootushiiApp · correcciones visuales solicitadas desde las fotos */
+.chat-peer-avatar-fallback[hidden],.chat-peer-avatar[hidden]{display:none!important}
+#chatSection.chat-in-conversation .chat-messages:before,
+#chatSection.chat-in-conversation .chat-messages:after{content:none!important;display:none!important}
+#chatSection.chat-in-conversation .chat-messages[data-wallpaper="guajira"]{
+ background-color:transparent!important;
+ background-image:linear-gradient(180deg,rgba(5,16,24,.16),rgba(5,16,24,.24)),url("../assets/guajira-wallpaper.svg")!important;
+ background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important
+}
+#chatSection.chat-in-conversation .chat-messages[data-wallpaper="guajira"] .chat-bubble{
+ background:rgba(9,30,43,.46)!important;border:1px solid rgba(255,225,178,.17)!important;
+ backdrop-filter:blur(2px);box-shadow:0 3px 12px rgba(0,0,0,.12)!important
+}
+#chatSection.chat-in-conversation .chat-messages[data-wallpaper="guajira"] .chat-bubble.mine{
+ background:rgba(89,57,34,.46)!important;border-color:rgba(255,207,127,.2)!important
+}
+#chatPeerAvatar,#chatPeerAvatarFallback,#chatActiveName{cursor:pointer}
+#chatPeerAvatar:focus-visible,#chatPeerAvatarFallback:focus-visible,#chatActiveName:focus-visible{outline:2px solid #f2a900;outline-offset:3px}
+.vanluc-peer-profile-backdrop{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(1,8,15,.72);backdrop-filter:blur(12px)}
+.vanluc-peer-profile{width:min(100%,520px);max-height:92dvh;overflow:auto;border:1px solid rgba(242,169,0,.28);border-radius:26px 26px 18px 18px;background:linear-gradient(155deg,#102b40,#071521 72%);color:#f8f4e9;box-shadow:0 24px 80px #000b}
+.vanluc-peer-profile-head{position:relative;display:flex;flex-direction:column;align-items:center;padding:26px 18px 20px;text-align:center}
+.vanluc-peer-profile-close{position:absolute;right:13px;top:13px;width:36px;height:36px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0b;color:#fff;font-size:20px}
+.vanluc-peer-profile-photo{width:94px;height:94px;object-fit:cover;border-radius:50%;border:2px solid #f2a900}
+.vanluc-peer-profile-head h2{margin:13px 0 4px;font-size:21px}
+.vanluc-peer-profile-head p{margin:0;color:#b7c9d2;font-size:12px}
+.vanluc-peer-profile-section{padding:15px 18px;border-top:1px solid #ffffff12}
+.vanluc-peer-profile-section h3{margin:0 0 10px;color:#f2c879;font-size:12px;letter-spacing:.7px}
+.vanluc-peer-profile-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 2px;border:0;border-bottom:1px solid #ffffff10;background:transparent;color:#f7f5ef;text-align:left}
+.vanluc-peer-profile-row b{display:block;font-size:12px;font-weight:650}
+.vanluc-peer-profile-row small{display:block;margin-top:3px;color:#9db1bf;font-size:10px}
+.vanluc-peer-profile-row .profile-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#f2a90017;color:#f2c879;font-size:16px}
+.vanluc-peer-profile-row.danger{color:#ffaaa1}
+.vanluc-peer-files{display:grid;gap:7px}
+.vanluc-peer-file{padding:10px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff08;color:#dcebf1;font-size:11px;text-decoration:none;overflow-wrap:anywhere}
+.vanluc-peer-file small{display:block;color:#93a9b6;margin-top:4px}
+@media(min-width:600px){.vanluc-peer-profile-backdrop{align-items:center}.vanluc-peer-profile{border-radius:24px}}
 </style><link rel="icon" href="logo.svg" type="image/svg+xml">
 </head><body>
 <header class="yoo-top"><div class="yoo-brand"><img src="logo.svg" alt="Emblema original de YootushiiApp"><span data-i18n="app_name">YootushiiApp</span></div><div class="yoo-top-actions"><label for="chatLanguage" class="yoo-language-label" data-i18n="settings.language" style="font-size:10px;color:#FAF3E3">Idioma</label><select id="chatLanguage" aria-label="Idioma de la aplicación" data-i18n-aria="settings.language" style="max-width:112px;padding:8px 7px;border:1px solid #F2A90066;border-radius:10px;background:#092B45;color:#FAF3E3;font:inherit;font-size:11px"><option value="es">Español</option><option value="en">English</option><option value="guc">Wayuunaiki</option><option value="ar">Árabe</option></select><a id="yooTextileTopButton" class="yoo-icon-button yoo-mochila-button" href="#ayatawaaScreen" aria-label="Abrir memoria textil y cultura" title="Memoria textil y cultura" data-i18n-aria="chat_ui.open_textile" data-i18n-title="chat_ui.textile_title" style="text-decoration:none;display:grid;place-items:center"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8.5h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><path d="M9 8.5V6.8a3 3 0 0 1 6 0v1.7M8 12h8M8 15h8M8 18h8M12 12v6"/></svg></a><button id="chatTopCameraButton" class="yoo-icon-button" type="button" aria-label="Abrir cámara" title="Cámara" data-i18n-aria="chat_ui.open_camera" data-i18n-title="chat_ui.camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.5-2h7l1.5 2h3v10H4z"/><circle cx="12" cy="13.5" r="3.2"/></svg></button><button id="chatMoreButton" class="yoo-icon-button" type="button" aria-label="Más opciones" aria-expanded="false" title="Más opciones" data-i18n-aria="chat_ui.more_options" data-i18n-title="chat_ui.more_options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/></svg></button><span id="sessionLabel" hidden data-i18n="chat_ui.checking_session">Comprobando sesión…</span><button id="exitChat" type="button" hidden data-i18n="chat_ui.sign_out">Salir</button></div></header>

@@ -18,6 +18,8 @@
       let activeChatId = null;
       let activeChatChannel = null;
       let activeChatTitle = "";
+      let activeChatPeerId = null;
+      let activeChatPeerProfile = null;
       let chatLoadToken = 0;
       let chatNotificationChannel = null;
       const chatEnableNotifications = document.getElementById("chatEnableNotifications");
@@ -787,6 +789,8 @@
         if (!chatRequireSession()) return;
         activeChatId = conversationId;
         activeChatTitle = title || "Conversación";
+        activeChatPeerId = null; activeChatPeerProfile = null;
+        chatMessages.style.filter = "";
         if (chatActiveName) chatActiveName.textContent = activeChatTitle;
         chatSectionElement.classList.add("chat-in-conversation");
         document.querySelector("#chatSection .chat-conversation")?.removeAttribute("hidden");
@@ -797,7 +801,9 @@
         try {
           const peerResult = await supabaseClient.rpc("vanluc_get_chat_peer", {p_conversation_id: conversationId});
           if (!peerResult.error && peerResult.data) {
+            activeChatPeerId = peerResult.data;
             const peerProfile = await vanlucGetPeerProfile(peerResult.data);
+            activeChatPeerProfile = peerProfile || null;
             if (peerAvatar && peerProfile.avatar_url) {
               peerAvatar.src = peerProfile.avatar_url;
               peerAvatar.hidden = false;
@@ -822,6 +828,34 @@
             }
           }).subscribe();
       }
+      function chatShowPeerProfile(){
+        if(!activeChatId||!activeChatPeerId){chatShowActionDialog("Perfil del contacto","No se pudo identificar este contacto. Cierra y vuelve a abrir la conversación.");return;}
+        document.getElementById("vanlucPeerProfileBackdrop")?.remove();
+        const backdrop=document.createElement("div");backdrop.id="vanlucPeerProfileBackdrop";backdrop.className="vanluc-peer-profile-backdrop";
+        const panel=document.createElement("section");panel.className="vanluc-peer-profile";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-label","Perfil del contacto");
+        const head=document.createElement("header");head.className="vanluc-peer-profile-head";
+        const close=document.createElement("button");close.type="button";close.className="vanluc-peer-profile-close";close.textContent="×";close.setAttribute("aria-label","Cerrar perfil");close.onclick=()=>backdrop.remove();
+        const photo=document.createElement("img");photo.className="vanluc-peer-profile-photo";photo.alt="Foto de perfil";photo.src=activeChatPeerProfile?.avatar_url||"";photo.hidden=!photo.src;photo.onerror=()=>photo.hidden=true;
+        const name=document.createElement("h2");name.textContent=activeChatPeerProfile?.display_name||activeChatTitle||"Contacto";
+        const handle=document.createElement("p");handle.textContent=activeChatPeerProfile?.handle?"@"+activeChatPeerProfile.handle:"Contacto de Yootushii";head.append(close,photo,name,handle);panel.append(head);
+        const filesSection=document.createElement("section");filesSection.className="vanluc-peer-profile-section";const filesTitle=document.createElement("h3");filesTitle.textContent="ARCHIVOS MULTIMEDIA, ENLACES Y DOCUMENTOS";const files=document.createElement("div");files.className="vanluc-peer-files";const loading=document.createElement("p");loading.textContent="Cargando archivos…";files.append(loading);filesSection.append(filesTitle,files);panel.append(filesSection);
+        const options=document.createElement("section");options.className="vanluc-peer-profile-section";const optionsTitle=document.createElement("h3");optionsTitle.textContent="AJUSTES DEL CONTACTO";options.append(optionsTitle);
+        const addOption=(icon,title,detail,fn,danger)=>{const b=document.createElement("button");b.type="button";b.className="vanluc-peer-profile-row"+(danger?" danger":"");const mark=document.createElement("span");mark.className="profile-icon";mark.textContent=icon;const copy=document.createElement("span");const strong=document.createElement("b");strong.textContent=title;const small=document.createElement("small");small.textContent=detail;copy.append(strong,small);b.append(mark,copy);b.addEventListener("click",fn);options.append(b);return b;};
+        const storage=addOption("▣","Administrar almacenamiento","Calculando…",()=>{});
+        addOption("♧","Notificaciones","Permisos de avisos en este dispositivo",async()=>{if(!("Notification" in window)){chatShowActionDialog("Notificaciones","Este navegador no admite notificaciones.");return;}const p=await Notification.requestPermission();chatShowActionDialog("Notificaciones",p==="granted"?"Permiso concedido.":"No se concedió el permiso.");});
+        addOption("◉","Restringir y ocultar este chat en el dispositivo","Ocultar el contenido en esta pantalla",()=>{if(!confirm("¿Ocultar el contenido de este chat en este dispositivo? No bloquea al contacto ni borra mensajes."))return;chatMessages.style.filter="blur(12px)";backdrop.remove();chatShowActionDialog("Chat oculto","El contenido quedó difuminado en esta pantalla. Al volver a abrir el chat se mostrará normalmente.");});
+        addOption("⊘","Bloquear este contacto","Pendiente de conectar el bloqueo seguro",()=>chatShowActionDialog("Bloqueo pendiente","El bloqueo real aún no está conectado al servicio. No se ha bloqueado a nadie."),true);
+        addOption("⌫","Vaciar chat","Solo en este dispositivo",()=>{backdrop.remove();chatClearConversationForDevice();});
+        addOption("↗","Compartir este chat","Compartir texto de los mensajes cargados",async()=>{const text=[...chatMessages.querySelectorAll(".chat-bubble")].map(x=>x.innerText).join("\n");if(!text){chatShowActionDialog("Chat vacío","No hay mensajes cargados.");return;}try{if(navigator.share)await navigator.share({title:"Conversación · YootushiiApp",text});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);chatShowActionDialog("Copiado","Se copiaron los mensajes cargados.");}else chatShowActionDialog("No disponible","Este navegador no permite compartir ni copiar.");}catch(e){if(e.name!=="AbortError")chatShowActionDialog("No se pudo compartir",e.message);}});
+        addOption("✎","Editar este chat","Cambiar el nombre visible en este dispositivo",()=>{const next=prompt("Nombre personalizado:",activeChatTitle);if(!next||!next.trim())return;activeChatTitle=next.trim().slice(0,60);chatActiveName.textContent=activeChatTitle;try{localStorage.setItem("yootushii.chat.alias."+currentSession.user.id+"."+activeChatId,activeChatTitle);}catch(e){}name.textContent=activeChatTitle;});
+        panel.append(options);backdrop.append(panel);document.body.append(backdrop);backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.remove();});
+        supabaseClient.from("vanluc_messages").select("body").eq("conversation_id",activeChatId).order("created_at",{ascending:false}).limit(300).then(async result=>{
+          if(result.error){loading.textContent="No se pudieron cargar los archivos.";return;}files.replaceChildren();let count=0,bytes=0,links=0;
+          for(const row of (result.data||[])){const body=row.body||"";if(body.startsWith("VANLUC_MEDIA:")){let item;try{item=JSON.parse(body.slice(13));}catch(e){}if(!item?.path)continue;count++;bytes+=Number(item.size)||0;const a=document.createElement("a");a.className="vanluc-peer-file";a.href="#";a.textContent=(item.kind==="image"?"▧ ":item.kind==="video"?"▷ ":item.kind==="audio"?"♫ ":"▤ ")+(item.name||"Archivo");a.onclick=async e=>{e.preventDefault();const signed=await supabaseClient.storage.from("vanluc-chat-media").createSignedUrl(item.path,3600);if(signed.error){chatShowActionDialog("Archivo no disponible",signed.error.message);return;}window.open(signed.data.signedUrl,"_blank","noopener");};files.append(a);}else{for(const url of (body.match(/https?:\/\/[^\s]+/g)||[])){links++;const a=document.createElement("a");a.className="vanluc-peer-file";a.href=url;a.target="_blank";a.rel="noopener";a.textContent="↗ "+url;files.append(a);}}}
+          storage.querySelector("small").textContent=count+" archivos · "+(bytes/1048576).toFixed(2)+" MB";if(!files.children.length){const empty=document.createElement("p");empty.textContent="Todavía no hay archivos, enlaces ni documentos.";empty.style.color="#9db1bf";files.append(empty);}const summary=document.createElement("small");summary.textContent=count+" archivos · "+links+" enlaces";files.append(summary);
+        }).catch(()=>{loading.textContent="No se pudieron consultar los archivos.";});
+      }
+      [document.getElementById("chatPeerAvatar"),document.getElementById("chatPeerAvatarFallback"),document.getElementById("chatActiveName")].forEach(node=>{if(!node)return;node.setAttribute("role","button");node.setAttribute("tabindex","0");node.setAttribute("aria-label","Abrir perfil del contacto");node.addEventListener("click",chatShowPeerProfile);node.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();chatShowPeerProfile();}});});
       async function chatLoadConversations() {
         if (!chatRequireSession()) return;
         const result = await supabaseClient.rpc("vanluc_list_my_conversations");

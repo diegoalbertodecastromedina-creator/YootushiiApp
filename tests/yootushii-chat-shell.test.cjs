@@ -232,7 +232,7 @@ test("groups screen is isolated from direct conversations and starts safely disa
 test("chat and groups navigation updates accessible selected state and uses supported scrolling", () => {
   assert.ok(bootstrap.includes('chatTabButton?.setAttribute("aria-pressed","true")'));
   assert.ok(bootstrap.includes('groupsTabButton?.setAttribute("aria-pressed","true")'));
-  assert.ok(bootstrap.includes('[chatTabButton,groupsTabButton,callsTabButton,ayatawaaTabButton].forEach(button => {') && bootstrap.includes('button?.setAttribute("aria-pressed","false")'));
+  assert.ok(bootstrap.includes('[chatTabButton,groupsTabButton,ayatawaaTabButton].forEach(button => {') && bootstrap.includes('button?.setAttribute("aria-pressed","false")'));
   assert.ok(bootstrap.includes('window.scrollTo({top:0,behavior:"auto"})'));
   assert.ok(!bootstrap.includes('behavior:"instant"'));
 });

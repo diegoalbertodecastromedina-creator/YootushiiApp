@@ -285,7 +285,7 @@
         root.querySelector("#vanlucCallMuteTop").addEventListener("click",function(){if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getAudioTracks();if(!tracks.length)return;const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);});
         root.querySelector("#vanlucCallCameraTop").addEventListener("click",function(){if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getVideoTracks();if(!tracks.length)return;const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);});
         root.querySelector("#vanlucCallSwitchTop").addEventListener("click",vanlucSwitchCamera);
-        root.querySelector("#vanlucCallSpeakerTop").addEventListener("click",function(){const video=document.getElementById("vanlucRemoteVideo");const audio=document.getElementById("vanlucRemoteAudio");const media=video&&video.srcObject?video:audio;if(!media)return;media.muted=!media.muted;this.classList.toggle("is-off",media.muted);this.setAttribute("aria-pressed",String(media.muted));this.setAttribute("aria-label",media.muted?"Activar audio remoto":"Silenciar audio remoto");});
+        root.querySelector("#vanlucCallSpeakerTop").addEventListener("click",function(){const audio=document.getElementById("vanlucRemoteAudio");const video=document.getElementById("vanlucRemoteVideo");const media=audio&&audio.srcObject?audio:video;if(!media)return;media.muted=!media.muted;this.classList.toggle("is-off",media.muted);this.setAttribute("aria-pressed",String(media.muted));this.setAttribute("aria-label",media.muted?"Activar audio remoto":"Silenciar audio remoto");});
 
         root.querySelector("#vanlucCallAccept").addEventListener("click",vanlucAcceptIncoming);
         root.querySelector("#vanlucCallReject").addEventListener("click",vanlucRejectIncoming);
@@ -388,24 +388,32 @@
           if(!vanlucIceReady){vanlucOutgoingCandidates.push(candidate);return;}
           vanlucSendSignal("ice",candidate).catch(function(error){vanlucCallStatus("No se pudo enviar la conexión: "+error.message);});
         };
-        const remoteStream=new MediaStream();
+        const remoteAudioStream=new MediaStream();
+        const remoteVideoStream=new MediaStream();
         pc.ontrack=function(event){
           const track=event.track;
           if(!track)return;
-          if(!remoteStream.getTracks().some(item=>item.id===track.id))remoteStream.addTrack(track);
-          if(vanlucCall && vanlucCall.mode==="video"){
-            const remoteVideo=document.getElementById("vanlucRemoteVideo");
-            if(remoteVideo){remoteVideo.muted=false;remoteVideo.srcObject=remoteStream;remoteVideo.play().catch(function(){});
-              vanlucStopRingback();
-              if(track.kind==="video"){const placeholder=document.getElementById("vanlucRemotePlaceholder");if(placeholder)placeholder.style.display="none";}
-              track.addEventListener("unmute",function(){if(track.kind==="video"){const p=document.getElementById("vanlucRemotePlaceholder");if(p)p.style.display="none";}});
-              track.addEventListener("mute",function(){if(track.kind==="video"){const p=document.getElementById("vanlucRemotePlaceholder");if(p)p.style.display="flex";}});
-            }
-          }else{
+          const targetStream=track.kind==="audio"?remoteAudioStream:remoteVideoStream;
+          if(!targetStream.getTracks().some(item=>item.id===track.id))targetStream.addTrack(track);
+          if(track.kind==="audio"){
             let audio=document.getElementById("vanlucRemoteAudio");
-            if(!audio){audio=document.createElement("audio");audio.id="vanlucRemoteAudio";audio.autoplay=true;audio.playsInline=true;document.body.appendChild(audio);}
-            audio.srcObject=remoteStream;audio.play().catch(function(){});
+            if(!audio){audio=document.createElement("audio");audio.id="vanlucRemoteAudio";audio.autoplay=true;audio.playsInline=true;audio.setAttribute("playsinline","");document.body.appendChild(audio);}
+            audio.srcObject=remoteAudioStream;
+            audio.muted=false;
+            audio.play().catch(function(error){console.warn("El navegador requiere interacción para reproducir el audio remoto:",error);vanlucCallStatus("Toca la pantalla para activar el audio de la llamada.");});
+          }else if(vanlucCall && vanlucCall.mode==="video"){
+            const remoteVideo=document.getElementById("vanlucRemoteVideo");
+            if(remoteVideo){
+              remoteVideo.muted=true;
+              remoteVideo.srcObject=remoteVideoStream;
+              remoteVideo.play().catch(function(){});
+              const placeholder=document.getElementById("vanlucRemotePlaceholder");
+              if(placeholder)placeholder.style.display="none";
+              track.addEventListener("unmute",function(){const p=document.getElementById("vanlucRemotePlaceholder");if(p)p.style.display="none";});
+              track.addEventListener("mute",function(){const p=document.getElementById("vanlucRemotePlaceholder");if(p)p.style.display="flex";});
+            }
           }
+          vanlucStopRingback();
         };
         pc.onconnectionstatechange=function(){
           if(!vanlucCall)return;
@@ -452,6 +460,7 @@
           // offers cannot race and open two incoming-call screens.
           vanlucCallBusy=true;
           vanlucIncomingOfferId=signal.call_id;
+          vanlucStartRingback();
           try{
             const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:signal.conversation_id});
             if(peer.error || peer.data!==signal.sender_id){vanlucIncomingOfferId=null;vanlucCallBusy=false;return;}
@@ -548,6 +557,7 @@
       }
       async function vanlucAcceptIncoming() {
         if(!vanlucCall || !vanlucCall.incomingOffer)return;
+        vanlucStopRingback();
         const call=vanlucCall;
         try{
           vanlucCallBusy=true;
@@ -573,6 +583,7 @@
       }
       async function vanlucRejectIncoming() {
         if(!vanlucCall)return;
+        vanlucStopRingback();
         try{await vanlucSendSignal("reject",{});}catch(error){console.warn(error);}
         await vanlucEndCall(false);
       }

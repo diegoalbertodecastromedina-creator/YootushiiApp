@@ -100,3 +100,24 @@ test("El canal de señalización de llamadas se reconstruye al recuperar Interne
   assert.ok(runtime.includes("vanlucCallChannelStarting"));
   assert.ok(runtime.includes("Se intentará recuperar al volver la conexión."));
 });
+
+
+test("El audio remoto usa una pista dedicada y el video remoto no duplica el sonido", () => {
+  assert.ok(runtime.includes("const remoteAudioStream=new MediaStream();"));
+  assert.ok(runtime.includes("const remoteVideoStream=new MediaStream();"));
+  assert.ok(runtime.includes('remoteVideo.muted=true;'));
+  assert.ok(runtime.includes('audio.srcObject=remoteAudioStream;'));
+});
+test("La llamada entrante intenta emitir tono y lo detiene al aceptar o rechazar", () => {
+  const offer=runtime.indexOf('if(signal.signal_type==="offer")');
+  const accept=runtime.indexOf("async function vanlucAcceptIncoming()");
+  const reject=runtime.indexOf("async function vanlucRejectIncoming()");
+  assert.ok(runtime.indexOf("vanlucStartRingback();",offer)>offer);
+  assert.ok(runtime.indexOf("vanlucStopRingback();",accept)>accept);
+  assert.ok(runtime.indexOf("vanlucStopRingback();",reject)>reject);
+});
+test("La interfaz de llamada tiene controles alineados y video remoto con espejo", () => {
+  assert.ok(styles.includes(".vanluc-call-top-actions"));
+  assert.ok(styles.includes("#vanlucRemoteVideo"));
+  assert.ok(styles.includes("scaleX(-1)"));
+});

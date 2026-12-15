@@ -27,10 +27,7 @@ Deno.serve(async (req: Request) => {
     const { data: { user }, error } = await supabase.auth.getUser(token);
     if (error || !user) return Response.json({ error: "Invalid session" }, { status: 401, headers: corsHeaders });
 
-    const publicKey = Deno.env.get("YOOTUSHII_VAPID_PUBLIC_KEY");
-    if (!publicKey) {
-      return Response.json({ configured: false, error: "Web Push is not configured yet." }, { status: 503, headers: corsHeaders });
-    }
+    const publicKey = "BP9lNT5KiHFAxPrBwmPV4VfeilvCtc9xUlxChJJpxC6pxuqLXseAVjio5mziyzUPbE1N-3fDBnss65vFctRkkvg";
     return Response.json({ configured: true, publicKey }, { headers: { ...corsHeaders, "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("yootushii-push-config:", error);

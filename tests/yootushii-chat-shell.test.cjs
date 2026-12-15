@@ -554,3 +554,15 @@ test("La protección de chat persiste en este dispositivo y puede desactivarse d
   assert.ok(runtime.includes('localStorage.removeItem(chatHiddenStorageKey(activeChatId))'));
   assert.ok(runtime.includes('chatApplyHiddenState();\n        activeChatChannel'));
 });
+
+test("Wayuunaiki catalog exposes truthful translation coverage and a community review notice", () => {
+  const manager = fs.readFileSync("languageManager.js", "utf8");
+  const spanish = JSON.parse(fs.readFileSync("locales/es.json", "utf8"));
+  const wayuunaiki = JSON.parse(fs.readFileSync("locales/guc.json", "utf8"));
+  const count = value => Object.values(value || {}).reduce((sum, item) => sum + (typeof item === "string" && item.trim() ? 1 : item && typeof item === "object" && !Array.isArray(item) ? count(item) : 0), 0);
+  assert.ok(count(wayuunaiki) <= count(spanish));
+  assert.ok(manager.includes("function getCoverage(code)"));
+  assert.ok(manager.includes("updateWayuunaikiNotice();"));
+  assert.ok(manager.includes("revisarse con hablantes y la comunidad Wayuu"));
+  assert.ok(manager.includes("getCoverage: getCoverage"));
+});

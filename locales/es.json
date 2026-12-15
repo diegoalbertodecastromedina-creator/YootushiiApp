@@ -521,6 +521,7 @@
     "provenance": "Los significados son referencias aportadas y pueden depender del contexto. Las traducciones no validadas se identifican como provisionales."
   },
   "welcome": {
-    "origin_banner": "DESDE LA GUAJIRA · PARA EL MUNDO"
+    "origin_banner": "DESDE LA GUAJIRA · PARA EL MUNDO",
+    "description": "Un espacio para encontrarnos, conversar y compartir. Una comunidad digital con identidad propia, nacida en La Guajira."
   }
 }

@@ -66,7 +66,13 @@
     async function requestSignupCode(details) {
       const phone = normalizePhone(details && details.phone);
       const profile = validateProfile(details);
-      const data = details || {};
+      const availability = await supabase.rpc("vanluc_handle_available", {
+        p_handle: profile.handle
+      });
+      if (availability.error) return report(availability.error);
+      if (availability.data !== true) {
+        throw new Error("Ese identificador no está disponible. Prueba con otro.");
+      }
       const result = await supabase.auth.signInWithOtp({
         phone,
         options: {
@@ -74,15 +80,12 @@
           channel: "sms",
           data: {
             full_name: profile.fullName,
-            yootushii_username: profile.handle,
-            clan: String(data.clan || ""),
-            territory: String(data.territory || "").trim(),
-            bio: String(data.bio || "").trim()
+            vanluc_handle: profile.handle
           }
         }
       });
       if (result.error) return report(result.error);
-      return { phone, username: profile.handle, verificationRequired: true };
+      return { phone, verificationRequired: true };
     }
 
     async function requestLoginCode(value) {
@@ -150,51 +153,9 @@
       initialized = false;
     }
 
-    async function requestDeletionCode() {
-      const phone = session && session.user ? session.user.phone : null;
-      if (!phone) throw new Error("Tu cuenta no tiene un celular verificado para confirmar la eliminación.");
-      const result = await supabase.auth.signInWithOtp({
-        phone,
-        options: { shouldCreateUser: false, channel: "sms" }
-      });
-      if (result.error) return report(result.error);
-      return { phone, verificationRequired: true };
-    }
-
-    async function verifyDeletionCode(value, token) {
-      const phone = normalizePhone(value);
-      const code = String(token || "").trim();
-      if (!/^\d{6,8}$/.test(code)) {
-        throw new Error("Escribe el código de verificación recibido por SMS.");
-      }
-      const result = await supabase.auth.verifyOtp({ phone, token: code, type: "sms" });
-      if (result.error) return report(result.error);
-      session = result.data ? result.data.session : null;
-      onSessionChange(session, session ? "SIGNED_IN" : "OTP_VERIFIED");
-      return result.data;
-    }
-
-    async function deleteAccount(confirmation) {
-      if (confirmation !== "ELIMINAR") {
-        throw new Error("Confirma escribiendo ELIMINAR.");
-      }
-      if (!session || !session.user) {
-        throw new Error("Inicia sesión nuevamente antes de eliminar tu cuenta.");
-      }
-      const result = await supabase.functions.invoke("delete-yootushii-account", {
-        body: { confirmation: "ELIMINAR" }
-      });
-      if (result.error) return report(result.error);
-      await supabase.auth.signOut({ scope: "local" }).catch(function () {});
-      session = null;
-      onSessionChange(null, "SIGNED_OUT");
-      return result.data;
-    }
-
     return Object.freeze({
       init, requestSignupCode, requestLoginCode, verifyCode,
-      requestPhoneLink, verifyPhoneLink, requestDeletionCode,
-      verifyDeletionCode, deleteAccount, signOut, getSession, destroy
+      requestPhoneLink, verifyPhoneLink, signOut, getSession, destroy
     });
   }
 

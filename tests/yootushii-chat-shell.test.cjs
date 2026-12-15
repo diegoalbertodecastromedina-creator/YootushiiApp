@@ -428,6 +428,7 @@ test("video calls adapt to portrait and landscape without requiring fullscreen c
   assert.ok(html.includes(".vanluc-call-videos.local-large #vanlucLocalVideo"));
   assert.ok(html.includes(".vanluc-call-videos #vanlucLocalVideo"));
   assert.ok(runtime.includes('stage.classList.toggle("local-large")'));
+  assert.ok(styles.includes('#vanlucRemoteVideo') && styles.includes('scaleX(-1)'));
   assert.ok(!runtime.includes('id="vanlucCallExpand"'));
 });
 
@@ -437,8 +438,9 @@ test("video call uses a small tappable self-view, no bottom toolbar, and contact
   assert.ok(runtime.includes('id="vanlucRemotePlaceholder"'));
   assert.ok(runtime.includes('root.querySelector("#vanlucRemotePlaceholderName").textContent=name'));
   assert.ok(runtime.includes('root.querySelector("#vanlucCallSpeakerTop")'));
-  assert.ok(runtime.includes('remoteVideo.muted=false'));
-  assert.ok(runtime.includes('const remoteStream=new MediaStream()'));
+  assert.ok(runtime.includes('remoteVideo.muted=true'));
+  assert.ok(runtime.includes('const remoteVideoStream=new MediaStream()'));
+  assert.ok(runtime.includes('const remoteAudioStream=new MediaStream()'));
   assert.ok(html.includes(".vanluc-call-controls{display:none!important}"));
   assert.ok(html.includes(".vanluc-call-videos #vanlucLocalVideo"));
   assert.ok(!runtime.includes('id="vanlucCallExpand"'));
@@ -464,7 +466,7 @@ test("video calls use the full visible viewport and expose a clearly labeled cam
   assert.ok(html.includes("z-index:2147483647!important"));
 });
 
-test("self camera preview is mirrored while the remote camera remains unmirrored", () => {
+test("self preview and requested remote camera mirror are explicitly styled", () => {
   assert.ok(runtime.includes("function vanlucApplyLocalMirror()"));
   assert.ok(runtime.includes('local.classList.toggle("is-mirrored",!!vanlucCall&&(vanlucCall.cameraFacing||"user")==="user")'));
   assert.ok(runtime.includes("vanlucApplyLocalMirror();"));

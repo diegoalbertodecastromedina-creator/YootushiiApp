@@ -111,6 +111,7 @@
           .on("postgres_changes", {event:"INSERT", schema:"public", table:"vanluc_messages"}, function(payload) {
             const message = payload.new;
             if (!message || message.sender_id === myUserId) return;
+            yooPlayTone("message",false).catch(error=>console.warn("No se pudo reproducir el tono de mensaje:",error));
             const isViewingThisChat = activeChatId === message.conversation_id && !document.hidden;
             const isMedia = (message.body || "").startsWith("VANLUC_MEDIA:");
             const preview = isMedia ? "Te enviaron un archivo o una nota de voz." : (message.body || "Tienes un mensaje nuevo.").slice(0, 110);
@@ -122,7 +123,7 @@
               toast.append(mark, copy); document.body.appendChild(toast);
               window.setTimeout(function () { toast.remove(); }, 5500);
             } else if ("Notification" in window && Notification.permission === "granted") {
-              try { new Notification("Nuevo mensaje · YootushiiApp", {body:preview,tag:"yootushii-" + message.conversation_id,icon:"./favicon.ico"}); }
+              try { new Notification("Nuevo mensaje · YootushiiApp", {body:preview,tag:"yootushii-" + message.conversation_id,icon:"./favicon.ico"}); yooPlayTone("notification",false).catch(error=>console.warn("No se pudo reproducir el tono de notificación:",error)); }
               catch (error) { console.warn("No se pudo mostrar la notificación:", error); }
             }
             if (typeof chatLoadConversations === "function") chatLoadConversations();

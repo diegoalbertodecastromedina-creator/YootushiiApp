@@ -29,7 +29,7 @@ test("signup sends SMS OTP with independent Yootushii profile metadata and no le
   const client = makeClient();
   const adapter = createAdapter(client);
   const result = await adapter.requestSignupCode({
-    phone: "+57 300-123-4567", fullName: "Persona de Prueba", handle: "@Mi_Usuario"
+    phone: "+57 300-123-4567", fullName: "Persona de Prueba", handle: "@Mi_Usuario", clan: "pushaina", territory: "Maicao"
   });
   assert.equal(result.phone, "+573001234567");
   assert.equal(client.calls.some(call => call[0] === "rpc"), false);
@@ -39,6 +39,8 @@ test("signup sends SMS OTP with independent Yootushii profile metadata and no le
   assert.equal(request.options.channel, "sms");
   assert.equal(request.options.data.full_name, "Persona de Prueba");
   assert.equal(request.options.data.yootushii_username, "mi_usuario");
+  assert.equal(request.options.data.clan, "pushaina");
+  assert.equal(request.options.data.territory, "Maicao");
   assert.equal(Object.hasOwn(request.options.data, "email"), false);
 });
 
@@ -77,4 +79,22 @@ test("rejects invalid phone numbers and codes before contacting Supabase", async
   await assert.rejects(adapter.requestLoginCode("3001234567"), /código internacional/);
   await assert.rejects(adapter.verifyCode("+573001234567", "abc"), /código de verificación/);
   assert.equal(client.calls.length, 0);
+});
+
+test("account deletion requests a fresh phone code before calling the protected function", async () => {
+  const client = makeClient();
+  const adapter = createAdapter(client);
+  await adapter.init();
+  const request = await adapter.requestDeletionCode();
+  assert.equal(request.phone, "+573001234567");
+  await adapter.verifyDeletionCode(request.phone, "123456");
+  const result = await adapter.deleteAccount("ELIMINAR");
+  assert.equal(result.success, true);
+  const otp = client.calls.find(call => call[0] === "signInWithOtp")[1];
+  assert.equal(otp.options.shouldCreateUser, false);
+  assert.equal(client.calls.find(call => call[0] === "verifyOtp")[1].type, "sms");
+  const invoke = client.calls.find(call => call[0] === "invoke");
+  assert.equal(invoke[1], "delete-yootushii-account");
+  assert.equal(invoke[2].body.confirmation, "ELIMINAR");
+  assert.equal(adapter.getSession(), null);
 });

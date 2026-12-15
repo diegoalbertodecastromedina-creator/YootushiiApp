@@ -28,6 +28,46 @@
       function chatUpdateNotificationStatus(message) {
         if (chatNotificationStatus) chatNotificationStatus.textContent = message || "";
       }
+      function chatBase64UrlToBytes(value) {
+        const padding = "=".repeat((4 - value.length % 4) % 4);
+        const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+        const raw = atob(base64);
+        return Uint8Array.from(raw, character => character.charCodeAt(0));
+      }
+      async function chatRegisterPushSubscription() {
+        const registration = await navigator.serviceWorker.ready;
+        const { data: pushConfig, error: configError } = await supabaseClient.functions.invoke("yootushii-push-config", { method: "GET" });
+        if (configError) throw new Error("El servidor de notificaciones aún no está preparado: " + configError.message);
+        if (!pushConfig?.configured || !pushConfig.publicKey) throw new Error("Falta configurar la clave pública Web Push del servidor.");
+        let subscription = await registration.pushManager.getSubscription();
+        if (!subscription) {
+          subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: chatBase64UrlToBytes(pushConfig.publicKey)
+          });
+        }
+        const json = subscription.toJSON();
+        const saved = await supabaseClient.from("yootushii_push_subscriptions").upsert({
+          user_id: currentSession.user.id,
+          endpoint: subscription.endpoint,
+          p256dh: json.keys?.p256dh,
+          auth: json.keys?.auth,
+          expiration_time: subscription.expirationTime ? new Date(subscription.expirationTime).toISOString() : null,
+          updated_at: new Date().toISOString()
+        }, { onConflict: "endpoint" });
+        if (saved.error) throw saved.error;
+        return subscription;
+      }
+      async function chatRemovePushSubscription() {
+        if (!("serviceWorker" in navigator) || !currentSession?.user || !supabaseClient) return;
+        const registration = await navigator.serviceWorker.getRegistration("./");
+        const subscription = await registration?.pushManager?.getSubscription();
+        if (!subscription) return;
+        const result = await supabaseClient.from("yootushii_push_subscriptions")
+          .delete().eq("user_id", currentSession.user.id).eq("endpoint", subscription.endpoint);
+        if (result.error) throw result.error;
+        await subscription.unsubscribe();
+      }
       async function chatRequestNotifications() {
         if (!("Notification" in window)) {
           chatUpdateNotificationStatus(chatTranslate("chat_runtime.notifications_unsupported","Este navegador no admite notificaciones. Prueba con Chrome actualizado."));
@@ -39,22 +79,30 @@
         }
         try {
           const permission = await Notification.requestPermission();
-          if (permission === "granted") {
-            if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-              throw new Error(chatTranslate("chat_runtime.push_unsupported","Este navegador no admite notificaciones push. Actualiza Chrome."));
-            }
-            // Reutiliza el trabajador único registrado al iniciar la aplicación.
-            chatUpdateNotificationStatus("Permiso concedido. Los avisos funcionan mientras YootushiiApp y su conexión en tiempo real estén activos. Para recibir llamadas con la aplicación cerrada aún se requiere configurar notificaciones push del servidor.");
-            if (chatEnableNotifications) chatEnableNotifications.textContent = chatTranslate("chat_runtime.notifications_activated","NOTIFICACIONES ACTIVADAS");
-            chatStartNotificationListener();
-            new Notification("YootushiiApp", {body:chatTranslate("chat_runtime.notifications_preparing","Permiso concedido. Estamos preparando los avisos de llamadas y mensajes.")});
-          } else {
+          if (permission !== "granted") {
             chatUpdateNotificationStatus(chatTranslate("chat_runtime.notifications_denied","No se concedió permiso. Actívalo desde los ajustes del sitio en Chrome."));
+            return;
           }
+          if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+            throw new Error("Este navegador no admite Web Push. Actualiza Chrome e inténtalo de nuevo.");
+          }
+          chatUpdateNotificationStatus("Permiso concedido. Registrando este dispositivo para recibir llamadas…");
+          await chatRegisterPushSubscription();
+          if (chatEnableNotifications) chatEnableNotifications.textContent = "PUSH ACTIVADO";
+          chatUpdateNotificationStatus("Este dispositivo quedó registrado para recibir llamadas entrantes, incluso con YootushiiApp en segundo plano.");
+          chatStartNotificationListener();
+          const registration = await navigator.serviceWorker.ready;
+          await registration.showNotification("YootushiiApp", {
+            body: "Notificaciones de llamadas activadas en este dispositivo.",
+            icon: new URL("./logo.svg", window.location.href).href,
+            tag: "yootushii-push-ready"
+          });
         } catch (error) {
-          chatUpdateNotificationStatus("No se pudo activar: " + (error.message || "revisa los permisos del navegador."));
+          chatUpdateNotificationStatus("Permiso del navegador concedido, pero el registro push no terminó: " + (error.message || "revisa la configuración del servidor.")); 
+          chatStartNotificationListener();
         }
       }
+      window.YootushiiUnregisterPushSubscription = chatRemovePushSubscription;
       function chatStartNotificationListener() {
         if (!supabaseClient || !currentSession || !currentSession.user || !("Notification" in window) || Notification.permission !== "granted") return;
         if (chatNotificationChannel) supabaseClient.removeChannel(chatNotificationChannel);
@@ -423,6 +471,13 @@
           signal_type:type,payload:payload||{}
         });
         if(result.error)throw result.error;
+        if(type === "offer" && supabaseClient.functions?.invoke) {
+          const call = { call_id: vanlucCall.id, conversation_id: vanlucCall.conversationId, recipient_id: vanlucCall.peerId, mode: payload?.mode === "video" ? "video" : "audio" };
+          // Push is deliberately fire-and-forget: it must never delay ringing or WebRTC negotiation.
+          supabaseClient.functions.invoke("yootushii-send-call-push", { body: call })
+            .then(({ error }) => { if (error) console.warn("Yootushii push de llamada no enviado:", error.message); })
+            .catch(error => console.warn("Yootushii push de llamada no enviado:", error));
+        }
       }
       async function vanlucCreatePeerConnection() {
         const pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"}]});
@@ -689,6 +744,28 @@
       window.YootushiiStartCall = function (mode) {
         if (mode !== "audio" && mode !== "video") return;
         return vanlucBeginCall(mode);
+      };
+      window.YootushiiHandleIncomingPush = async function(callId, action) {
+        if(!currentSession?.user || !callId) return false;
+        const { data: offer, error } = await supabaseClient.from("vanluc_call_signals")
+          .select("*").eq("call_id", callId).eq("recipient_id", currentSession.user.id)
+          .eq("signal_type", "offer").limit(1).maybeSingle();
+        if(error) throw error;
+        if(!offer) {
+          chatShowActionDialog("Llamada no disponible","Esta llamada ya terminó o el aviso llegó tarde.");
+          return false;
+        }
+        if(action === "reject") {
+          const rejected = await supabaseClient.from("vanluc_call_signals").insert({
+            call_id: offer.call_id, conversation_id: offer.conversation_id,
+            sender_id: currentSession.user.id, recipient_id: offer.sender_id,
+            signal_type: "reject", payload: {}
+          });
+          if(rejected.error) throw rejected.error;
+          return true;
+        }
+        await vanlucHandleSignal(offer);
+        return true;
       };
       // Receptor permanente de llamadas entrantes mientras la sesión esté autenticada.
       vanlucStartCallSignalListener();

@@ -19,6 +19,7 @@ jobs:
           node --check languageManager.js
           node --check yootushii-chat-bootstrap.js
           node --check ayatawaa.js
+          node --check service-worker.js
           node --check legacy-extraction/chat-runtime.js
           node --check legacy-extraction/groups-ui.js
       - name: Chat shell contract tests

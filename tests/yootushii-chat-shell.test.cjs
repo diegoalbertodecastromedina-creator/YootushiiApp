@@ -544,3 +544,13 @@ test("contact profile loads the local alias, activates notification listener, an
   assert.ok(runtime.includes('a.dataset.kind=item.kind'));
   assert.ok(runtime.includes('createSignedUrl(item.path,3600)'));
 });
+
+test("La protección de chat persiste en este dispositivo y puede desactivarse desde una cubierta de revelado", () => {
+  assert.ok(runtime.includes('function chatHiddenStorageKey(conversationId)'));
+  assert.ok(runtime.includes('localStorage.getItem(chatHiddenStorageKey(conversationId))==="1"'));
+  assert.ok(runtime.includes('localStorage.setItem(chatHiddenStorageKey(activeChatId),"1")'));
+  assert.ok(runtime.includes('id="yootushiiHiddenChatCover"'));
+  assert.ok(runtime.includes('textContent="Mostrar conversación"'));
+  assert.ok(runtime.includes('localStorage.removeItem(chatHiddenStorageKey(activeChatId))'));
+  assert.ok(runtime.includes('chatApplyHiddenState();\n        activeChatChannel'));
+});

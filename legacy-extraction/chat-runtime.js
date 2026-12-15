@@ -111,6 +111,7 @@
           .on("postgres_changes", {event:"INSERT", schema:"public", table:"vanluc_messages"}, function(payload) {
             const message = payload.new;
             if (!message || message.sender_id === myUserId) return;
+            yooPlayTone("message",false).catch(error=>console.warn("No se pudo reproducir el tono de mensaje:",error));
             const isViewingThisChat = activeChatId === message.conversation_id && !document.hidden;
             const isMedia = (message.body || "").startsWith("VANLUC_MEDIA:");
             const preview = isMedia ? "Te enviaron un archivo o una nota de voz." : (message.body || "Tienes un mensaje nuevo.").slice(0, 110);
@@ -122,7 +123,7 @@
               toast.append(mark, copy); document.body.appendChild(toast);
               window.setTimeout(function () { toast.remove(); }, 5500);
             } else if ("Notification" in window && Notification.permission === "granted") {
-              try { new Notification("Nuevo mensaje · YootushiiApp", {body:preview,tag:"yootushii-" + message.conversation_id,icon:"./favicon.ico"}); }
+              try { new Notification("Nuevo mensaje · YootushiiApp", {body:preview,tag:"yootushii-" + message.conversation_id,icon:"./favicon.ico"}); yooPlayTone("notification",false).catch(error=>console.warn("No se pudo reproducir el tono de notificación:",error)); }
               catch (error) { console.warn("No se pudo mostrar la notificación:", error); }
             }
             if (typeof chatLoadConversations === "function") chatLoadConversations();
@@ -303,67 +304,48 @@
       let vanlucRingAudioContext = null;
       let vanlucRingTimer = null;
 
+      const YOO_TONE_LIBRARY = {
+        call: {classic:[440,480],guajira:[660,880,660],pulse:[520,740],soft:[392,494]},
+        message: {pop:[880],chime:[660,990],drop:[740,554],soft:[523]},
+        notification: {alert:[784,988,784],bright:[880,1175],bell:[660,880,1100],soft:[440,660]}
+      };
+      let yooToneContext=null, yooToneTimer=null, yooToneAudio=null;
+      const yooToneNames={classic:"Clásico",guajira:"Sol guajiro",pulse:"Pulso",soft:"Suave",pop:"Pop",chime:"Campanillas",drop:"Gota",alert:"Alerta",bright:"Brillante",bell:"Campana"};
+      function yooTonePrefs(){try{return JSON.parse(localStorage.getItem("yootushiiTonePrefs")||"{}");}catch(_){return {};}}
+      function yooToneChoice(kind){return yooTonePrefs()[kind]||({call:"guajira",message:"pop",notification:"alert"}[kind]);}
+      function yooToneDb(){return new Promise((resolve,reject)=>{const request=indexedDB.open("yootushii-tone-library",1);request.onupgradeneeded=()=>request.result.createObjectStore("custom");request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
+      async function yooSaveCustomTone(file){if(!file||!file.type.startsWith("audio/"))throw new Error("Selecciona un archivo de audio válido.");const db=await yooToneDb();await new Promise((resolve,reject)=>{const tx=db.transaction("custom","readwrite");tx.objectStore("custom").put(file,"device-tone");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}
+      async function yooGetCustomTone(){const db=await yooToneDb();const value=await new Promise((resolve,reject)=>{const tx=db.transaction("custom","readonly");const req=tx.objectStore("custom").get("device-tone");req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();return value;}
+      function yooStopTone(){if(yooToneTimer){clearInterval(yooToneTimer);yooToneTimer=null;}if(yooToneAudio){yooToneAudio.pause();yooToneAudio.src="";yooToneAudio=null;}if(yooToneContext&&yooToneContext.state!=="closed")yooToneContext.close().catch(()=>{});yooToneContext=null;}
+      async function yooPlayTone(kind,loop){yooStopTone();const choice=yooToneChoice(kind);if(choice==="device"){const file=await yooGetCustomTone();if(file){const audio=new Audio(URL.createObjectURL(file));yooToneAudio=audio;audio.volume=0.95;audio.loop=!!loop;await audio.play();return;}}
+        const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
+        const context=new AudioContextClass();yooToneContext=context;const sequence=YOO_TONE_LIBRARY[kind]?.[choice]||YOO_TONE_LIBRARY[kind]?.[Object.keys(YOO_TONE_LIBRARY[kind])[0]]||[660];
+        const play=()=>{if(yooToneContext!==context||context.state==="closed")return;sequence.forEach((frequency,index)=>{const start=context.currentTime+index*0.17;const osc=context.createOscillator(),gain=context.createGain();osc.type="sine";osc.frequency.setValueAtTime(frequency,start);gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(0.19,start+0.025);gain.gain.setValueAtTime(0.19,start+0.16);gain.gain.exponentialRampToValueAtTime(0.0001,start+0.24);osc.connect(gain);gain.connect(context.destination);osc.start(start);osc.stop(start+0.25);});};
+        await context.resume();play();if(loop)yooToneTimer=setInterval(play,kind==="call"?2400:1500);
+      }
+      function yooShowToneSettings(container){
+        const panel=document.createElement("section");panel.style.cssText="margin:14px 0;padding:14px;border:1px solid #F2A90055;border-radius:16px;background:#081b2b";
+        const title=document.createElement("h4");title.textContent="Tonos y sonidos";title.style.cssText="margin:0 0 10px;color:#F2A900;font-size:16px";panel.appendChild(title);
+        const descriptions={call:"Cuando llamas y cuando recibes llamadas",message:"Cuando recibes mensajes",notification:"Avisos generales de la aplicación"};
+        Object.keys(descriptions).forEach(kind=>{const row=document.createElement("label");row.style.cssText="display:block;margin:12px 0;color:#FAF3E3;font-size:13px;font-weight:800";row.textContent=({call:"Llamadas",message:"Mensajes",notification:"Notificaciones"}[kind])+" · "+descriptions[kind];
+          const select=document.createElement("select");select.style.cssText="display:block;width:100%;margin-top:7px;padding:11px;border-radius:10px;background:#102d45;color:#fff;border:1px solid #F2A90066";
+          Object.entries(YOO_TONE_LIBRARY[kind]).forEach(([value])=>{const option=document.createElement("option");option.value=value;option.textContent=yooToneNames[value]||value;select.appendChild(option);});
+          const device=document.createElement("option");device.value="device";device.textContent="Audio de mi dispositivo";select.appendChild(device);select.value=yooToneChoice(kind);
+          select.addEventListener("change",()=>{const prefs=yooTonePrefs();prefs[kind]=select.value;localStorage.setItem("yootushiiTonePrefs",JSON.stringify(prefs));});row.appendChild(select);
+          const preview=document.createElement("button");preview.type="button";preview.textContent="▶ Escuchar tono";preview.style.cssText="margin-top:7px;padding:8px 12px;border-radius:9px;border:1px solid #F2A900;background:#0F4C81;color:#fff";preview.addEventListener("click",()=>yooPlayTone(kind,false).catch(error=>chatShowActionDialog("No se pudo reproducir",error.message)));row.appendChild(preview);panel.appendChild(row);});
+        const fileLabel=document.createElement("label");fileLabel.textContent="Usar una canción o audio del teléfono";fileLabel.style.cssText="display:block;margin-top:14px;color:#F2A900;font-weight:800";
+        const input=document.createElement("input");input.type="file";input.accept="audio/*";input.style.cssText="display:block;width:100%;margin-top:8px;color:#FAF3E3";input.addEventListener("change",async()=>{try{await yooSaveCustomTone(input.files[0]);const prefs=yooTonePrefs();prefs.call=prefs.message=prefs.notification="device";localStorage.setItem("yootushiiTonePrefs",JSON.stringify(prefs));panel.querySelectorAll("select").forEach(select=>select.value="device");chatShowActionDialog("Audio guardado","Tu audio quedó disponible como tono en este dispositivo.");}catch(error){chatShowActionDialog("No se pudo guardar el audio",error.message);}});fileLabel.appendChild(input);panel.appendChild(fileLabel);
+        const note=document.createElement("p");note.textContent="Los tonos integrados se generan dentro de YootushiiApp. El audio elegido se guarda en este dispositivo.";note.style.cssText="font-size:11px;color:#c9d5df;line-height:1.5";panel.appendChild(note);container.appendChild(panel);
+      }
       function vanlucStopRingback() {
         if (vanlucRingTimer) { clearInterval(vanlucRingTimer); vanlucRingTimer = null; }
         const context = vanlucRingAudioContext;
         vanlucRingAudioContext = null;
         if (context && context.state !== "closed") context.close().catch(function () {});
+        yooStopTone();
       }
-      function vanlucStartRingback() {
-        vanlucStopRingback();
-        try {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) return;
-          const context = new AudioContextClass();
-          vanlucRingAudioContext = context;
-          const beep = function () {
-            if (vanlucRingAudioContext !== context || context.state === "closed") return;
-            const oscillator = context.createOscillator();
-            const gain = context.createGain();
-            const now = context.currentTime;
-            oscillator.type = "sine";
-            oscillator.frequency.setValueAtTime(425, now);
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(0.075, now + 0.045);
-            gain.gain.setValueAtTime(0.075, now + 0.72);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.82);
-            oscillator.connect(gain);
-            gain.connect(context.destination);
-            oscillator.start(now);
-            oscillator.stop(now + 0.84);
-          };
-          context.resume().then(function () {
-            if (vanlucRingAudioContext !== context) return;
-            beep();
-            vanlucRingTimer = setInterval(beep, 3000);
-          }).catch(function () { vanlucStopRingback(); });
-        } catch (error) {
-          console.warn("No se pudo iniciar el tono de llamada:", error);
-          vanlucStopRingback();
-        }
-      }
-
-      function vanlucStartIncomingRingtone() {
-        vanlucStopRingback();
-        try {
-          const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-          if(!AudioContextClass)return;
-          const context=new AudioContextClass();
-          vanlucRingAudioContext=context;
-          const ring=function(){
-            if(vanlucRingAudioContext!==context||context.state==="closed")return;
-            [480,620].forEach(function(frequency,index){
-              const oscillator=context.createOscillator(),gain=context.createGain(),now=context.currentTime+index*0.42;
-              oscillator.type="sine";oscillator.frequency.setValueAtTime(frequency,now);
-              gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.055,now+0.035);
-              gain.gain.setValueAtTime(0.055,now+0.24);gain.gain.exponentialRampToValueAtTime(0.0001,now+0.29);
-              oscillator.connect(gain);gain.connect(context.destination);oscillator.start(now);oscillator.stop(now+0.3);
-            });
-          };
-          context.resume().then(function(){if(vanlucRingAudioContext!==context)return;ring();vanlucRingTimer=setInterval(ring,1700);}).catch(function(){vanlucStopRingback();});
-        } catch(error){console.warn("No se pudo reproducir el tono entrante:",error);vanlucStopRingback();}
-      }
-
+      function vanlucStartRingback(){yooPlayTone("call",true).catch(error=>console.warn("No se pudo reproducir tono saliente:",error));}
+      function vanlucStartIncomingRingtone(){yooPlayTone("call",true).catch(error=>console.warn("No se pudo reproducir tono entrante:",error));}
       function vanlucCallStatus(message) {
         const node = document.getElementById("vanlucCallStatus");
         if (node) node.textContent = message || "";
@@ -868,6 +850,7 @@
             const note=document.createElement("p");note.className="yoo-menu-foot";note.textContent=tr("menu.language_note","Wayuunaiki está en revisión comunitaria; lo no traducido aparece en español.");content.appendChild(note);
             menu.appendChild(content);return;
           }
+          if(page==="notifications"){yooShowToneSettings(content);}
           const list=document.createElement("div");list.className="yoo-menu-list";
           data.items.forEach(([action,icon,label,description])=>{
             const button=document.createElement("button");button.type="button";button.dataset.action=action;

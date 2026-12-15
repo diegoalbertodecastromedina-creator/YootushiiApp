@@ -210,3 +210,14 @@ test("El ajuste visible de notificaciones activa el registro Web Push real", () 
   assert.ok(handler.includes("chatRequestNotifications();"));
   assert.ok(!handler.includes("chatStartNotificationListener();"));
 });
+
+test("Yootushii includes selectable tone libraries and device audio import", () => {
+  assert.ok(runtime.includes("const YOO_TONE_LIBRARY"));
+  assert.ok(runtime.includes('yooShowToneSettings(content)'));
+  assert.ok(runtime.includes('input.accept="audio/*"'));
+  assert.ok(runtime.includes('indexedDB.open("yootushii-tone-library",1)'));
+  assert.ok(runtime.includes('prefs[kind]=select.value'));
+  assert.ok(runtime.includes('yooPlayTone("call",true)'));
+  assert.ok(runtime.includes('yooPlayTone("message",false)'));
+  assert.ok(runtime.includes('yooPlayTone("notification",false)'));
+});

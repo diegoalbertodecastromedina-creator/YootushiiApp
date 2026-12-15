@@ -491,7 +491,8 @@ test("clear chat hides existing messages only on this device without deleting sh
 test("outgoing calls play a gentle ringback and stop it on answer, connection or end", () => {
   assert.ok(runtime.includes("function vanlucStartRingback()"));
   assert.ok(runtime.includes("function vanlucStopRingback()"));
-  assert.ok(runtime.includes("oscillator.frequency.setValueAtTime(425, now)"));
+  assert.ok(runtime.includes('yooPlayTone("call",true)'));
+  assert.ok(runtime.includes("YOO_TONE_LIBRARY"));
   assert.ok(runtime.includes("vanlucStartRingback();"));
   assert.ok(runtime.includes('if(signal.signal_type==="answer" && vanlucCall.pc){\n          vanlucStopRingback();'));
   assert.ok(runtime.includes('if(pc.connectionState==="connected"){vanlucStopRingback();'));

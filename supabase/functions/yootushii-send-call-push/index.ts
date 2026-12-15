@@ -65,7 +65,7 @@ Deno.serve(async (req: Request) => {
       return Response.json({ error: "No matching outgoing call offer was found" }, { status: 403, headers: corsHeaders });
     }
 
-    const publicKey = Deno.env.get("YOOTUSHII_VAPID_PUBLIC_KEY");
+    const publicKey = "BP9lNT5KiHFAxPrBwmPV4VfeilvCtc9xUlxChJJpxC6pxuqLXseAVjio5mziyzUPbE1N-3fDBnss65vFctRkkvg";
     const privateKey = Deno.env.get("YOOTUSHII_VAPID_PRIVATE_KEY");
     const subject = Deno.env.get("YOOTUSHII_VAPID_SUBJECT");
     if (!publicKey || !privateKey || !subject) {

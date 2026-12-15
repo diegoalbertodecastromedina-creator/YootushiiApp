@@ -204,7 +204,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 /* Fondo ilustrado de La Guajira: imagen atenuada para conservar la legibilidad. */
 #chatSection.chat-in-conversation .chat-messages[data-wallpaper="guajira"]{
   background-color:#17232b!important;
-  background-image:linear-gradient(180deg,rgba(7,20,30,.58),rgba(7,20,30,.68)),url("../assets/guajira-wallpaper.svg")!important;
+  background-image:linear-gradient(180deg,rgba(7,20,30,.58),rgba(7,20,30,.68)),url("../assets/fondo-alta-guajira.svg")!important;
   background-size:cover!important;
   background-position:center center!important;
   background-repeat:no-repeat!important;

@@ -142,3 +142,59 @@ test("La interfaz de llamada tiene controles alineados y video remoto con espejo
   assert.ok(styles.includes("#vanlucRemoteVideo"));
   assert.ok(styles.includes("scaleX(-1)"));
 });
+
+const pushWorker = fs.readFileSync("service-worker.js", "utf8");
+const pushSchema = fs.readFileSync("legacy-extraction/supabase/yootushii-web-push-v1.sql", "utf8");
+const pushSender = fs.readFileSync("supabase/functions/yootushii-send-call-push/index.ts", "utf8");
+const pushConfig = fs.readFileSync("supabase/functions/yootushii-push-config/index.ts", "utf8");
+const bootstrap = fs.readFileSync("yootushii-chat-bootstrap.js", "utf8");
+
+test("Yootushii push worker displays incoming calls and opens an actionable call route", () => {
+  assert.ok(pushWorker.includes('self.addEventListener("push"'));
+  assert.ok(pushWorker.includes('self.registration.showNotification'));
+  assert.ok(pushWorker.includes('actions: ['));
+  assert.ok(pushWorker.includes('action: "answer"'));
+  assert.ok(pushWorker.includes('action: "reject"'));
+  assert.ok(pushWorker.includes('target.searchParams.set("incomingCall", data.callId)'));
+});
+
+test("Push subscriptions are isolated to Yootushii and protected by owner RLS", () => {
+  assert.ok(pushSchema.includes("public.yootushii_push_subscriptions"));
+  assert.ok(pushSchema.includes("alter table public.yootushii_push_subscriptions enable row level security"));
+  assert.ok(pushSchema.includes("using (user_id = (select auth.uid()))"));
+  assert.ok(pushSchema.includes("with check (user_id = (select auth.uid()))"));
+  assert.ok(!pushSchema.includes("alter table public.vanluc_call_signals"));
+});
+
+test("The caller dispatches push asynchronously without delaying WebRTC signaling", () => {
+  const start = runtime.indexOf("async function vanlucSendSignal(type, payload)");
+  const end = runtime.indexOf("async function vanlucCreatePeerConnection()", start);
+  const handler = runtime.slice(start, end);
+  assert.ok(handler.includes('type === "offer"'));
+  assert.ok(handler.includes('functions.invoke("yootushii-send-call-push"'));
+  assert.ok(handler.includes("fire-and-forget"));
+  assert.ok(handler.indexOf("if(result.error)throw result.error;") < handler.indexOf('functions.invoke("yootushii-send-call-push"'));
+});
+
+test("Opening a push notification restores the persisted offer even if Realtime missed it", () => {
+  assert.ok(runtime.includes("window.YootushiiHandleIncomingPush = async function(callId, action)"));
+  assert.ok(runtime.includes('.eq("signal_type", "offer").limit(1).maybeSingle()'));
+  assert.ok(bootstrap.includes('callParams.get("incomingCall")'));
+  assert.ok(bootstrap.includes('callParams.get("callAction") || "answer"'));
+  assert.ok(bootstrap.includes('event.data?.type === "YOOTUSHII_INCOMING_CALL"'));
+});
+
+test("Push sender authenticates the caller and validates conversation membership and offer ownership", () => {
+  assert.ok(pushSender.includes("userClient.auth.getUser(token)"));
+  assert.ok(pushSender.includes('userClient.rpc("vanluc_get_chat_peer"'));
+  assert.ok(pushSender.includes('.eq("sender_id", user.id)'));
+  assert.ok(pushSender.includes('.eq("signal_type", "offer")'));
+  assert.ok(pushSender.includes("YOOTUSHII_VAPID_PRIVATE_KEY"));
+  assert.ok(!pushSender.includes("service_role"));
+});
+
+test("Push configuration endpoint exposes only the public VAPID key to authenticated users", () => {
+  assert.ok(pushConfig.includes("supabase.auth.getUser(token)"));
+  assert.ok(pushConfig.includes("YOOTUSHII_VAPID_PUBLIC_KEY"));
+  assert.ok(!pushConfig.includes("YOOTUSHII_VAPID_PRIVATE_KEY"));
+});

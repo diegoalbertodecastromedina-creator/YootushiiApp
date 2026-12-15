@@ -546,5 +546,36 @@
     "origin_banner": "من لا غواخيرا · إلى العالم",
     "description": "مساحة نلتقي فيها ونتحدث ونتشارك. مجتمع رقمي بهوية خاصة، انطلق من لا غواخيرا.",
     "badge": "هوية لا غواخيرا"
+  },
+  "register": {
+    "title": "إنشاء حساب",
+    "upload_photo": "تحميل صورة الملف الشخصي",
+    "name_label": "اسمك",
+    "name_placeholder": "اكتب اسمك...",
+    "clan_label": "عشيرتك / E'irukuu",
+    "clan_select": "اختر عشيرتك",
+    "clan_other": "Arijuna / أخرى",
+    "location_label": "الإقليم / المدينة",
+    "location_placeholder": "مايكاو، لا غواخيرا...",
+    "bio_label": "الحالة أو العبارة (اختياري)",
+    "bio_placeholder": "كلمتنا، وتواصلنا...",
+    "submit_btn": "إكمال التسجيل",
+    "already_have_account": "لديك حساب بالفعل؟ سجّل الدخول",
+    "clans": {
+      "pushaina": "Pushaina",
+      "uriana": "Uriana",
+      "epiayu": "Epiayú",
+      "jinnu": "Jinnu",
+      "ipuana": "Ipuana",
+      "jusayu": "Jusayú",
+      "jayaliyuu": "Jayaliyuu",
+      "uraliyuu": "Uraliyuu",
+      "aapushana": "Aapüshana",
+      "pausayuu": "Pausayuu",
+      "sapuana": "Sapüana",
+      "sijuana": "Sijuana",
+      "ulewana": "Ulewana",
+      "arijuna": "Arijuna / أخرى"
+    }
   }
 }

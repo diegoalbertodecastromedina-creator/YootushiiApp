@@ -182,5 +182,36 @@
     "end": "Aja'ttaa aashajawaa",
     "incoming": "Aashajawaa antüsü"
   },
-  "_source_note": "Catálogo Wayuunaiki integrado desde el bloque JSON aportado por el usuario el 14 de diciembre de 2026. Conservar literalmente sus variantes; no completar claves faltantes sin validación."
+  "_source_note": "Catálogo Wayuunaiki integrado desde el bloque JSON aportado por el usuario el 14 de diciembre de 2026. Conservar literalmente sus variantes; no completar claves faltantes sin validación.",
+  "register": {
+    "title": "Akumajaa takuaippa",
+    "upload_photo": "A'ülüjaa ayaakuwaa",
+    "name_label": "Pünülia",
+    "name_placeholder": "Ashajaa pünülia...",
+    "clan_label": "Pü'irukuu (Clan)",
+    "clan_select": "Aneekaa pü'irukuu",
+    "clan_other": "Arijuna / Waneejatü",
+    "location_label": "Pümma'ana",
+    "location_placeholder": "Maikou, Wajiira...",
+    "bio_label": "Püpütchi (Aneekünüshi)",
+    "bio_placeholder": "Wapütchi, wakuaippa...",
+    "submit_btn": "AJA'TTAA AKUMAJAA",
+    "already_have_account": "¿Eesü pümünin takuaippa? Antaa",
+    "clans": {
+      "pushaina": "Pushaina",
+      "uriana": "Uriana",
+      "epiayu": "Epiayú",
+      "jinnu": "Jinnu",
+      "ipuana": "Ipuana",
+      "jusayu": "Jusayú",
+      "jayaliyuu": "Jayaliyuu",
+      "uraliyuu": "Uraliyuu",
+      "aapushana": "Aapüshana",
+      "pausayuu": "Pausayuu",
+      "sapuana": "Sapüana",
+      "sijuana": "Sijuana",
+      "ulewana": "Ulewana",
+      "arijuna": "Arijuna / Waneejatü"
+    }
+  }
 }

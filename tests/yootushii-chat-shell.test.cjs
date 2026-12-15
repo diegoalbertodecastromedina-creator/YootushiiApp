@@ -496,3 +496,22 @@ test("outgoing calls play a gentle ringback and stop it on answer, connection or
   assert.ok(runtime.includes('if(pc.connectionState==="connected"){vanlucStopRingback();'));
   assert.ok(runtime.includes("async function vanlucEndCall(notifyPeer) {\n        if(vanlucCallEnding)return;\n        vanlucCallEnding=true;\n        vanlucCallBusy=true;\n        vanlucStopRingback();"));
 });
+
+
+test("La pantalla principal prioriza chats y guarda contactos dentro de Añadir", () => {
+  assert.match(html,/chat-contact-section[\s\S]*?hidden/);
+  assert.match(html,/id="yooAddContactButton"/);
+  assert.match(bootstrap,/contactsPanel\.hidden = !opening/);
+});
+test("La barra de búsqueda queda sin botón visible y la mochila abre A'yatawaa", () => {
+  assert.match(html,/chat-search-submit-visually-hidden/);
+  assert.match(html,/id="yooTextileTopButton"/);
+  assert.match(bootstrap,/textileTopButton\?\.addEventListener/);
+});
+test("La navegación inferior no muestra una pestaña independiente de llamadas", () => {
+  assert.doesNotMatch(html,/<button[^>]*id="callsTabButton"/);
+});
+test("Grupos y memoria textil muestran ilustraciones visuales", () => {
+  assert.match(html,/yoo-wayuu-pair/);
+  assert.match(ayatawaa,/yoo-kanasu-image/);
+});

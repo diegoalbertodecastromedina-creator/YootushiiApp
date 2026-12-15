@@ -864,7 +864,7 @@
               const kind=["image","video","audio","document"].includes(item.kind)?item.kind:"document";
               entries.push({kind,label:item.name||"Archivo",path:item.path});
             }else{
-              for(const url of (body.match(/https?:\/\/[^\s]+/g||[])){links++;entries.push({kind:"link",label:url,url});}
+              for(const url of (body.match(/https?:\/\/[^\s]+/g)||[])){links++;entries.push({kind:"link",label:url,url});}
             }
           }
           const labels={all:"Todo",image:"Fotos",video:"Vídeos",audio:"Audios",document:"Documentos",link:"Enlaces"};

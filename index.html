@@ -10,6 +10,7 @@
 :root{color-scheme:dark;--blue:#0F4C81;--deep:#071D30;--deep2:#0B2A43;--terra:#D94E34;--sun:#F2A900;--sand:#FAF3E3;--muted:#C7D5DE;--line:#ffffff22}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:var(--deep);color:var(--sand);font-family:Nunito,"Trebuchet MS",Arial,sans-serif}a{color:inherit;text-decoration:none}button{font:inherit}
 .page{min-height:100vh;overflow:hidden;position:relative;background:radial-gradient(ellipse at 82% 14%,#D94E3425,transparent 32%),radial-gradient(ellipse at 12% 74%,#F2A90018,transparent 34%),linear-gradient(145deg,#071D30 0%,#0F3553 54%,#071D30 100%)}
+.home-landscape{position:absolute;z-index:0;left:0;right:0;bottom:0;height:min(76vh,900px);pointer-events:none;background-image:linear-gradient(180deg,#071D30 0%,rgba(7,29,48,.88) 16%,rgba(7,29,48,.48) 48%,rgba(7,29,48,.16) 100%),linear-gradient(90deg,rgba(7,29,48,.18),rgba(217,78,52,.10)),url("assets/fondo-alta-guajira.svg");background-size:cover;background-position:center bottom;background-repeat:no-repeat;opacity:.92;mask-image:linear-gradient(to bottom,transparent 0%,#000 22%,#000 100%)}
 .page:before,.page:after{content:"";position:absolute;pointer-events:none;z-index:0;border:1px solid #F2A90020;border-radius:50%;width:72vw;height:72vw;max-width:920px;max-height:920px;right:-23vw;top:18vh;box-shadow:0 0 0 28px #F2A90008,0 0 0 58px #F2A90006}
 .page:after{width:48vw;height:48vw;right:-11vw;top:31vh;border-color:#D94E3430;box-shadow:0 0 0 20px #D94E3408}
 header,.hero,.features,footer{position:relative;z-index:1}.nav{max-width:1240px;margin:auto;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}.nav-brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.2px}.nav-brand img{width:40px;height:40px}.nav-links{display:flex;align-items:center;gap:24px;color:#D8E4EA;font-size:13px}.nav-links a:hover{color:var(--sun)}.nav-cta{padding:11px 19px;border-radius:999px;background:var(--terra);border:1px solid #F2A900;color:white;font-size:12px;font-weight:950;letter-spacing:1px;box-shadow:0 7px 22px #D94E3440}
@@ -25,7 +26,7 @@ footer{border-top:1px solid #ffffff1a;padding:22px 28px;text-align:center;color:
 </style>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 </head>
-<body><div class="page">
+<body><div class="page"><div class="home-landscape" aria-hidden="true"></div>
 <header><nav class="nav" aria-label="Navegación principal"><a class="nav-brand" href="./"><img src="logo.svg" alt=""><span>YOOTUSHIIAPP</span></a><div class="nav-links"><label for="homeLanguage" data-i18n="settings.language" style="font-size:11px;color:#D8E4EA">Idioma</label><select id="homeLanguage" aria-label="Idioma de la aplicación" data-i18n-aria="settings.language" style="max-width:112px;padding:8px 7px;border:1px solid #F2A90066;border-radius:10px;background:#092B45;color:#FAF3E3;font:inherit;font-size:11px"><option value="es">Español</option><option value="en">English</option><option value="guc">Wayuunaiki</option><option value="ar">Árabe</option></select><a href="#comunidad" data-i18n="home.nav_community">La comunidad</a><a href="#esencia" data-i18n="home.nav_essence">Nuestra esencia</a><a class="nav-cta" href="auth.html">ENTRAR / REGISTRARME</a></div></nav></header>
 <main>
 <section class="hero" aria-labelledby="hero-title">

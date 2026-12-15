@@ -7,16 +7,16 @@ const source = fs.readFileSync("legacy-extraction/yootushii-phone-auth.js", "utf
 
 function makeClient() {
   const calls = [];
-  const session = { user: { id: "same-existing-user-uuid" }, access_token: "test-token" };
+  const session = { user: { id: "same-existing-user-uuid", phone: "+573001234567" }, access_token: "test-token" };
   const auth = {
     async getSession() { calls.push(["getSession"]); return { data: { session }, error: null }; },
     onAuthStateChange(callback) { return { data: { subscription: { unsubscribe() { calls.push(["unsubscribe"]); } } } }; },
     async signInWithOtp(args) { calls.push(["signInWithOtp", args]); return { error: null }; },
     async verifyOtp(args) { calls.push(["verifyOtp", args]); return { data: { session, user: session.user }, error: null }; },
     async updateUser(args) { calls.push(["updateUser", args]); return { data: { user: session.user }, error: null }; },
-    async signOut() { calls.push(["signOut"]); return { error: null }; }
+    async signOut(options) { calls.push(["signOut", options]); return { error: null }; }
   };
-  return { calls, auth, async rpc(name,args) { calls.push(["rpc",name,args]); return {data:true,error:null}; } };
+  return { calls, auth, functions: { async invoke(name,args) { calls.push(["invoke",name,args]); return {data:{success:true},error:null}; } } };
 }
 
 function createAdapter(client) {
@@ -25,22 +25,20 @@ function createAdapter(client) {
   return sandbox.window.YootushiiPhoneAuth.create({ supabase: client });
 }
 
-test("signup sends SMS OTP with existing profile-trigger metadata and no email", async () => {
+test("signup sends SMS OTP with independent Yootushii profile metadata and no legacy RPC", async () => {
   const client = makeClient();
   const adapter = createAdapter(client);
   const result = await adapter.requestSignupCode({
     phone: "+57 300-123-4567", fullName: "Persona de Prueba", handle: "@Mi_Usuario"
   });
   assert.equal(result.phone, "+573001234567");
-  const rpc = client.calls.find(call => call[0] === "rpc");
-  assert.equal(rpc[1], "vanluc_handle_available");
-  assert.equal(rpc[2].p_handle, "mi_usuario");
+  assert.equal(client.calls.some(call => call[0] === "rpc"), false);
   const request = client.calls.find(call => call[0] === "signInWithOtp")[1];
   assert.equal(request.phone, "+573001234567");
   assert.equal(request.options.shouldCreateUser, true);
   assert.equal(request.options.channel, "sms");
   assert.equal(request.options.data.full_name, "Persona de Prueba");
-  assert.equal(request.options.data.vanluc_handle, "mi_usuario");
+  assert.equal(request.options.data.yootushii_username, "mi_usuario");
   assert.equal(Object.hasOwn(request.options.data, "email"), false);
 });
 

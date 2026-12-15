@@ -133,9 +133,12 @@ test("El tono de llamada no se corta al recibir solo una pista remota", () => {
   assert.ok(!handler.includes("vanlucStopRingback();\n        };"));
   assert.ok(handler.includes('pc.connectionState==="connected"'));
 });
-test("La activación de avisos explica que el push con la aplicación cerrada requiere servidor", () => {
-  assert.ok(runtime.includes("Para recibir llamadas con la aplicación cerrada aún se requiere configurar notificaciones push del servidor."));
-  assert.ok(!runtime.includes("await navigator.serviceWorker.ready"));
+test("La activación de avisos crea y guarda una suscripción Web Push real", () => {
+  assert.ok(runtime.includes('functions.invoke("yootushii-push-config"'));
+  assert.ok(runtime.includes("registration.pushManager.subscribe"));
+  assert.ok(runtime.includes("applicationServerKey: chatBase64UrlToBytes(pushConfig.publicKey)"));
+  assert.ok(runtime.includes('.from("yootushii_push_subscriptions").upsert'));
+  assert.ok(runtime.includes("window.YootushiiUnregisterPushSubscription = chatRemovePushSubscription"));
 });
 test("La interfaz de llamada tiene controles alineados y video remoto con espejo", () => {
   assert.ok(styles.includes(".vanluc-call-top-actions"));

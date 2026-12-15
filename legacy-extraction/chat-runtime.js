@@ -44,8 +44,7 @@
               throw new Error(chatTranslate("chat_runtime.push_unsupported","Este navegador no admite notificaciones push. Actualiza Chrome."));
             }
             // Reutiliza el trabajador único registrado al iniciar la aplicación.
-            await navigator.serviceWorker.ready;
-            chatUpdateNotificationStatus(chatTranslate("chat_runtime.notifications_ready","Permiso concedido y receptor de notificaciones instalado. Estamos conectando los avisos de llamadas."));
+            chatUpdateNotificationStatus("Permiso concedido. Los avisos funcionan mientras YootushiiApp y su conexión en tiempo real estén activos. Para recibir llamadas con la aplicación cerrada aún se requiere configurar notificaciones push del servidor.");
             if (chatEnableNotifications) chatEnableNotifications.textContent = chatTranslate("chat_runtime.notifications_activated","NOTIFICACIONES ACTIVADAS");
             chatStartNotificationListener();
             new Notification("YootushiiApp", {body:chatTranslate("chat_runtime.notifications_preparing","Permiso concedido. Estamos preparando los avisos de llamadas y mensajes.")});
@@ -296,6 +295,27 @@
         }
       }
 
+      function vanlucStartIncomingRingtone() {
+        vanlucStopRingback();
+        try {
+          const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+          if(!AudioContextClass)return;
+          const context=new AudioContextClass();
+          vanlucRingAudioContext=context;
+          const ring=function(){
+            if(vanlucRingAudioContext!==context||context.state==="closed")return;
+            [480,620].forEach(function(frequency,index){
+              const oscillator=context.createOscillator(),gain=context.createGain(),now=context.currentTime+index*0.42;
+              oscillator.type="sine";oscillator.frequency.setValueAtTime(frequency,now);
+              gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.055,now+0.035);
+              gain.gain.setValueAtTime(0.055,now+0.24);gain.gain.exponentialRampToValueAtTime(0.0001,now+0.29);
+              oscillator.connect(gain);gain.connect(context.destination);oscillator.start(now);oscillator.stop(now+0.3);
+            });
+          };
+          context.resume().then(function(){if(vanlucRingAudioContext!==context)return;ring();vanlucRingTimer=setInterval(ring,1700);}).catch(function(){vanlucStopRingback();});
+        } catch(error){console.warn("No se pudo reproducir el tono entrante:",error);vanlucStopRingback();}
+      }
+
       function vanlucCallStatus(message) {
         const node = document.getElementById("vanlucCallStatus");
         if (node) node.textContent = message || "";
@@ -438,7 +458,6 @@
               track.addEventListener("mute",function(){const p=document.getElementById("vanlucRemotePlaceholder");if(p)p.style.display="flex";});
             }
           }
-          vanlucStopRingback();
         };
         pc.onconnectionstatechange=function(){
           if(!vanlucCall)return;

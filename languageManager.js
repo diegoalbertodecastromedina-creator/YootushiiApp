@@ -60,7 +60,7 @@
   }
 
   function ensureLanguageOptions() {
-    const labels = { es: "Español", en: "English", guc: "Wayuunaiki", ar: "Árabe" };
+    const labels = { es: "Español", en: "English", guc: "Dialecto Wayuunaiki", ar: "Árabe" };
     document.querySelectorAll("#authLanguage,#chatLanguage,#homeLanguage,#dictionaryLanguage").forEach(function (select) {
       supported.forEach(function (code) {
         let option = select.querySelector('option[value="' + code + '"]');
@@ -138,7 +138,7 @@
     if (current !== "guc") { notice.hidden = true; return; }
     const coverage = getCoverage("guc");
     notice.hidden = false;
-    notice.textContent = "Wayuunaiki: " + coverage.translated + " de " + coverage.total + " textos base disponibles (" + coverage.percent + "%). Catálogo provisional: las expresiones deben revisarse con hablantes y la comunidad Wayuu. Los textos aún no validados se muestran en español.";
+    notice.textContent = "Dialecto Wayuunaiki: " + coverage.translated + " de " + coverage.total + " textos base disponibles (" + coverage.percent + "%). Las expresiones del diccionario entregado se conservan literalmente; las claves sin una forma proporcionada se muestran en español.";
   }
 
   function apply(root) {
@@ -214,7 +214,7 @@
       return [
         { code: "es", label: "Español" },
         { code: "en", label: "English" },
-        { code: "guc", label: "Wayuunaiki" },
+        { code: "guc", label: "Dialecto Wayuunaiki" },
         { code: "ar", label: "Árabe" }
       ];
     },

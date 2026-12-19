@@ -87,6 +87,13 @@ const terms=[
 ["ALU'UJAWAA PÜTCHI E'RAAJIA SMS","ENVIAR CÓDIGO SMS","Acceso"],
 ["← O'unaa sünain yootoo","← Volver a mensajería","Acceso"],
 ["YOOTUSHIIAPP · AAINJÜNÜSÜ WAJIIRAJEE, SÜNAAINJEE KOJUTAA SÜMÜIN WAKUAIPPA.","YootushiiApp · Hecha desde La Guajira, con respeto por nuestra identidad.","Identidad"]
+["Antaa","Llegar / venir (infinitivo)","Verbo"],
+["Antüshi","Él ha llegado (masculino singular)","Verbo"],
+["Antüshi pia","Has llegado / bienvenido (saludo masculino)","Bienvenida"],
+["Antüsü","Ella ha llegado (femenino singular)","Verbo"],
+["Antüsü pia","Has llegado / bienvenida (saludo femenino)","Bienvenida"],
+["Antüshii","Han llegado (plural)","Verbo"],
+["Antüshii jia","Han llegado / bienvenidos (saludo plural)","Bienvenida"]
 ];
 const list=document.getElementById("entries"),query=document.getElementById("query"),count=document.getElementById("count");
 function render(){const q=query.value.trim().toLocaleLowerCase();const found=terms.filter(([w,m,c])=>(w+" "+m+" "+c).toLocaleLowerCase().includes(q));count.textContent=found.length+" expresiones";list.innerHTML=found.length?found.map(([w,m,c])=>'<article class="entry"><div><div class="tag">'+c+'</div><div class="word">'+w+'</div><div class="meaning">'+m+'</div></div><button class="copy" type="button" aria-label="Copiar '+w.replace(/"/g,"&quot;")+'" data-copy="'+w.replace(/"/g,"&quot;")+'">⧉</button></article>').join(""):'<div class="empty">No encontramos coincidencias. Prueba otra palabra.</div>';}

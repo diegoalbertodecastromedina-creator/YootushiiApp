@@ -203,7 +203,10 @@
     }
   }
 
+  const ready = init();
+
   window.YootushiiI18n = {
+    ready: ready,
     t: translate,
     setLanguage: setLanguage,
     getLanguage: function () { return current; },
@@ -223,5 +226,5 @@
     apply: apply
   };
 
-  init().catch(function (error) { console.error("[Yootushii idioma]", error); });
+  ready.catch(function (error) { console.error("[Yootushii idioma]", error); });
 })();

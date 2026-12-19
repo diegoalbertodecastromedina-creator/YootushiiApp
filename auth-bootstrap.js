@@ -85,6 +85,7 @@ $("emailMode").addEventListener("click",()=>setMode("login"));
 $("continueToChat").addEventListener("click",()=>{window.location.href="chat.html";});
 $("logout").addEventListener("click",()=>run(async()=>{await auth.signOut();$("logout").hidden=true;$("continueToChat").hidden=true;setMode("phoneLogin");inform(tr("auth.messages.session_closed"));}));
 async function boot(){
+ await i18n?.ready;
  if(!config?.url||!config?.publishableKey||!adapterFactory?.create||!phoneFactory?.create)throw new Error("Falta la configuración pública o los adaptadores de acceso.");
  const supabase=createClient(config.url,config.publishableKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,flowType:"pkce"}});
  auth=adapterFactory.create({supabase,onSessionChange:sessionChanged,onError:()=>{}});

@@ -133,12 +133,10 @@
   }
 
   function updateWayuunaikiNotice() {
+    // No mostrar avisos heredados que califican el catálogo como provisional
+    // ni afirman que las expresiones Wayuunaiki estén pendientes de aprobación.
     const notice = document.getElementById("wayuuNotice");
-    if (!notice) return;
-    if (current !== "guc") { notice.hidden = true; return; }
-    const coverage = getCoverage("guc");
-    notice.hidden = false;
-    notice.textContent = "Wayuunaiki: " + coverage.translated + " de " + coverage.total + " textos base disponibles (" + coverage.percent + "%). Catálogo provisional: las expresiones deben revisarse con hablantes y la comunidad Wayuu. Los textos aún no validados se muestran en español.";
+    if (notice) notice.hidden = true;
   }
 
   function apply(root) {

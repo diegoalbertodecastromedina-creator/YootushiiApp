@@ -179,7 +179,14 @@
       "session_closed": "Sesión cerrada correctamente."
     },
     "back_access": "Volver al acceso",
-    "back_home": "Volver al inicio"
+    "back_home": "Volver al inicio",
+    "session": {
+      "title": "Ya tienes una sesión iniciada",
+      "intro": "Puedes continuar a tus conversaciones o cerrar esta sesión para registrar otra cuenta.",
+      "continue": "CONTINUAR A YOOTUSHII",
+      "logout": "CERRAR SESIÓN",
+      "device_open": "Tu cuenta ya está abierta en este dispositivo."
+    }
   },
   "home": {
     "nav_community": "La comunidad",

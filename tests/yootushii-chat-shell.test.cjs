@@ -558,7 +558,7 @@ test("La protección de chat persiste en este dispositivo y puede desactivarse d
   assert.ok(runtime.includes('chatApplyHiddenState();\n        activeChatChannel'));
 });
 
-test("Wayuunaiki catalog exposes truthful translation coverage and a community review notice", () => {
+test("Wayuunaiki catalog keeps coverage metrics without claiming the approved dictionary is provisional", () => {
   const manager = fs.readFileSync("languageManager.js", "utf8");
   const spanish = JSON.parse(fs.readFileSync("locales/es.json", "utf8"));
   const wayuunaiki = JSON.parse(fs.readFileSync("locales/guc.json", "utf8"));
@@ -566,6 +566,25 @@ test("Wayuunaiki catalog exposes truthful translation coverage and a community r
   assert.ok(count(wayuunaiki) <= count(spanish));
   assert.ok(manager.includes("function getCoverage(code)"));
   assert.ok(manager.includes("updateWayuunaikiNotice();"));
-  assert.ok(manager.includes("revisarse con hablantes y la comunidad Wayuu"));
+  assert.ok(manager.includes("No mostrar avisos heredados"));
+  assert.ok(!manager.includes("Catálogo provisional"));
+  assert.ok(!manager.includes("revisarse con hablantes y la comunidad Wayuu"));
   assert.ok(manager.includes("getCoverage: getCoverage"));
+});
+
+test("An active session screen is re-rendered when the selected language changes", () => {
+  const auth = fs.readFileSync("auth-bootstrap.js", "utf8");
+  const spanish = JSON.parse(fs.readFileSync("locales/es.json", "utf8"));
+  const english = JSON.parse(fs.readFileSync("locales/en.json", "utf8"));
+  const arabic = JSON.parse(fs.readFileSync("locales/ar.json", "utf8"));
+  assert.ok(auth.includes("let sessionScreenActive = false"));
+  assert.ok(auth.includes("function renderSessionScreen()"));
+  assert.ok(auth.includes("if(sessionScreenActive){renderSessionScreen();}"));
+  for (const locale of [spanish, english, arabic]) {
+    assert.ok(locale.auth.session.title);
+    assert.ok(locale.auth.session.intro);
+    assert.ok(locale.auth.session.continue);
+    assert.ok(locale.auth.session.logout);
+    assert.ok(locale.auth.session.device_open);
+  }
 });

@@ -179,7 +179,14 @@
       "session_closed": "You have signed out."
     },
     "back_access": "Back to sign in",
-    "back_home": "Back to home"
+    "back_home": "Back to home",
+    "session": {
+      "title": "You are already signed in",
+      "intro": "You can continue to your conversations or sign out to register another account.",
+      "continue": "CONTINUE TO YOOTUSHII",
+      "logout": "SIGN OUT",
+      "device_open": "Your account is already active on this device."
+    }
   },
   "home": {
     "nav_community": "Community",

@@ -10,6 +10,7 @@ const tr = key => i18n?.t(key) || key;
 function applyAuthLanguage(){ i18n?.apply(document); $("authLanguage").value=i18n?.getLanguage()||"es"; const n=$("wayuuNotice"); if(n)n.hidden=(i18n?.getLanguage()||"es")!=="guc"; }
 const formIds = ["login","signup","reset","update","phoneLogin","phoneSignup","otpVerify"];
 let currentMode = "phoneLogin";
+let sessionScreenActive = false;
 let auth = null;
 let phoneAuth = null;
 let pendingPhone = "";
@@ -17,6 +18,7 @@ let pendingKind = "login";
 function inform(text,error=false){notice.textContent=text;notice.classList.toggle("error",error);notice.classList.add("show");}
 function clearNotice(){notice.textContent="";notice.classList.remove("show","error");}
 function setMode(mode){
+ sessionScreenActive=false;
  currentMode=mode;clearNotice();
  $("continueToChat").hidden=true;
  $("logout").hidden=true;
@@ -32,20 +34,30 @@ function setMode(mode){
  $("emailMode").hidden=!(mode==="phoneLogin"||mode==="phoneSignup");
  applyAuthLanguage();
 }
+function renderSessionScreen(){
+ formIds.forEach(id=>$(id).hidden=true);
+ $("phoneMode").hidden=true;$("emailMode").hidden=true;
+ $("mode").hidden=true;$("forgot").hidden=true;
+ $("title").textContent=tr("auth.session.title");
+ $("intro").textContent=tr("auth.session.intro");
+ $("continueToChat").textContent=tr("auth.session.continue");
+ $("logout").textContent=tr("auth.session.logout");
+ $("continueToChat").hidden=false;$("logout").hidden=false;
+ inform(tr("auth.session.device_open"));
+ applyAuthLanguage();
+}
 function sessionChanged(session,event){
- if(event==="PASSWORD_RECOVERY"){setMode("update");return;}
+ if(event==="PASSWORD_RECOVERY"){sessionScreenActive=false;setMode("update");return;}
  if(session?.user){
   if(event==="INITIAL_SESSION"){
-   formIds.forEach(id=>$(id).hidden=true);
-   $("phoneMode").hidden=true;$("emailMode").hidden=true;
-   $("mode").hidden=true;$("forgot").hidden=true;
-   $("title").textContent="Ya tienes una sesión iniciada";
-   $("intro").textContent="Puedes continuar a tus conversaciones o cerrar esta sesión para registrar otra cuenta.";
-   $("continueToChat").hidden=false;$("logout").hidden=false;
-   inform("Tu cuenta ya está abierta en este dispositivo.");
+   sessionScreenActive=true;
+   renderSessionScreen();
    return;
   }
   window.location.replace("chat.html");
+ }else if(event==="SIGNED_OUT" && sessionScreenActive){
+  sessionScreenActive=false;
+  setMode("phoneLogin");
  }
 }
 function friendly(error){
@@ -82,5 +94,5 @@ async function boot(){
 }
 setMode("phoneLogin");
 $("authLanguage").addEventListener("change",event=>i18n?.setLanguage(event.target.value));
-i18n?.subscribe(()=>{const mode=currentMode;applyAuthLanguage();setMode(mode);});
+i18n?.subscribe(()=>{applyAuthLanguage();if(sessionScreenActive){renderSessionScreen();}else{const mode=currentMode;setMode(mode);}});
 boot().catch(error=>inform(friendly(error),true));

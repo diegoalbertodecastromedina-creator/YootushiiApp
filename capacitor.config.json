@@ -1,0 +1,11 @@
+{
+  "appId": "com.yootushii.app",
+  "appName": "YootushiiApp",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

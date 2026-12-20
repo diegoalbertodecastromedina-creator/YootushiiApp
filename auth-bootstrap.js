@@ -2,98 +2,68 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 const appUrl = "https://diegoalbertodecastromedina-creator.github.io/YootushiiApp/";
 const config = window.YootushiiSupabaseConfig;
 const adapterFactory = window.YootushiiAuthAdapter;
-const phoneFactory = window.YootushiiPhoneAuth;
 const $ = id => document.getElementById(id);
 const notice = $("notice");
 const i18n = window.YootushiiI18n;
 const tr = key => i18n?.t(key) || key;
-function applyAuthLanguage(){ i18n?.apply(document); $("authLanguage").value=i18n?.getLanguage()||"es"; const n=$("wayuuNotice"); if(n)n.hidden=(i18n?.getLanguage()||"es")!=="guc"; }
-const formIds = ["login","signup","reset","update","phoneLogin","phoneSignup","otpVerify"];
+function applyAuthLanguage(){ i18n?.apply(document); const select=$("authLanguage"); if(select)select.value=i18n?.getLanguage()||"es"; }
 let currentMode = "phoneLogin";
 let sessionScreenActive = false;
 let auth = null;
-let phoneAuth = null;
-let pendingPhone = "";
-let pendingKind = "login";
-function inform(text,error=false){notice.textContent=text;notice.classList.toggle("error",error);notice.classList.add("show");}
+function inform(message,error=false){notice.textContent=message;notice.classList.toggle("error",error);notice.classList.add("show");}
 function clearNotice(){notice.textContent="";notice.classList.remove("show","error");}
 function setMode(mode){
- sessionScreenActive=false;
- currentMode=mode;clearNotice();
- $("continueToChat").hidden=true;
- $("logout").hidden=true;
- formIds.forEach(id=>$(id).hidden=id!==mode);
- const titles={login:tr("auth.modes.login.title"),signup:tr("auth.modes.signup.title"),reset:tr("auth.modes.reset.title"),update:tr("auth.modes.update.title"),phoneLogin:tr("auth.modes.phoneLogin.title"),phoneSignup:tr("auth.modes.phoneSignup.title"),otpVerify:tr("auth.modes.otpVerify.title")};
- const intros={login:tr("auth.modes.login.intro"),signup:tr("auth.modes.signup.intro"),reset:tr("auth.modes.reset.intro"),update:tr("auth.modes.update.intro"),phoneLogin:tr("auth.modes.phoneLogin.intro"),phoneSignup:tr("auth.modes.phoneSignup.intro"),otpVerify:tr("auth.modes.otpVerify.intro")+" "+pendingPhone+"."};
- $("title").textContent=titles[mode];
- $("intro").textContent=intros[mode];
- $("mode").hidden=mode==="reset"||mode==="update"||mode==="otpVerify";
- $("forgot").hidden=mode!=="login";
- $("mode").textContent=mode==="signup"||mode==="phoneSignup"?tr("auth.have_account"):tr("auth.create_account_link");
- $("phoneMode").hidden=!(mode==="login"||mode==="signup");
- $("emailMode").hidden=!(mode==="phoneLogin"||mode==="phoneSignup");
+ sessionScreenActive=false;currentMode=mode;clearNotice();
+ $("continueToChat").hidden=true;$("logout").hidden=true;
+ $("phoneLogin").hidden=mode!=="phoneLogin";$("phoneSignup").hidden=mode!=="phoneSignup";
+ ["login","signup","reset","update","otpVerify"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
+ const titles={phoneLogin:"Entra a tu comunidad",phoneSignup:"Crea tu cuenta"};
+ const intros={phoneLogin:"Usa tu número de celular y contraseña. No necesitas SMS ni correo electrónico.",phoneSignup:"Regístrate con tu número, nombre de usuario y contraseña. Tu número no será visible para otros."};
+ $("title").textContent=titles[mode];$("intro").textContent=intros[mode];
+ $("mode").hidden=false;$("forgot").hidden=true;
+ $("mode").textContent=mode==="phoneSignup"?"Ya tengo una cuenta":"Crear cuenta";
+ const phoneMode=$("phoneMode"),emailMode=$("emailMode");if(phoneMode)phoneMode.hidden=true;if(emailMode)emailMode.hidden=true;
  applyAuthLanguage();
 }
 function renderSessionScreen(){
- formIds.forEach(id=>$(id).hidden=true);
- $("phoneMode").hidden=true;$("emailMode").hidden=true;
- $("mode").hidden=true;$("forgot").hidden=true;
- $("title").textContent=tr("auth.session.title");
- $("intro").textContent=tr("auth.session.intro");
- $("continueToChat").textContent=tr("auth.session.continue");
- $("logout").textContent=tr("auth.session.logout");
+ ["phoneLogin","phoneSignup","login","signup","reset","update","otpVerify"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
+ ["phoneMode","emailMode","mode","forgot"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
+ $("title").textContent=tr("auth.session.title");$("intro").textContent=tr("auth.session.intro");
+ $("continueToChat").textContent=tr("auth.session.continue");$("logout").textContent=tr("auth.session.logout");
  $("continueToChat").hidden=false;$("logout").hidden=false;
- inform(tr("auth.session.device_open"));
- applyAuthLanguage();
+ inform(tr("auth.session.device_open"));applyAuthLanguage();
 }
 function sessionChanged(session,event){
- if(event==="PASSWORD_RECOVERY"){sessionScreenActive=false;setMode("update");return;}
+ if(event==="PASSWORD_RECOVERY"){setMode("phoneLogin");return;}
  if(session?.user){
-  if(event==="INITIAL_SESSION"){
-   sessionScreenActive=true;
-   renderSessionScreen();
-   return;
-  }
+  if(event==="INITIAL_SESSION"){sessionScreenActive=true;renderSessionScreen();return;}
   window.location.replace("chat.html");
- }else if(event==="SIGNED_OUT" && sessionScreenActive){
-  sessionScreenActive=false;
-  setMode("phoneLogin");
- }
+ }else if(event==="SIGNED_OUT"&&sessionScreenActive){sessionScreenActive=false;setMode("phoneLogin");}
 }
 function friendly(error){
- const msg=String(error?.message||tr("auth.messages.generic_error"));
- if(/invalid login credentials/i.test(msg))return tr("auth.messages.invalid_credentials");
- if(/user already registered/i.test(msg))return tr("auth.messages.already_registered");
- if(/rate limit/i.test(msg))return tr("auth.messages.rate_limit");
- if(/signups? not allowed for otp|signup.*disabled|new users.*disabled/i.test(msg))return "El registro de cuentas nuevas por SMS está desactivado en el servicio de autenticación. Para crear tu cuenta ahora, cambia a «Entrar con correo» y selecciona «Crear cuenta». El acceso por SMS queda disponible para cuentas ya registradas.";
- if(/sms|phone provider|provider.*disabled|not configured/i.test(msg))return tr("auth.messages.sms_unavailable");
+ const msg=String(error?.message||"No se pudo completar el acceso.");
+ if(/invalid login credentials/i.test(msg))return "El número o la contraseña no coinciden.";
+ if(/user already registered|phone.*already/i.test(msg))return "Ese número ya tiene una cuenta. Entra con tu contraseña.";
+ if(/password.*(least|characters)|weak password/i.test(msg))return "Usa una contraseña de al menos 8 caracteres.";
+ if(/phone provider|phone.*disabled|provider.*disabled/i.test(msg))return "Falta activar el proveedor Teléfono en Supabase. No hace falta configurar SMS.";
+ if(/confirmation|confirm phone/i.test(msg))return "El proyecto está pidiendo confirmar el teléfono. Desactiva «Confirm phone» en Supabase para permitir el registro sin SMS.";
+ if(/duplicate key|unique constraint/i.test(msg))return "Ese nombre de usuario ya está ocupado. Prueba con otro.";
  return msg;
 }
 async function run(fn){clearNotice();try{await fn();}catch(error){inform(friendly(error),true);}}
-$("login").addEventListener("submit",e=>{e.preventDefault();run(async()=>{await auth.signIn($("email").value,$("password").value);inform(tr("auth.messages.session_started"));});});
-$("signup").addEventListener("submit",e=>{e.preventDefault();run(async()=>{const result=await auth.signUp({fullName:$("fullName").value,email:$("newEmail").value,password:$("newPassword").value,handle:$("handle").value,emailRedirectTo:appUrl});if(!result.session)inform(tr("auth.messages.account_created"));else inform(tr("auth.messages.account_ready"));});});
-$("reset").addEventListener("submit",e=>{e.preventDefault();run(async()=>{await auth.requestPasswordReset($("resetEmail").value,appUrl);inform(tr("auth.messages.reset_sent"));});});
-$("update").addEventListener("submit",e=>{e.preventDefault();run(async()=>{await auth.updatePassword($("updatedPassword").value);history.replaceState({},document.title,appUrl);setMode("login");inform(tr("auth.messages.password_updated"));});});
-$("phoneLogin").addEventListener("submit",e=>{e.preventDefault();run(async()=>{const result=await phoneAuth.requestLoginCode($("phone").value);pendingPhone=result.phone;pendingKind="login";setMode("otpVerify");inform(tr("auth.messages.phone_code_requested"));});});
-$("phoneSignup").addEventListener("submit",e=>{e.preventDefault();run(async()=>{const result=await phoneAuth.requestSignupCode({phone:$("signupPhone").value,fullName:$("phoneFullName").value,handle:$("phoneHandle").value});pendingPhone=result.phone;pendingKind="signup";setMode("otpVerify");inform(tr("auth.messages.phone_signup_started"));});});
-$("otpVerify").addEventListener("submit",e=>{e.preventDefault();run(async()=>{await phoneAuth.verifyCode(pendingPhone,$("otpCode").value);inform(tr("auth.messages.phone_verified"));});});
-$("resendCode").addEventListener("click",()=>run(async()=>{if(!pendingPhone)throw new Error(tr("auth.messages.request_code_first"));await phoneAuth.requestLoginCode(pendingPhone);inform(tr("auth.messages.code_resent"));}));
-$("mode").addEventListener("click",()=>setMode(currentMode==="signup"||currentMode==="phoneSignup"?"phoneLogin":currentMode==="login"?"signup":"phoneSignup"));
-$("forgot").addEventListener("click",()=>setMode("reset"));
-$("phoneMode").addEventListener("click",()=>setMode("phoneLogin"));
-$("emailMode").addEventListener("click",()=>setMode("login"));
+$("phoneLogin").addEventListener("submit",event=>{event.preventDefault();run(async()=>{await auth.signInPhone($("phone").value,$("phonePassword").value);inform("Sesión iniciada.");});});
+$("phoneSignup").addEventListener("submit",event=>{event.preventDefault();run(async()=>{await auth.signUpPhone({phone:$("signupPhone").value,fullName:$("phoneFullName").value,username:$("phoneHandle").value,password:$("phoneSignupPassword").value});inform("Tu cuenta está lista. Bienvenido a YootushiiApp.");});});
+$("mode").addEventListener("click",()=>setMode(currentMode==="phoneSignup"?"phoneLogin":"phoneSignup"));
 $("continueToChat").addEventListener("click",()=>{window.location.href="chat.html";});
-$("logout").addEventListener("click",()=>run(async()=>{await auth.signOut();$("logout").hidden=true;$("continueToChat").hidden=true;setMode("phoneLogin");inform(tr("auth.messages.session_closed"));}));
+$("logout").addEventListener("click",()=>run(async()=>{await auth.signOut();$("logout").hidden=true;$("continueToChat").hidden=true;setMode("phoneLogin");inform("Sesión cerrada.");}));
 async function boot(){
  await i18n?.ready;
- if(!config?.url||!config?.publishableKey||!adapterFactory?.create||!phoneFactory?.create)throw new Error("Falta la configuración pública o los adaptadores de acceso.");
- const supabase=createClient(config.url,config.publishableKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,flowType:"pkce"}});
+ if(!config?.url||!config?.publishableKey||!adapterFactory?.create)throw new Error("Falta la configuración pública o el adaptador de acceso.");
+ const supabase=createClient(config.url,config.publishableKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
  auth=adapterFactory.create({supabase,onSessionChange:sessionChanged,onError:()=>{}});
- phoneAuth=phoneFactory.create({supabase,onSessionChange:sessionChanged,onError:()=>{}});
  await auth.init();
- await phoneAuth.init();
 }
 setMode("phoneLogin");
 $("authLanguage").addEventListener("change",event=>i18n?.setLanguage(event.target.value));
-i18n?.subscribe(()=>{applyAuthLanguage();if(sessionScreenActive){renderSessionScreen();}else{const mode=currentMode;setMode(mode);}});
+i18n?.subscribe(()=>{applyAuthLanguage();if(sessionScreenActive)renderSessionScreen();else setMode(currentMode);});
 boot().catch(error=>inform(friendly(error),true));

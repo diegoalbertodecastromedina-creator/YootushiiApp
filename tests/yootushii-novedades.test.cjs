@@ -18,7 +18,7 @@ test("Novedades is reachable from the main chat navigation", () => {
 
 test("Novedades enforces 3-minute videos and 24-hour expiration", () => {
   const js = read("novedades.js");
-  const sql = read("supabase/migrations/20261220003711_yootushii_statuses_and_media.sql");
+  const sql = read("supabase/migrations/20261220005636_yootushii_statuses_and_media.sql");
   assert.match(js, /MAX_VIDEO = 180/);
   assert.match(sql, /duration_seconds between 1 and 180/);
   assert.match(sql, /interval '24 hours'/);
@@ -26,7 +26,7 @@ test("Novedades enforces 3-minute videos and 24-hour expiration", () => {
 
 test("Invisible mode suppresses viewer records and reciprocal view lists", () => {
   const js = read("novedades.js");
-  const sql = read("supabase/migrations/20261220003711_yootushii_statuses_and_media.sql");
+  const sql = read("supabase/migrations/20261220005636_yootushii_statuses_and_media.sql");
   assert.match(js, /if\(!invisible\)/);
   assert.match(sql, /invisible_mode = true/);
   assert.match(sql, /Authors can see views unless invisible mode is on/);
@@ -40,12 +40,12 @@ test("Device access is consent-based and shares location only after a tap", () =
 });
 
 test("Story media is private and audience-scoped by RLS", () => {
-  const sql = read("supabase/migrations/20261220003711_yootushii_statuses_and_media.sql");
+  const sql = read("supabase/migrations/20261220005636_yootushii_statuses_and_media.sql");
   assert.match(sql, /'yootushii-status-media'.*false/s);
   assert.match(sql, /Yootushii status media read when status is visible/);
   assert.match(sql, /audience = 'community'/);
   assert.match(sql, /vanluc_contacts/);
-  const audio = read("supabase/migrations/20261220020000_yootushii_status_audio.sql");
+  const audio = read("supabase/migrations/20261220005640_yootushii_status_audio.sql");
   assert.match(audio, /yootushii-status-audio/);
   assert.match(audio, /audio_path/);
   assert.match(audio, /audio_url/);

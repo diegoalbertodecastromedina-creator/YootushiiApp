@@ -7,83 +7,103 @@ const source = fs.readFileSync("legacy-extraction/yootushii-auth-adapter.js", "u
 
 function makeClient() {
   const calls = [];
-  let authListener = null;
-  const session = { user: { id: "same-existing-user-uuid" }, access_token: "test-token" };
-  const client = {
+  const user = { id: "yootushii-user-uuid", phone: "+573001234567", user_metadata: { yootushii_username: "mi_usuario" } };
+  const session = { user, access_token: "test-token", refresh_token: "refresh-token" };
+  return {
     calls,
     auth: {
       async getSession() { calls.push(["getSession"]); return { data: { session }, error: null }; },
-      onAuthStateChange(callback) {
-        authListener = callback;
-        return { data: { subscription: { unsubscribe() { calls.push(["unsubscribe"]); } } } };
-      },
-      async signInWithPassword(args) { calls.push(["signInWithPassword", args]); return { data: { session }, error: null }; },
-      async signUp(args) { calls.push(["signUp", args]); return { data: { user: session.user, session: null }, error: null }; },
-      async signOut() { calls.push(["signOut"]); if (authListener) authListener("SIGNED_OUT", null); return { error: null }; },
-      async resetPasswordForEmail(email, options) { calls.push(["resetPasswordForEmail", email, options]); return { error: null }; },
-      async updateUser(args) { calls.push(["updateUser", args]); return { data: { user: session.user }, error: null }; }
+      onAuthStateChange(callback) { calls.push(["onAuthStateChange"]); return { data: { subscription: { unsubscribe() { calls.push(["unsubscribe"]); } } } }; },
+      async signInWithPassword(args) { calls.push(["signInWithPassword", args]); return { data: { user, session }, error: null }; },
+      async signUp(args) { calls.push(["signUp", args]); return { data: { user, session }, error: null }; },
+      async signOut() { calls.push(["signOut"]); return { error: null }; },
+      async updateUser(args) { calls.push(["updateUser", args]); return { data: { user }, error: null }; },
+      async refreshSession() { calls.push(["refreshSession"]); return { data: { session }, error: null }; }
     },
-    async rpc(name, args) { calls.push(["rpc", name, args]); return { data: true, error: null }; }
+    functions: {
+      async invoke(name, args) { calls.push(["invoke", name, args]); return { data: { success: true, user }, error: null }; }
+    }
   };
-  return client;
 }
 
-function createAdapter(client, extra = {}) {
+function createAdapter(client) {
   const sandbox = { window: {}, console };
   vm.runInNewContext(source, sandbox, { filename: "yootushii-auth-adapter.js" });
-  return sandbox.window.YootushiiAuthAdapter.create({ supabase: client, ...extra });
+  return sandbox.window.YootushiiAuthAdapter.create({ supabase: client });
 }
 
-test("initializes against the injected existing client and preserves its session UUID", async () => {
+test("initializes with the dedicated client and keeps the same Supabase UUID", async () => {
   const client = makeClient();
   const adapter = createAdapter(client);
   const session = await adapter.init();
-  assert.equal(session.user.id, "same-existing-user-uuid");
-  assert.equal(adapter.getSession().user.id, "same-existing-user-uuid");
+  assert.equal(session.user.id, "yootushii-user-uuid");
+  assert.equal(adapter.getSession().user.id, "yootushii-user-uuid");
   assert.equal(adapter.getSupabaseClient(), client);
   adapter.destroy();
   assert.ok(client.calls.some(call => call[0] === "unsubscribe"));
 });
 
-test("signup checks the handle and sends the exact metadata keys expected by the live profile trigger", async () => {
+test("registers with phone and password using Yootushii metadata, without SMS or email", async () => {
   const client = makeClient();
   const adapter = createAdapter(client);
-  await adapter.signUp({
-    email: " PERSON@example.com ",
-    password: "secret123",
+  await adapter.signUpPhone({
+    phone: "+57 300-123-4567",
+    password: "ClaveSegura123",
     fullName: "Persona de Prueba",
-    handle: "@Mi_Usuario"
+    username: "@Mi_Usuario",
+    clan: "pushaina",
+    territory: "Maicao"
   });
-  const rpc = client.calls.find(call => call[0] === "rpc");
-  assert.equal(rpc[0], "rpc");
-  assert.equal(rpc[1], "vanluc_handle_available");
-  assert.equal(rpc[2].p_handle, "mi_usuario");
   const signup = client.calls.find(call => call[0] === "signUp")[1];
-  assert.equal(signup.email, "person@example.com");
+  assert.equal(signup.phone, "+573001234567");
+  assert.equal(signup.password, "ClaveSegura123");
   assert.equal(signup.options.data.full_name, "Persona de Prueba");
-  assert.equal(signup.options.data.vanluc_handle, "mi_usuario");
+  assert.equal(signup.options.data.yootushii_username, "mi_usuario");
+  assert.equal(signup.options.data.clan, "pushaina");
+  assert.equal(signup.options.data.territory, "Maicao");
+  assert.equal(Object.hasOwn(signup.options.data, "email"), false);
+  assert.equal(client.calls.some(call => call[0] === "signInWithOtp"), false);
 });
 
-test("rejects invalid handles before calling Supabase", async () => {
+test("signs in with phone and password", async () => {
   const client = makeClient();
   const adapter = createAdapter(client);
-  await assert.rejects(
-    adapter.signUp({ email: "a@b.com", password: "secret123", fullName: "Test", handle: "bad handle" }),
-    /identificador/
-  );
+  await adapter.signInPhone("+57 300 123 4567", "ClaveSegura123");
+  const signIn = client.calls.find(call => call[0] === "signInWithPassword")[1];
+  assert.equal(signIn.phone, "+573001234567");
+  assert.equal(signIn.password, "ClaveSegura123");
+  assert.equal(adapter.getSession().user.id, "yootushii-user-uuid");
+});
+
+test("rejects invalid phone, username, and short password before contacting Supabase", async () => {
+  const client = makeClient();
+  const adapter = createAdapter(client);
+  await assert.rejects(adapter.signInPhone("3001234567", "ClaveSegura123"), /código internacional/);
+  await assert.rejects(adapter.signUpPhone({ phone: "+573001234567", password: "123", fullName: "Test", username: "bad handle" }), /identificador/);
+  await assert.rejects(adapter.signUpPhone({ phone: "+573001234567", password: "123", fullName: "Test", username: "valid_name" }), /8 caracteres/);
   assert.equal(client.calls.length, 0);
 });
 
-test("supports sign-in, password recovery, password update, and sign-out", async () => {
+test("changes the phone after calling the protected server function and refreshes the same session", async () => {
   const client = makeClient();
   const adapter = createAdapter(client);
-  await adapter.signIn(" PERSON@example.com ", "secret123");
-  await adapter.requestPasswordReset("person@example.com", "https://example.test/reset");
-  await adapter.updatePassword("newsecret123");
+  await adapter.init();
+  const result = await adapter.changePhone("+573009998877", "ClaveSegura123");
+  const invoke = client.calls.find(call => call[0] === "invoke");
+  assert.equal(invoke[1], "change-yootushii-phone");
+  assert.equal(invoke[2].body.newPhone, "+573009998877");
+  assert.equal(invoke[2].body.currentPassword, "ClaveSegura123");
+  assert.ok(client.calls.some(call => call[0] === "refreshSession"));
+  assert.equal(adapter.getSession().user.id, "yootushii-user-uuid");
+  assert.equal(result.success, true);
+});
+
+test("updates password and signs out", async () => {
+  const client = makeClient();
+  const adapter = createAdapter(client);
+  await adapter.updatePassword("NuevaClave123");
+  assert.equal(client.calls.find(call => call[0] === "updateUser")[1].password, "NuevaClave123");
   await adapter.signOut();
-  assert.ok(client.calls.some(call => call[0] === "signInWithPassword" && call[1].email === "person@example.com"));
-  assert.ok(client.calls.some(call => call[0] === "resetPasswordForEmail" && call[2].redirectTo === "https://example.test/reset"));
-  assert.ok(client.calls.some(call => call[0] === "updateUser"));
-  assert.ok(client.calls.some(call => call[0] === "signOut"));
   assert.equal(adapter.getSession(), null);
+  assert.ok(client.calls.some(call => call[0] === "signOut"));
 });

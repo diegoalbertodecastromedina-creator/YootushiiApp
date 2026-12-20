@@ -242,7 +242,7 @@ async function start() {
   const inviteStatus = document.getElementById("chatInviteContactsStatus");
   if (inviteButton) {
     inviteButton.addEventListener("click", async () => {
-      const inviteUrl = new URL("auth.html", window.location.href).href;
+      const inviteUrl = "https://diegoalbertodecastromedina-creator.github.io/YootushiiApp/auth.html";
       const inviteText = "¡Únete a YootushiiApp! Mensajería hecha desde La Guajira: " + inviteUrl;
       if (inviteStatus) inviteStatus.textContent = "";
       try {

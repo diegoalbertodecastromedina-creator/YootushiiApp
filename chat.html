@@ -510,6 +510,26 @@ main.yoo-main,.yoo-main{display:block;width:100%!important;max-width:980px!impor
   #chatSection.chat-in-conversation .chat-conversation{width:100%!important;max-width:100%!important}
 }
 
+
+/* Ajuste de cabecera móvil: controles completos y espacio para el texto */
+.yoo-top{gap:6px!important;padding-right:14px!important}
+.yoo-top-actions{gap:6px!important;margin-right:10px!important;min-width:0;flex:0 1 auto}
+.yoo-language-label{font-size:9px!important;white-space:nowrap}
+.yoo-top-actions #chatLanguage{width:82px!important;max-width:82px!important;min-width:0!important;padding:6px 4px!important;font-size:10px!important}
+.yoo-top-actions .yoo-icon-button{width:32px!important;height:32px!important;min-width:32px!important;flex:0 0 32px!important}
+.yoo-top-actions .yoo-icon-button svg{width:16px!important;height:16px!important}
+.yoo-brand{min-width:0;flex:1 1 auto;gap:6px!important}
+.yoo-brand span{min-width:0;white-space:nowrap;font-size:12px!important;letter-spacing:0!important}
+.yoo-brand img{width:30px!important;height:30px!important;flex:0 0 30px!important}
+@media(max-width:420px){
+ .yoo-top{padding-left:9px!important;padding-right:10px!important}
+ .yoo-top-actions{gap:4px!important;margin-right:10px!important}
+ .yoo-language-label{display:none!important}
+ .yoo-top-actions #chatLanguage{width:72px!important;max-width:72px!important;font-size:9px!important}
+ .yoo-top-actions .yoo-icon-button{width:30px!important;height:30px!important;min-width:30px!important;flex-basis:30px!important}
+ .yoo-brand span{font-size:11px!important}
+}
+
 </style><link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
 .yoo-groups-list,.yoo-group-invitations-list{display:grid;gap:9px;padding:10px 8px}

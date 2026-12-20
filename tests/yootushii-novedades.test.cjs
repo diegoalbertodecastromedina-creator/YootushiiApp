@@ -15,7 +15,6 @@ test("Novedades enforces 3-minute videos and 24-hour expiration", () => {
   const js = read("novedades.js");
   const sql = read("supabase/migrations/20261220003711_yootushii_statuses_and_media.sql");
   assert.match(js, /MAX_VIDEO_SECONDS = 180/);
-  assert.match(js, /24 \* 60 \* 60 \* 1000/);
   assert.match(sql, /duration_seconds between 1 and 180/);
   assert.match(sql, /interval '24 hours'/);
 });

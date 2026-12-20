@@ -146,11 +146,11 @@
       },
       "phoneLogin": {
         "title": "Entra a tu comunidad",
-        "intro": "Escribe tu número con código de país. Te enviaremos un código de un solo uso."
+        "intro": "Usa tu número de celular y contraseña. No necesitas SMS ni correo electrónico."
       },
       "phoneSignup": {
-        "title": "Únete a YootushiiApp",
-        "intro": "Registra tu nombre, identificador y celular. Confirma el número con el código SMS."
+        "title": "Crea tu cuenta",
+        "intro": "Regístrate con tu número, nombre de usuario y contraseña. Tu número no será visible para otros."
       },
       "otpVerify": {
         "title": "Verifica tu celular",

@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <style>
 :root{color-scheme:dark;--terra:#D94E34;--sun:#F2A900;--blue:#0F4C81;--sand:#FAF3E3;--deep:#071b2d;--panel:#102d45;--line:#ffffff20}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% 0%,#D94E3420,transparent 38%),var(--deep);color:var(--sand);font-family:Nunito,"Trebuchet MS",Arial,sans-serif;padding-bottom:80px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% 0%,#D94E3420,transparent 38%),var(--deep);color:var(--sand);font-family:Nunito,"Trebuchet MS",Arial,sans-serif;padding-bottom:24px}
 header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#0F4C81f2;border-bottom:2px solid #F2A90055;backdrop-filter:blur(16px)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:900}.brand img{width:36px;height:36px}.back{border:1px solid #F2A90077;border-radius:999px;background:#ffffff10;color:var(--sand);padding:10px 14px;text-decoration:none;font-weight:800}
 main{max-width:760px;margin:auto;padding:18px 14px 30px}.eyebrow{color:var(--sun);font-size:10px;font-weight:900;letter-spacing:2px}.heading{margin:8px 0 18px}.heading h1{font-size:30px;margin:6px 0}.heading p{color:#c6d4dc;font-size:13px;line-height:1.5;margin:0}
@@ -26,7 +26,7 @@ textarea,input,select{width:100%;border:1px solid #ffffff25;border-radius:12px;b
 </style>
 </head>
 <body>
-<header><div class="brand"><img src="./logo.svg" alt=""><span>YootushiiApp</span></div><a class="back" href="./chat.html">‹ Chats</a></header>
+<header><div class="brand"><img src="./logo.svg" alt=""><span>YootushiiApp</span></div></header>
 <main>
   <div class="heading"><span class="eyebrow">YOOTUSHII · COMUNIDAD</span><h1 data-i18n="tabs.status">Novedades</h1><p>Comparte momentos con tus contactos o con toda la comunidad. Cada estado caduca a las 24 horas.</p></div>
   <section class="card" aria-labelledby="privacyTitle">
@@ -49,7 +49,7 @@ textarea,input,select{width:100%;border:1px solid #ffffff25;border-radius:12px;b
   <section id="storiesFeed" class="card" aria-live="polite"><div class="empty">Cargando novedades…</div></section>
 </main>
 <div id="storyViewer" role="dialog" aria-modal="true" aria-label="Ver estado"><div class="viewer-card"><div class="viewer-top"><div><strong id="viewerAuthor"></strong><div id="viewerMeta" class="meta"></div></div><button id="viewerClose" class="viewer-close" type="button" aria-label="Cerrar">×</button></div><div id="viewerContent"></div><div id="viewerActions" class="story-actions"></div></div></div>
-<nav class="bottom" aria-label="Navegación"><a href="./chat.html">Chats</a><a href="./novedades.html" class="active">Novedades</a><a href="./chat.html#groupsScreen">Grupos</a></nav>
+
 <script src="./languageManager.js"></script>
 <script src="./legacy-extraction/yootushii-supabase-config.js"></script>
 <script type="module" src="./novedades.js"></script>

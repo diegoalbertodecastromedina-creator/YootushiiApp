@@ -29,6 +29,10 @@ jobs:
           node --check legacy-extraction/yootushii-phone-auth.js
           node --check legacy-extraction/yootushii-supabase-config.js
           node --check auth-bootstrap.js
+          node --check yootushii-chat-bootstrap.js
+          node --check yootushii-notifications.js
+          node --check service-worker.js
+          node --check legacy-extraction/chat-runtime.js
       - name: Run auth adapter tests
         run: node --test tests/yootushii-auth-adapter.test.cjs tests/yootushii-phone-auth.test.cjs
       - name: Configure Pages

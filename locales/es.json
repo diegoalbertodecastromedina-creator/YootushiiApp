@@ -394,7 +394,8 @@
     "phone_new_prompt": "Escribe tu nuevo número con código de país (ejemplo: +573001234567).",
     "phone_password_prompt": "Por seguridad, escribe tu contraseña actual. No se enviará ningún SMS.",
     "phone_success": "Tu nuevo número quedó asociado a la misma cuenta. Tus conversaciones, contactos y grupos se conservan.",
-    "phone_error": "Comprueba el número y tu contraseña e inténtalo de nuevo."
+    "phone_error": "Comprueba el número y tu contraseña e inténtalo de nuevo.",
+    "phone_no_sms_warning": "No enviaremos SMS. El cambio se autoriza con tu contraseña actual, por lo que debes asegurarte de que el nuevo número es tuyo y está disponible. ¿Deseas continuar?"
   },
   "composer": {
     "share_title": "Compartir en Yootushii",

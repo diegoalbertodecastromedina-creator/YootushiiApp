@@ -46,15 +46,21 @@
     return digits.length===10?"57"+digits:digits;
   }
   async function pickPhonebookContacts() {
-    if(!("contacts" in navigator)||typeof navigator.contacts?.select!=="function") {
-      phonebookStatus("Tu navegador no ofrece el selector de agenda. En esta versión web solo podemos acceder a los contactos que elijas mediante el selector compatible de Android Chrome. Para permiso completo y sincronización de agenda hace falta la versión Android nativa.",true);
-      return;
-    }
     const button=$("groupsPhonebookButton");if(button)button.disabled=true;
-    phonebookStatus("Abriendo la agenda del teléfono…");
+    phonebookStatus("Solicitando acceso a los contactos…");
     try {
-      const selected=await navigator.contacts.select(["name","tel"],{multiple:true});
-      if(!selected?.length){phonebookStatus("No seleccionaste contactos.");return;}
+      let selected=[];
+      const nativeContacts=global.YootushiiNativeContacts;
+      if(global.Capacitor?.isNativePlatform?.() && nativeContacts?.listContacts){
+        const response=await nativeContacts.listContacts();
+        selected=response?.contacts||[];
+      } else if("contacts" in navigator && typeof navigator.contacts?.select==="function"){
+        selected=await navigator.contacts.select(["name","tel"],{multiple:true});
+      } else {
+        phonebookStatus("Esta versión web solo permite elegir contactos con el selector compatible del navegador. Instala la APK para autorizar el acceso a la agenda desde Android.",true);
+        return;
+      }
+      if(!selected?.length){phonebookStatus("No se encontraron contactos con número o no seleccionaste ninguno.");return;}
       const numbers=[...new Set(selected.flatMap(person=>person.tel||[]).map(value=>String(value).trim()).filter(Boolean))];
       if(!numbers.length){phonebookStatus("Los contactos seleccionados no tienen números de teléfono.",true);return;}
       phonebookStatus("Comprobando cuáles ya usan Yootushii…");
@@ -86,7 +92,7 @@
       });
       const unmatched=selected.filter(person=>(person.tel||[]).every(tel=>!matched.has(normalizePhoneDigits(tel))));
       unmatched.forEach(person=>{
-        const name=person.name?.[0]||"Contacto";
+        const name=Array.isArray(person.name)?person.name[0]:(person.name||"Contacto");
         const phone=person.tel?.[0]||"";
         const row=document.createElement("div");row.className="yoo-group-contact-result";
         const copy=document.createElement("span");copy.textContent=name;
@@ -99,11 +105,11 @@
         }
         target.append(row);
       });
-      phonebookStatus("Agenda consultada. Se añadieron los contactos que ya usan Yootushii; las solicitudes deben aceptarse antes de invitarlos a un grupo.");
+      phonebookStatus("Agenda consultada. Solo se envían al servicio los números necesarios para comprobar qué contactos ya tienen cuenta.");
     } catch(error) {
       if(error?.name==="AbortError"){phonebookStatus("Selección cancelada.");return;}
       console.warn("Yootushii phonebook picker:",error);
-      phonebookStatus("No se pudo abrir la agenda. Comprueba que estás usando Chrome actualizado y que abriste Yootushii desde HTTPS.",true);
+      phonebookStatus(error?.message||"No se pudo acceder a la agenda. Revisa el permiso de contactos de Android.",true);
     } finally {if(button)button.disabled=false;}
   }
   async function createGroup(event) {

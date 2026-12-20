@@ -884,6 +884,7 @@
           if(action==="logout"){document.getElementById("exitChat")?.click();return;}
           if(action==="enable-notifications"){document.getElementById("chatEnableNotifications")?.click();return;}
           if(action==="phone"){
+            if(!window.confirm(chatTranslate("dialogs.phone_no_sms_warning","No enviaremos SMS. El cambio se autoriza con tu contraseña actual, por lo que debes asegurarte de que el nuevo número es tuyo y está disponible. ¿Deseas continuar?")))return;
             const newPhone=window.prompt(chatTranslate("dialogs.phone_new_prompt","Escribe tu nuevo número con código de país (ejemplo: +573001234567)."));
             if(!newPhone)return;
             const currentPassword=window.prompt(chatTranslate("dialogs.phone_password_prompt","Por seguridad, escribe tu contraseña actual. No se enviará ningún SMS."));

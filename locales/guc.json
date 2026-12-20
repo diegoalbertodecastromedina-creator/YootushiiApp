@@ -111,7 +111,7 @@
     "enable_notifications": "Pütchi antüsü",
     "security": "Aa'inmajaa",
     "language_note": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español. Conservar literalmente las variantes aportadas y validar con hablantes competentes.",
-    "phone_hint": "Püjütaa püjüin püchiküin sünain pükontraseña, süpüla nnojolüin süpüla pükwenta"
+    "phone_hint": "Cambiar número con tu contraseña, conservando la cuenta"
   },
   "home": {
     "brand_tag": "WAPÜTCHI, WA'ATAPAJIRAAYA",
@@ -146,8 +146,12 @@
     "back_chat": "← O'unaa sünain yootoo",
     "modes": {
       "phoneLogin": {
-        "title": "Antaa sulu'u püwayuuse",
-        "intro": "Ashajaa pünuumerotse sümaa pütchi e'raajia mma. Walu'ujeerü pümüin wanee pütchi e'raajia waneejatü."
+        "title": "Entra a tu comunidad",
+        "intro": "Usa tu número de celular y contraseña. No necesitas SMS ni correo electrónico."
+      },
+      "phoneSignup": {
+        "title": "Crea tu cuenta",
+        "intro": "Regístrate con tu número, nombre de usuario y contraseña. Tu número no será visible para otros."
       }
     },
     "session": {
@@ -226,7 +230,7 @@
     }
   },
   "dialogs": {
-    "phone_title": "Püjütaa püjüin püchiküin",
+    "phone_title": "Cambiar número",
     "phone_new_prompt": "Escribe tu nuevo número con código de país (ejemplo: +573001234567).",
     "phone_password_prompt": "Por seguridad, escribe tu contraseña actual. No se enviará ningún SMS.",
     "phone_success": "Tu nuevo número quedó asociado a la misma cuenta. Tus conversaciones, contactos y grupos se conservan.",

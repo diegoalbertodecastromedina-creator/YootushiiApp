@@ -10,6 +10,13 @@ on:
       - "native/android/**"
       - "logo.svg"
       - "legacy-extraction/groups-runtime.js"
+      - "auth.html"
+      - "auth-bootstrap.js"
+      - "legacy-extraction/yootushii-auth-adapter.js"
+      - "legacy-extraction/yootushii-supabase-config.js"
+      - "legacy-extraction/chat-runtime.js"
+      - "locales/**"
+      - "supabase/functions/**"
       - ".github/workflows/android-apk.yml"
   push:
     branches: ["main"]

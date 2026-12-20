@@ -27,7 +27,7 @@ Deno.serve(async (req: Request) => {
     const { data: { user }, error } = await supabase.auth.getUser(token);
     if (error || !user) return Response.json({ error: "Invalid session" }, { status: 401, headers: corsHeaders });
 
-    const publicKey = "BP9lNT5KiHFAxPrBwmPV4VfeilvCtc9xUlxChJJpxC6pxuqLXseAVjio5mziyzUPbE1N-3fDBnss65vFctRkkvg";
+    const publicKey = "BHpldu7zVYVeZTUGsh4Q3apTs35y6heHgmWGSfieY1xbWHuijJi01WVrUZDLIlYRBjQx9N83wl3szmlkzvYhadE";
     return Response.json({ configured: true, publicKey }, { headers: { ...corsHeaders, "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("yootushii-push-config:", error);

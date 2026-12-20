@@ -27,7 +27,7 @@ test("Novedades enforces 3-minute videos and 24-hour expiration", () => {
 test("Invisible mode suppresses viewer records and reciprocal view lists", () => {
   const js = read("novedades.js");
   const sql = read("supabase/migrations/20261220003711_yootushii_statuses_and_media.sql");
-  assert.match(js, /if \(!invisible\)/);
+  assert.match(js, /if\(!invisible\)/);
   assert.match(sql, /invisible_mode = true/);
   assert.match(sql, /Authors can see views unless invisible mode is on/);
 });

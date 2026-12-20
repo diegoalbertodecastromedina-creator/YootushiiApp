@@ -188,6 +188,7 @@ async function start() {
     clearTabStates();
     groupsTabButton?.classList.add("active");
     groupsTabButton?.setAttribute("aria-pressed","true");
+    window.YootushiiGroupsRuntime?.refresh?.();
     window.scrollTo({top:0,behavior:"auto"});
   };
   const showCallsTab = () => {

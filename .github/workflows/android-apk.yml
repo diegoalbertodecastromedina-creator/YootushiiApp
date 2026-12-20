@@ -31,7 +31,12 @@ on:
       - "scripts/**"
       - "native/android/**"
       - "logo.svg"
-      - "legacy-extraction/groups-runtime.js"
+      - "chat.html"
+      - "auth.html"
+      - "auth-bootstrap.js"
+      - "legacy-extraction/**"
+      - "locales/**"
+      - "supabase/functions/**"
       - ".github/workflows/android-apk.yml"
 
 permissions:

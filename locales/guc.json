@@ -148,6 +148,13 @@
         "title": "Antaa sulu'u püwayuuse",
         "intro": "Ashajaa pünuumerotse sümaa pütchi e'raajia mma. Walu'ujeerü pümüin wanee pütchi e'raajia waneejatü."
       }
+    },
+    "session": {
+      "title": "Eesü wanee pükwenta jutatüsü",
+      "intro": "Eesü süpüla püsürütüin sünain püyootooin jee müsia püsürülaain tüü süpüla paashajüin wanee kweenta.",
+      "continue": "O'UNAA SÜNAIN YOOTUSHII",
+      "logout": "Asürülaa",
+      "device_open": "Jutatüsü pükwenta yaa sünain tü kasaakat."
     }
   },
   "labels": {

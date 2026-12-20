@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
-const config=window.YootushiiSupabaseConfig,$=id=>document.getElementById(id),BUCKET="yootushii-status-media",MAX_VIDEO=180,MAX_MEDIA=50*1024*1024,MAX_AUDIO=20*1024*1024;
+const config=window.YootushiiSupabaseConfig,$=id=>document.getElementById(id),BUCKET="yootushii-status-media",AUDIO_BUCKET="yootushii-status-audio",MAX_VIDEO=180,MAX_MEDIA=50*1024*1024,MAX_AUDIO=20*1024*1024;
 let supabase,user,invisible=false,activeFeed="contacts",statuses=[],profiles=new Map(),views=new Map(),currentAudio=null,currentIndex=0,currentStoryId=null,mode="video";
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=(s,error=false)=>{const n=$("publishStatusMessage");if(n){n.textContent=s||"";n.style.color=error?"#ff9b91":"#F2A900";}};
@@ -24,7 +24,7 @@ function renderStories(){
  statuses.forEach((s,i)=>{const name=profiles.get(s.author_id)?.full_name||"Usuario";const b=document.createElement("button");b.className="story-chip";b.type="button";b.innerHTML='<span class="chip-ring"><span class="chip-inner"></span></span><small></small>';b.querySelector(".chip-inner").textContent=name.trim().slice(0,1).toUpperCase()||"Y";b.querySelector("small").textContent=name;b.addEventListener("click",()=>openStory(s.id));list.appendChild(b);});
  if(!statuses.some(s=>s.id===currentStoryId))openStory(statuses[0].id);
 }
-async function signed(path){if(!path)return null;const {data,error}=await supabase.storage.from(BUCKET).createSignedUrl(path,300);if(error)throw error;return data?.signedUrl||null;}
+async function signed(path,bucket=BUCKET){if(!path)return null;const {data,error}=await supabase.storage.from(bucket).createSignedUrl(path,300);if(error)throw error;return data?.signedUrl||null;}
 async function openStory(id){
  const s=statuses.find(x=>x.id===id);if(!s)return;currentStoryId=id;currentIndex=statuses.findIndex(x=>x.id===id);
  if(currentAudio){currentAudio.pause();currentAudio=null;}
@@ -35,7 +35,7 @@ async function openStory(id){
   if(s.body&&s.media_type!=="video"){const t=document.createElement("div");t.className="text-canvas";t.textContent=s.body;stage.appendChild(t);}
   const shade=document.createElement("div");shade.className="stage-shade";stage.appendChild(shade);
   $("musicPill").hidden=true;
-  let audioSrc=s.audio_url||null;if(s.audio_path)audioSrc=await signed(s.audio_path);
+  let audioSrc=s.audio_url||null;if(s.audio_path)audioSrc=await signed(s.audio_path,AUDIO_BUCKET);
   if(audioSrc){currentAudio=new Audio(audioSrc);currentAudio.loop=true;$("musicLabel").textContent=s.audio_title||"Música";$("musicPill").hidden=false;$("musicToggle").textContent="▶";$("musicToggle").onclick=async()=>{if(!currentAudio)return;if(currentAudio.paused){try{await currentAudio.play();$("musicToggle").textContent="Ⅱ";}catch{say("El navegador no permitió reproducir el audio.",true);}}else{currentAudio.pause();$("musicToggle").textContent="▶";}};}
  }catch(e){console.error("Story media:",e);say("No se pudo cargar el contenido multimedia.",true);}
  const actions=$("viewerActions");actions.innerHTML="";
@@ -53,13 +53,13 @@ async function publish(){
  setBusy(true);say("");const id=crypto.randomUUID(),mediaPath=file?user.id+"/"+id+"/"+crypto.randomUUID():null,audioPath=audio?user.id+"/"+id+"/audio-"+crypto.randomUUID():null;
  const row={id,author_id:user.id,body:body||null,media_type:mode,media_path:mediaPath,audio_path:audioPath,audio_url:url||null,audio_title:audio?.name||(url?"Audio externo":null),audience:audience,duration_seconds:duration};
  try{const {error}=await supabase.from("yootushii_statuses").insert(row);if(error)throw error;
-  for(const [path,f] of [[mediaPath,file],[audioPath,audio]]){if(!path||!f)continue;const {error:up}=await supabase.storage.from(BUCKET).upload(path,f,{contentType:f.type,upsert:false,cacheControl:"300"});if(up){await supabase.storage.from(BUCKET).remove([mediaPath,audioPath].filter(Boolean));await supabase.from("yootushii_statuses").delete().eq("id",id);throw up;}}
+  for(const [path,f,bucket] of [[mediaPath,file,BUCKET],[audioPath,audio,AUDIO_BUCKET]]){if(!path||!f)continue;const {error:up}=await supabase.storage.from(bucket).upload(path,f,{contentType:f.type,upsert:false,cacheControl:"300"});if(up){if(mediaPath)await supabase.storage.from(BUCKET).remove([mediaPath]);if(audioPath)await supabase.storage.from(AUDIO_BUCKET).remove([audioPath]);await supabase.from("yootushii_statuses").delete().eq("id",id);throw up;}}
   $("statusText").value="";$("statusMedia").value="";$("statusAudio").value="";$("audioUrl").value="";$("composer").classList.remove("open");activeFeed="mine";await loadStories();say("");
  }catch(e){console.error(e);say(e.message||"No se pudo publicar.",true);}finally{setBusy(false);}
 }
 async function react(id){const value=prompt("Elige una reacción:","❤️");if(!value)return;const {error}=await supabase.from("yootushii_status_reactions").upsert({status_id:id,user_id:user.id,reaction:value.trim()},{onConflict:"status_id,user_id"});if(error)alert(error.message);else alert("Reacción enviada.");}
 async function reply(id){const s=statuses.find(x=>x.id===id),message=prompt("Escribe tu respuesta privada:");if(!s||!message?.trim())return;const {data:conversationId,error}=await supabase.rpc("vanluc_start_direct_chat",{p_target_user_id:s.author_id});if(error)return alert("Para responder en privado, primero deben ser contactos aceptados.");const {error:send}=await supabase.from("vanluc_messages").insert({conversation_id:conversationId,sender_id:user.id,body:message.trim()});if(send)alert(send.message);else alert("Respuesta privada enviada.");}
-async function deleteStory(id){const s=statuses.find(x=>x.id===id);if(!s||!confirm("¿Eliminar esta novedad?"))return;const paths=[s.media_path,s.audio_path].filter(Boolean);if(paths.length)await supabase.storage.from(BUCKET).remove(paths);const {error}=await supabase.from("yootushii_statuses").delete().eq("id",id);if(error)alert(error.message);else{if(currentAudio){currentAudio.pause();currentAudio=null;}currentStoryId=null;await loadStories();}}
+async function deleteStory(id){const s=statuses.find(x=>x.id===id);if(!s||!confirm("¿Eliminar esta novedad?"))return;const paths=[s.media_path,s.audio_path].filter(Boolean);if(s.media_path)await supabase.storage.from(BUCKET).remove([s.media_path]);if(s.audio_path)await supabase.storage.from(AUDIO_BUCKET).remove([s.audio_path]);const {error}=await supabase.from("yootushii_statuses").delete().eq("id",id);if(error)alert(error.message);else{if(currentAudio){currentAudio.pause();currentAudio=null;}currentStoryId=null;await loadStories();}}
 async function showViews(id){if(invisible)return alert("El modo invisible impide consultar visualizaciones.");const {data,error}=await supabase.from("yootushii_status_views").select("viewer_id").eq("status_id",id);if(error)return alert(error.message);const ids=[...new Set((data||[]).map(x=>x.viewer_id))];if(!ids.length)return alert("Todavía nadie ha visto esta novedad.");const {data:p}=await supabase.from("yootushii_profiles").select("user_id,full_name").in("user_id",ids);alert("Vieron tu novedad:\n"+(p||[]).map(x=>x.full_name||"Usuario").join("\n"));}
 async function setInvisible(value){const {error}=await supabase.from("yootushii_status_preferences").upsert({user_id:user.id,invisible_mode:value,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error){$("invisibleMode").checked=!value;$("privacyStatus").textContent=error.message;return;}invisible=value;await loadStories();$("privacyStatus").textContent=value?"Modo invisible activado. No se registran tus vistas y no puedes consultar las propias.":"Modo visible activado.";}
 async function start(){

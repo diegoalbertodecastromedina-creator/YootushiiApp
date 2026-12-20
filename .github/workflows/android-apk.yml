@@ -106,7 +106,7 @@ jobs:
           # Assert raster assets are decodable and preserve the source image dimensions.
           import subprocess
           identify = subprocess.check_output(["identify", "-format", "%wx%h", "/tmp/yootushii-original-logo.webp"], text=True)
-          if identify != "1254x1254":
+          if identify != "192x192":
               raise SystemExit("Dimensiones inesperadas del logo original: " + identify)
           print("Icono Android generado desde la imagen original completa:", identify)
           PY

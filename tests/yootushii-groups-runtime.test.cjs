@@ -32,3 +32,12 @@ test("group creation UI is connected and runtime loads after the session", () =>
 test("group runtime does not render untrusted message content as HTML", () => {
   assert.doesNotMatch(runtime, /innerHTML\s*=/);
 });
+
+test("group invite dialog can open the Android contact picker and resolve selected numbers", () => {
+  assert.match(markup, /id="groupsPhonebookButton"/);
+  assert.match(markup, /id="groupsPhonebookStatus"/);
+  assert.match(runtime, /navigator\.contacts\.select/);
+  assert.match(runtime, /vanluc_resolve_phonebook_contacts/);
+  assert.match(runtime, /vanluc_send_contact_request/);
+  assert.match(runtime, /normalizePhoneDigits/);
+});

@@ -123,24 +123,22 @@
         return true;
       }
       async function chatRequestNotifications() {
+        if (!currentSession?.user) {
+          chatUpdateNotificationStatus(chatTranslate("chat_runtime.sign_in_for_notifications","Inicia sesión antes de activar las notificaciones."));
+          return;
+        }
         if (window.Capacitor?.isNativePlatform?.() && window.YootushiiNativePush) {
           try {
             chatUpdateNotificationStatus("Solicitando permiso de notificaciones de Android…");
             const registered = await chatRegisterNativePush();
             if (registered && chatEnableNotifications) chatEnableNotifications.textContent = "PUSH ACTIVADO";
-            return;
           } catch (error) {
             chatUpdateNotificationStatus("No se pudo activar Firebase en este Android: " + (error.message || "error desconocido"));
-            return;
           }
-        }
-      async function chatRequestNotifications() {
-        if (!("Notification" in window)) {
-          chatUpdateNotificationStatus(chatTranslate("chat_runtime.notifications_unsupported","Este navegador no admite notificaciones. Prueba con Chrome actualizado."));
           return;
         }
-        if (!currentSession || !currentSession.user) {
-          chatUpdateNotificationStatus(chatTranslate("chat_runtime.sign_in_for_notifications","Inicia sesión antes de activar las notificaciones."));
+        if (!("Notification" in window)) {
+          chatUpdateNotificationStatus(chatTranslate("chat_runtime.notifications_unsupported","Este navegador no admite notificaciones. Prueba con Chrome actualizado."));
           return;
         }
         try {
@@ -164,7 +162,7 @@
             tag: "yootushii-push-ready"
           });
         } catch (error) {
-          chatUpdateNotificationStatus("Permiso del navegador concedido, pero el registro push no terminó: " + (error.message || "revisa la configuración del servidor.")); 
+          chatUpdateNotificationStatus("Permiso del navegador concedido, pero el registro push no terminó: " + (error.message || "revisa la configuración del servidor."));
           chatStartNotificationListener();
         }
       }

@@ -1,385 +1,73 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
-
-const config = window.YootushiiSupabaseConfig;
-const $ = id => document.getElementById(id);
-const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[char]));
-const timeAgo = value => {
-  const minutes = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000));
-  if (minutes < 1) return "Ahora";
-  if (minutes < 60) return `Hace ${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `Hace ${hours} h`;
-  return "Hace 1 día";
-};
-const BUCKET = "yootushii-status-media";
-const MAX_VIDEO_SECONDS = 180;
-const MAX_FILE_BYTES = 50 * 1024 * 1024;
-let supabase;
-let user;
-let invisible = false;
-let activeFeed = "contacts";
-let statuses = [];
-let profileMap = new Map();
-let viewCounts = new Map();
-let realtimeChannel = null;
-
-function setStatus(id, message, isError = false) {
-  const node = $(id);
-  if (!node) return;
-  node.textContent = message || "";
-  node.style.color = isError ? "#ff9b91" : "#F2A900";
+const config=window.YootushiiSupabaseConfig,$=id=>document.getElementById(id),BUCKET="yootushii-status-media",MAX_VIDEO=180,MAX_MEDIA=50*1024*1024,MAX_AUDIO=20*1024*1024;
+let supabase,user,invisible=false,activeFeed="contacts",statuses=[],profiles=new Map(),views=new Map(),currentAudio=null,currentIndex=0,currentStoryId=null,mode="video";
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const say=(s,error=false)=>{const n=$("publishStatusMessage");if(n){n.textContent=s||"";n.style.color=error?"#ff9b91":"#F2A900";}};
+function setBusy(v){$("publishStatus").disabled=v;$("publishStatus").textContent=v?"Publicando…":"Publicar novedad";}
+function ago(v){const m=Math.max(0,Math.floor((Date.now()-new Date(v).getTime())/60000));return m<1?"Ahora":m<60?"Hace "+m+" min":"Hace "+Math.floor(m/60)+" h";}
+async function preferences(){const {data,error}=await supabase.from("yootushii_status_preferences").select("invisible_mode").eq("user_id",user.id).maybeSingle();if(error)throw error;invisible=!!data?.invisible_mode;$("invisibleMode").checked=invisible;$("privacyStatus").textContent=invisible?"Modo invisible activado. Tus vistas no se registran; tampoco puedes ver quién vio tus estados.":"Modo visible. Puedes consultar las visualizaciones de tus estados.";}
+async function loadStories(){
+ const list=$("storyList");list.innerHTML="";
+ let q=supabase.from("yootushii_statuses").select("id,author_id,body,media_type,media_path,audio_path,audio_url,audio_title,audience,duration_seconds,created_at,expires_at").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(100);
+ if(activeFeed==="contacts")q=q.eq("audience","contacts");if(activeFeed==="community")q=q.eq("audience","community");if(activeFeed==="mine")q=q.eq("author_id",user.id);
+ const {data,error}=await q;if(error){$("emptyState").hidden=false;$("emptyState").querySelector("p").textContent="No se pudieron cargar las novedades. Comprueba tu conexión.";console.error(error);return;}
+ statuses=data||[];const ids=[...new Set(statuses.map(s=>s.author_id))];profiles=new Map();views=new Map();
+ if(ids.length){const {data:p}=await supabase.from("profiles").select("user_id,display_name,avatar_url").in("user_id",ids);(p||[]).forEach(x=>profiles.set(x.user_id,x));}
+ const mine=statuses.filter(s=>s.author_id===user.id).map(s=>s.id);
+ if(mine.length&&!invisible){const {data:v}=await supabase.from("yootushii_status_views").select("status_id,viewer_id").in("status_id",mine);(v||[]).forEach(x=>views.set(x.status_id,(views.get(x.status_id)||0)+1));}
+ renderStories();
 }
-function setBusy(button, busy, label) {
-  if (!button) return;
-  button.disabled = busy;
-  if (label) button.textContent = label;
+function renderStories(){
+ const list=$("storyList");list.innerHTML="";
+ if(!statuses.length){$("emptyState").hidden=false;$("storyOverlay").hidden=true;$("storyProgress").hidden=true;$("storyStage").querySelectorAll(".stage-media,.stage-shade,.text-canvas").forEach(n=>n.remove());currentStoryId=null;return;}
+ $("emptyState").hidden=true;$("storyProgress").hidden=false;
+ statuses.forEach((s,i)=>{const name=profiles.get(s.author_id)?.display_name||"Usuario";const b=document.createElement("button");b.className="story-chip";b.type="button";b.innerHTML='<span class="chip-ring"><span class="chip-inner"></span></span><small></small>';b.querySelector(".chip-inner").textContent=name.trim().slice(0,1).toUpperCase()||"Y";b.querySelector("small").textContent=name;b.addEventListener("click",()=>openStory(s.id));list.appendChild(b);});
+ if(!statuses.some(s=>s.id===currentStoryId))openStory(statuses[0].id);
 }
-
-async function loadPreferences() {
-  const { data, error } = await supabase.from("yootushii_status_preferences")
-    .select("invisible_mode").eq("user_id", user.id).maybeSingle();
-  if (error) throw error;
-  invisible = !!data?.invisible_mode;
-  $("invisibleMode").checked = invisible;
-  setStatus("privacyStatus", invisible
-    ? "Modo invisible activado. No se registrarán tus visualizaciones."
-    : "Modo visible. Podrás consultar quién vio tus estados.");
+async function signed(path){if(!path)return null;const {data,error}=await supabase.storage.from(BUCKET).createSignedUrl(path,300);if(error)throw error;return data?.signedUrl||null;}
+async function openStory(id){
+ const s=statuses.find(x=>x.id===id);if(!s)return;currentStoryId=id;currentIndex=statuses.findIndex(x=>x.id===id);
+ if(currentAudio){currentAudio.pause();currentAudio=null;}
+ const stage=$("storyStage");stage.querySelectorAll(".stage-media,.stage-shade,.text-canvas").forEach(n=>n.remove());
+ const author=profiles.get(s.author_id)?.display_name||"Usuario Yootushii";$("viewerAuthor").textContent=author;$("viewerMeta").textContent=ago(s.created_at)+" · "+(s.audience==="community"?"Toda la comunidad":"Mis contactos");$("storyOverlay").hidden=false;
+ try{
+  if(s.media_path){const src=await signed(s.media_path);if(src){const media=document.createElement(s.media_type==="video"?"video":"img");media.className="stage-media"+(s.media_type==="image"?" stage-image":"");media.src=src;if(s.media_type==="video"){media.autoplay=true;media.controls=false;media.playsInline=true;media.loop=true;media.addEventListener("click",()=>media.paused?media.play():media.pause());}else media.alt="Imagen de novedad";stage.appendChild(media);}}
+  if(s.body&&s.media_type!=="video"){const t=document.createElement("div");t.className="text-canvas";t.textContent=s.body;stage.appendChild(t);}
+  const shade=document.createElement("div");shade.className="stage-shade";stage.appendChild(shade);
+  $("musicPill").hidden=true;
+  let audioSrc=s.audio_url||null;if(s.audio_path)audioSrc=await signed(s.audio_path);
+  if(audioSrc){currentAudio=new Audio(audioSrc);currentAudio.loop=true;$("musicLabel").textContent=s.audio_title||"Música";$("musicPill").hidden=false;$("musicToggle").textContent="▶";$("musicToggle").onclick=async()=>{if(!currentAudio)return;if(currentAudio.paused){try{await currentAudio.play();$("musicToggle").textContent="Ⅱ";}catch{say("El navegador no permitió reproducir el audio.",true);}}else{currentAudio.pause();$("musicToggle").textContent="▶";}};}
+ }catch(e){console.error("Story media:",e);say("No se pudo cargar el contenido multimedia.",true);}
+ const actions=$("viewerActions");actions.innerHTML="";
+ if(s.author_id===user.id){const d=document.createElement("button");d.textContent="Eliminar";d.onclick=()=>deleteStory(s.id);actions.appendChild(d);if(!invisible){const v=document.createElement("button");v.textContent=(views.get(s.id)||0)+" visualizaciones";v.onclick=()=>showViews(s.id);actions.appendChild(v);}}
+ else{const r=document.createElement("button");r.textContent="♡ Reaccionar";r.onclick=()=>react(s.id);const p=document.createElement("button");p.textContent="Responder";p.onclick=()=>reply(s.id);actions.append(r,p);if(!invisible)await supabase.from("yootushii_status_views").upsert({status_id:s.id,viewer_id:user.id},{onConflict:"status_id,viewer_id",ignoreDuplicates:true});}
+ const progress=$("storyProgress").querySelector("i");progress.style.width=s.media_type==="video"?"100%":"0%";if(s.media_type!=="video"){progress.style.transition="width 8s linear";requestAnimationFrame(()=>progress.style.width="100%");}else progress.style.transition="none";
 }
-
-async function loadStories() {
-  const feed = $("storiesFeed");
-  feed.innerHTML = '<div class="empty">Cargando novedades…</div>';
-  let query = supabase.from("yootushii_statuses")
-    .select("id,author_id,body,media_type,media_path,audience,duration_seconds,created_at,expires_at")
-    .gt("expires_at", new Date().toISOString())
-    .order("created_at", { ascending: false }).limit(100);
-  if (activeFeed === "contacts") query = query.eq("audience", "contacts");
-  if (activeFeed === "community") query = query.eq("audience", "community");
-  if (activeFeed === "mine") query = query.eq("author_id", user.id);
-  const { data, error } = await query;
-  if (error) {
-    feed.innerHTML = '<div class="empty">No se pudieron cargar las novedades. Comprueba tu conexión e inténtalo de nuevo.</div>';
-    console.error("Yootushii stories load:", error);
-    return;
-  }
-  statuses = data || [];
-  const authorIds = [...new Set(statuses.map(item => item.author_id))];
-  profileMap = new Map();
-  if (authorIds.length) {
-    const { data: profiles } = await supabase.from("profiles")
-      .select("user_id,display_name,avatar_url").in("user_id", authorIds);
-    (profiles || []).forEach(profile => profileMap.set(profile.user_id, profile));
-  }
-  viewCounts = new Map();
-  const ownIds = statuses.filter(item => item.author_id === user.id).map(item => item.id);
-  if (ownIds.length && !invisible) {
-    const { data: views } = await supabase.from("yootushii_status_views")
-      .select("status_id,viewer_id").in("status_id", ownIds);
-    (views || []).forEach(view => viewCounts.set(view.status_id, (viewCounts.get(view.status_id) || 0) + 1));
-  }
-  renderStories();
+function nextStory(dir){if(!statuses.length)return;const i=(currentIndex+dir+statuses.length)%statuses.length;openStory(statuses[i].id);}
+async function validateVideo(file){const url=URL.createObjectURL(file);try{const d=await new Promise((res,rej)=>{const v=document.createElement("video");v.preload="metadata";v.onloadedmetadata=()=>res(v.duration);v.onerror=()=>rej(new Error("No se pudo leer la duración del video."));v.src=url;});if(!Number.isFinite(d)||d<=0||d>MAX_VIDEO)throw new Error("El video debe durar 3 minutos o menos.");return Math.ceil(d);}finally{URL.revokeObjectURL(url);}}
+function setMode(value){mode=value;document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));$("textLabel").hidden=mode==="video";$("statusText").hidden=mode==="video";$("musicFields").hidden=mode==="video";$("mediaLabel").textContent=mode==="video"?"VIDEO (HASTA 3 MINUTOS)":mode==="image"?"IMAGEN":"SIN ARCHIVO VISUAL";$("statusMedia").accept=mode==="video"?"video/mp4,video/webm,video/quicktime":"image/jpeg,image/png,image/webp,image/gif";$("statusMedia").disabled=mode==="text";$("mediaPickLabel").textContent=mode==="video"?"＋ Elegir video del teléfono":mode==="image"?"＋ Elegir imagen del teléfono":"No necesitas imagen";$("mediaInfo").textContent=mode==="video"?"Video de hasta 3 minutos · máximo 50 MB.":mode==="image"?"Imagen · máximo 50 MB.":"El texto aparecerá en pantalla completa.";if(mode==="text")$("statusMedia").value="";}
+async function publish(){
+ const body=$("statusText").value.trim(),file=$("statusMedia").files?.[0]||null,audio=$("statusAudio").files?.[0]||null,url=$("audioUrl").value.trim(),audience=$("statusAudience").value;
+ if(mode==="video"&&!file)return say("Selecciona un video.",true);if(mode==="image"&&(!file||!file.type.startsWith("image/")))return say("Selecciona una imagen.",true);if(mode==="text"&&!body)return say("Escribe el texto que quieres compartir.",true);if(file&&file.size>MAX_MEDIA)return say("El archivo supera 50 MB.",true);if(audio&&(audio.size>MAX_AUDIO||!audio.type.startsWith("audio/")))return say("El audio debe ser válido y no superar 20 MB.",true);if((mode==="text"||mode==="image")&&!audio&&!url)return say("Añade música desde tu teléfono o un enlace directo autorizado.",true);if(url){try{if(new URL(url).protocol!=="https:")throw 0;}catch{return say("El enlace debe ser una URL HTTPS válida.",true);}}
+ let duration=null;if(mode==="video"){try{duration=await validateVideo(file);}catch(e){return say(e.message,true);}}
+ setBusy(true);say("");const id=crypto.randomUUID(),mediaPath=file?user.id+"/"+id+"/"+crypto.randomUUID():null,audioPath=audio?user.id+"/"+id+"/audio-"+crypto.randomUUID():null;
+ const row={id,author_id:user.id,body:body||null,media_type:mode,media_path:mediaPath,audio_path:audioPath,audio_url:url||null,audio_title:audio?.name||(url?"Audio externo":null),audience:audience,duration_seconds:duration};
+ try{const {error}=await supabase.from("yootushii_statuses").insert(row);if(error)throw error;
+  for(const [path,f] of [[mediaPath,file],[audioPath,audio]]){if(!path||!f)continue;const {error:up}=await supabase.storage.from(BUCKET).upload(path,f,{contentType:f.type,upsert:false,cacheControl:"300"});if(up){await supabase.storage.from(BUCKET).remove([mediaPath,audioPath].filter(Boolean));await supabase.from("yootushii_statuses").delete().eq("id",id);throw up;}}
+  $("statusText").value="";$("statusMedia").value="";$("statusAudio").value="";$("audioUrl").value="";$("composer").classList.remove("open");activeFeed="mine";await loadStories();say("");
+ }catch(e){console.error(e);say(e.message||"No se pudo publicar.",true);}finally{setBusy(false);}
 }
-
-function renderStories() {
-  const feed = $("storiesFeed");
-  feed.innerHTML = "";
-  if (!statuses.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = activeFeed === "mine"
-      ? "Todavía no has publicado estados."
-      : "No hay estados disponibles en esta sección. ¡Puedes publicar el primero!";
-    feed.appendChild(empty);
-    return;
-  }
-  statuses.forEach(status => {
-    const profile = profileMap.get(status.author_id);
-    const name = profile?.display_name || "Usuario Yootushii";
-    const article = document.createElement("article");
-    article.className = "story";
-    const avatar = document.createElement("div");
-    avatar.className = "avatar";
-    avatar.textContent = name.trim().slice(0, 1).toUpperCase() || "Y";
-    const main = document.createElement("div");
-    main.className = "story-main";
-    const audience = status.audience === "community" ? "Toda la comunidad" : "Mis contactos";
-    const count = viewCounts.get(status.id) || 0;
-    main.innerHTML = `
-      <div class="story-head"><strong>${escapeHtml(name)}</strong><span class="meta">${escapeHtml(timeAgo(status.created_at))}</span></div>
-      <div class="meta">${audience} · Desaparece en 24 h</div>
-      ${status.body ? `<p class="story-body">${escapeHtml(status.body)}</p>` : ""}
-      <div class="story-media-slot"></div>
-      <div class="story-actions">
-        <button type="button" data-open="${status.id}">Ver estado</button>
-        ${status.author_id === user.id
-          ? `<button type="button" data-views="${status.id}">${invisible ? "Visualizaciones ocultas" : count + " visualizaciones"}</button><button type="button" data-delete="${status.id}">Eliminar</button>`
-          : `<button type="button" data-react="${status.id}">❤️ Reaccionar</button><button type="button" data-reply="${status.id}">Responder en privado</button>`}
-      </div>`;
-    article.append(avatar, main);
-    const slot = main.querySelector(".story-media-slot");
-    if (status.media_path) {
-      supabase.storage.from(BUCKET).createSignedUrl(status.media_path, 300).then(({ data, error }) => {
-        if (error || !data?.signedUrl) return;
-        const media = document.createElement(status.media_type === "video" ? "video" : "img");
-        media.className = "story-media";
-        media.src = data.signedUrl;
-        if (status.media_type === "video") {
-          media.controls = true;
-          media.playsInline = true;
-          media.preload = "metadata";
-        } else {
-          media.alt = "Imagen de estado";
-          media.loading = "lazy";
-        }
-        slot.appendChild(media);
-      });
-    }
-    feed.appendChild(article);
-  });
-  feed.querySelectorAll("[data-open]").forEach(button => button.addEventListener("click", () => openStory(button.dataset.open)));
-  feed.querySelectorAll("[data-react]").forEach(button => button.addEventListener("click", () => reactToStory(button.dataset.react)));
-  feed.querySelectorAll("[data-reply]").forEach(button => button.addEventListener("click", () => replyPrivately(button.dataset.reply)));
-  feed.querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", () => deleteStory(button.dataset.delete)));
-  feed.querySelectorAll("[data-views]").forEach(button => button.addEventListener("click", () => showViews(button.dataset.views)));
+async function react(id){const value=prompt("Elige una reacción:","❤️");if(!value)return;const {error}=await supabase.from("yootushii_status_reactions").upsert({status_id:id,user_id:user.id,reaction:value.trim()},{onConflict:"status_id,user_id"});if(error)alert(error.message);else alert("Reacción enviada.");}
+async function reply(id){const s=statuses.find(x=>x.id===id),message=prompt("Escribe tu respuesta privada:");if(!s||!message?.trim())return;const {data:conversationId,error}=await supabase.rpc("vanluc_start_direct_chat",{p_target_user_id:s.author_id});if(error)return alert("Para responder en privado, primero deben ser contactos aceptados.");const {error:send}=await supabase.from("vanluc_messages").insert({conversation_id:conversationId,sender_id:user.id,body:message.trim()});if(send)alert(send.message);else alert("Respuesta privada enviada.");}
+async function deleteStory(id){const s=statuses.find(x=>x.id===id);if(!s||!confirm("¿Eliminar esta novedad?"))return;const paths=[s.media_path,s.audio_path].filter(Boolean);if(paths.length)await supabase.storage.from(BUCKET).remove(paths);const {error}=await supabase.from("yootushii_statuses").delete().eq("id",id);if(error)alert(error.message);else{if(currentAudio){currentAudio.pause();currentAudio=null;}currentStoryId=null;await loadStories();}}
+async function showViews(id){if(invisible)return alert("El modo invisible impide consultar visualizaciones.");const {data,error}=await supabase.from("yootushii_status_views").select("viewer_id").eq("status_id",id);if(error)return alert(error.message);const ids=[...new Set((data||[]).map(x=>x.viewer_id))];if(!ids.length)return alert("Todavía nadie ha visto esta novedad.");const {data:p}=await supabase.from("profiles").select("user_id,display_name").in("user_id",ids);alert("Vieron tu novedad:\n"+(p||[]).map(x=>x.display_name||"Usuario").join("\n"));}
+async function setInvisible(value){const {error}=await supabase.from("yootushii_status_preferences").upsert({user_id:user.id,invisible_mode:value,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error){$("invisibleMode").checked=!value;$("privacyStatus").textContent=error.message;return;}invisible=value;await loadStories();$("privacyStatus").textContent=value?"Modo invisible activado. No se registran tus vistas y no puedes consultar las propias.":"Modo visible activado.";}
+async function start(){
+ if(!config?.url||!config?.publishableKey)throw new Error("Falta la configuración de Supabase.");supabase=createClient(config.url,config.publishableKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});const {data,error}=await supabase.auth.getSession();if(error)throw error;if(!data.session?.user){location.replace("./auth.html");return;}user=data.session.user;
+ await preferences();setMode("video");
+ $("invisibleMode").addEventListener("change",e=>setInvisible(e.target.checked));$("privacyButton").onclick=()=>$("privacyPanel").classList.toggle("open");$("createStatus").onclick=()=>$("composer").classList.add("open");$("composerClose").onclick=()=>$("composer").classList.remove("open");document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));$("publishStatus").onclick=publish;
+ $("feedContacts").onclick=()=>{activeFeed="contacts";loadStories();};$("feedCommunity").onclick=()=>{activeFeed="community";loadStories();};$("statusMedia").onchange=e=>{const f=e.target.files?.[0];$("mediaInfo").textContent=f?f.name+" · "+(f.size/1048576).toFixed(1)+" MB":"";};
+ let touchX=0;$("storyStage").addEventListener("touchstart",e=>{touchX=e.changedTouches[0].clientX;},{passive:true});$("storyStage").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>70)nextStory(dx<0?1:-1);},{passive:true});
+ await loadStories();const channel=supabase.channel("yootushii-status-feed").on("postgres_changes",{event:"*",schema:"public",table:"yootushii_statuses"},()=>loadStories()).on("postgres_changes",{event:"*",schema:"public",table:"yootushii_status_reactions"},()=>loadStories()).subscribe();window.addEventListener("pagehide",()=>{if(currentAudio)currentAudio.pause();supabase.removeChannel(channel);},{once:true});
 }
-
-async function validateVideo(file) {
-  const objectUrl = URL.createObjectURL(file);
-  try {
-    const duration = await new Promise((resolve, reject) => {
-      const video = document.createElement("video");
-      video.preload = "metadata";
-      video.onloadedmetadata = () => resolve(video.duration);
-      video.onerror = () => reject(new Error("No se pudo leer la duración del video."));
-      video.src = objectUrl;
-    });
-    if (!Number.isFinite(duration) || duration <= 0 || duration > MAX_VIDEO_SECONDS) {
-      throw new Error("El video debe durar 3 minutos o menos.");
-    }
-    return Math.ceil(duration);
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
-}
-
-async function publishStory() {
-  const button = $("publishStatus");
-  const body = $("statusText").value.trim();
-  const file = $("statusMedia").files?.[0] || null;
-  const audience = $("statusAudience").value;
-  if (!body && !file) return setStatus("publishStatusMessage", "Escribe algo o selecciona una foto o video.", true);
-  if (body.length > 1000) return setStatus("publishStatusMessage", "El texto no puede superar 1000 caracteres.", true);
-  if (file && file.size > MAX_FILE_BYTES) return setStatus("publishStatusMessage", "El archivo supera el límite de 50 MB.", true);
-  let mediaType = "text";
-  let durationSeconds = null;
-  if (file) {
-    if (file.type.startsWith("image/")) mediaType = "image";
-    else if (file.type.startsWith("video/")) {
-      mediaType = "video";
-      try { durationSeconds = await validateVideo(file); }
-      catch (error) { return setStatus("publishStatusMessage", error.message, true); }
-    } else return setStatus("publishStatusMessage", "Formato no compatible. Usa una imagen o video.", true);
-  }
-  setBusy(button, true, "Publicando…");
-  setStatus("publishStatusMessage", "");
-  const id = crypto.randomUUID();
-  const mediaPath = file ? `${user.id}/${id}/${crypto.randomUUID()}` : null;
-  const row = {
-    id, author_id: user.id, body: body || null, media_type: mediaType,
-    media_path: mediaPath, audience, duration_seconds: durationSeconds
-  };
-  try {
-    const { error: insertError } = await supabase.from("yootushii_statuses").insert(row);
-    if (insertError) throw insertError;
-    if (file) {
-      const { error: uploadError } = await supabase.storage.from(BUCKET).upload(mediaPath, file, {
-        contentType: file.type, upsert: false, cacheControl: "300"
-      });
-      if (uploadError) {
-        await supabase.from("yootushii_statuses").delete().eq("id", id);
-        throw uploadError;
-      }
-    }
-    $("statusText").value = "";
-    $("statusMedia").value = "";
-    $("mediaInfo").textContent = "Fotos y videos de hasta 3 minutos. Tamaño máximo: 50 MB.";
-    setStatus("publishStatusMessage", "Tu estado se publicó y estará disponible durante 24 horas.");
-    activeFeed = "mine";
-    setActiveTab();
-    await loadStories();
-  } catch (error) {
-    console.error("Yootushii publish status:", error);
-    setStatus("publishStatusMessage", error.message || "No se pudo publicar el estado.", true);
-  } finally {
-    setBusy(button, false, "Publicar estado");
-  }
-}
-
-async function openStory(id) {
-  const story = statuses.find(item => item.id === id);
-  if (!story) return;
-  const profile = profileMap.get(story.author_id);
-  $("viewerAuthor").textContent = profile?.display_name || "Usuario Yootushii";
-  $("viewerMeta").textContent = `${timeAgo(story.created_at)} · ${story.audience === "community" ? "Toda la comunidad" : "Mis contactos"}`;
-  const content = $("viewerContent");
-  content.innerHTML = story.body ? `<p class="story-body">${escapeHtml(story.body)}</p>` : "";
-  if (story.media_path) {
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(story.media_path, 300);
-    if (!error && data?.signedUrl) {
-      const media = document.createElement(story.media_type === "video" ? "video" : "img");
-      media.className = "viewer-media";
-      media.src = data.signedUrl;
-      if (story.media_type === "video") { media.controls = true; media.playsInline = true; media.autoplay = true; }
-      else media.alt = "Imagen del estado";
-      content.appendChild(media);
-    }
-  }
-  const actions = $("viewerActions");
-  actions.innerHTML = "";
-  if (story.author_id !== user.id) {
-    const react = document.createElement("button");
-    react.textContent = "❤️ Reaccionar";
-    react.addEventListener("click", () => reactToStory(story.id));
-    const reply = document.createElement("button");
-    reply.textContent = "Responder en privado";
-    reply.addEventListener("click", () => replyPrivately(story.id));
-    actions.append(react, reply);
-    if (!invisible) {
-      const { error } = await supabase.from("yootushii_status_views")
-        .upsert({ status_id: story.id, viewer_id: user.id }, { onConflict: "status_id,viewer_id", ignoreDuplicates: true });
-      if (error) console.warn("No se pudo registrar visualización:", error.message);
-    }
-  } else if (!invisible) {
-    const count = viewCounts.get(story.id) || 0;
-    const views = document.createElement("span");
-    views.className = "meta";
-    views.textContent = `${count} visualizaciones`;
-    actions.appendChild(views);
-  }
-  $("storyViewer").classList.add("open");
-  $("storyViewer").setAttribute("aria-hidden", "false");
-}
-
-async function reactToStory(id) {
-  const reaction = window.prompt("Elige una reacción (por ejemplo ❤️, 👍, 🔥):", "❤️");
-  if (!reaction) return;
-  const { error } = await supabase.from("yootushii_status_reactions").upsert(
-    { status_id: id, user_id: user.id, reaction: reaction.trim() },
-    { onConflict: "status_id,user_id" }
-  );
-  if (error) alert(error.message);
-  else alert("Reacción enviada.");
-}
-
-async function replyPrivately(id) {
-  const story = statuses.find(item => item.id === id);
-  if (!story) return;
-  const message = window.prompt("Escribe tu respuesta privada:");
-  if (!message?.trim()) return;
-  const { data: conversationId, error: chatError } = await supabase.rpc("vanluc_start_direct_chat", {
-    p_target_user_id: story.author_id
-  });
-  if (chatError) {
-    alert("Para responder en privado, primero deben ser contactos aceptados en Yootushii.");
-    return;
-  }
-  const { error } = await supabase.from("vanluc_messages").insert({
-    conversation_id: conversationId, sender_id: user.id, body: message.trim()
-  });
-  if (error) alert(error.message);
-  else {
-    $("storyViewer").classList.remove("open");
-    alert("Respuesta privada enviada.");
-  }
-}
-
-async function deleteStory(id) {
-  const story = statuses.find(item => item.id === id);
-  if (!story || !window.confirm("¿Eliminar este estado?")) return;
-  if (story.media_path) {
-    const { error: removeError } = await supabase.storage.from(BUCKET).remove([story.media_path]);
-    if (removeError) console.warn("No se pudo retirar el archivo:", removeError.message);
-  }
-  const { error } = await supabase.from("yootushii_statuses").delete().eq("id", id);
-  if (error) alert(error.message);
-  else await loadStories();
-}
-
-async function showViews(id) {
-  if (invisible) return alert("Con el modo invisible activado no puedes consultar las visualizaciones de tus estados.");
-  const { data, error } = await supabase.from("yootushii_status_views")
-    .select("viewer_id,viewed_at").eq("status_id", id).order("viewed_at", { ascending: false });
-  if (error) return alert(error.message);
-  const ids = [...new Set((data || []).map(row => row.viewer_id))];
-  if (!ids.length) return alert("Todavía nadie ha visto este estado.");
-  const { data: profiles } = await supabase.from("profiles").select("user_id,display_name").in("user_id", ids);
-  const names = new Map((profiles || []).map(profile => [profile.user_id, profile.display_name || "Usuario Yootushii"]));
-  alert("Vieron tu estado:\n" + ids.map(id => names.get(id) || "Usuario Yootushii").join("\n"));
-}
-
-function setActiveTab() {
-  const ids = { contacts: "contactsFeedTab", community: "communityFeedTab", mine: "myFeedTab" };
-  Object.entries(ids).forEach(([key, id]) => {
-    const button = $(id);
-    button.classList.toggle("active", key === activeFeed);
-    button.setAttribute("aria-selected", String(key === activeFeed));
-  });
-}
-async function setInvisibleMode(value) {
-  const { error } = await supabase.from("yootushii_status_preferences").upsert({
-    user_id: user.id, invisible_mode: value, updated_at: new Date().toISOString()
-  }, { onConflict: "user_id" });
-  if (error) {
-    $("invisibleMode").checked = !value;
-    setStatus("privacyStatus", error.message, true);
-    return;
-  }
-  invisible = value;
-  setStatus("privacyStatus", invisible
-    ? "Modo invisible activado. Tus visualizaciones no se compartirán y no podrás ver quién vio tus estados."
-    : "Modo visible activado. Podrás ver las visualizaciones de tus estados.");
-  await loadStories();
-}
-
-async function start() {
-  if (!config?.url || !config?.publishableKey) throw new Error("No se encontró la configuración segura de Supabase.");
-  supabase = createClient(config.url, config.publishableKey, {
-    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
-  });
-  const { data, error } = await supabase.auth.getSession();
-  if (error) throw error;
-  if (!data.session?.user) {
-    window.location.replace("./auth.html");
-    return;
-  }
-  user = data.session.user;
-  await loadPreferences();
-  $("invisibleMode").addEventListener("change", event => setInvisibleMode(event.target.checked));
-  $("publishStatus").addEventListener("click", publishStory);
-  $("chooseMedia").addEventListener("click", () => $("statusMedia").click());
-  $("statusMedia").addEventListener("change", event => {
-    const file = event.target.files?.[0];
-    $("mediaInfo").textContent = file ? `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB` : "Fotos y videos de hasta 3 minutos. Tamaño máximo: 50 MB.";
-  });
-  $("contactsFeedTab").addEventListener("click", () => { activeFeed = "contacts"; setActiveTab(); loadStories(); });
-  $("communityFeedTab").addEventListener("click", () => { activeFeed = "community"; setActiveTab(); loadStories(); });
-  $("myFeedTab").addEventListener("click", () => { activeFeed = "mine"; setActiveTab(); loadStories(); });
-  $("viewerClose").addEventListener("click", () => $("storyViewer").classList.remove("open"));
-  $("storyViewer").addEventListener("click", event => { if (event.target === $("storyViewer")) $("storyViewer").classList.remove("open"); });
-  await loadStories();
-  realtimeChannel = supabase.channel("yootushii-status-feed")
-    .on("postgres_changes", { event: "*", schema: "public", table: "yootushii_statuses" }, () => loadStories())
-    .on("postgres_changes", { event: "*", schema: "public", table: "yootushii_status_reactions" }, () => loadStories())
-    .subscribe();
-  window.addEventListener("pagehide", () => {
-    if (realtimeChannel) supabase.removeChannel(realtimeChannel);
-  }, { once: true });
-}
-
-start().catch(error => {
-  console.error("Yootushii Novedades initialization:", error);
-  $("storiesFeed").innerHTML = '<div class="empty">No se pudo iniciar Novedades. Vuelve a iniciar sesión o inténtalo más tarde.</div>';
-  setStatus("publishStatusMessage", error.message || "Error de conexión.", true);
-});
+start().catch(e=>{console.error("Yootushii Novedades:",e);$("emptyState").hidden=false;$("emptyState").querySelector("h1").textContent="No se pudo iniciar Novedades";$("emptyState").querySelector("p").textContent=e.message||"Vuelve a iniciar sesión e inténtalo de nuevo.";});

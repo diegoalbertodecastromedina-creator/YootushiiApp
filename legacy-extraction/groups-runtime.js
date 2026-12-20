@@ -19,18 +19,88 @@
     $("groupsNameInput")?.focus();
     loadContactsForDialog();
   }
+  function phonebookStatus(message,error=false) {
+    const node=$("groupsPhonebookStatus");
+    if(node){node.textContent=message;node.style.color=error?"#ff9b9b":"#aebfc9";}
+  }
+  function renderAcceptedContact(person,target) {
+    const label=document.createElement("label");label.className="yoo-group-contact-choice";
+    const input=document.createElement("input");input.type="checkbox";input.name="groupContact";input.value=person.contact_user_id;
+    const name=document.createElement("span");name.textContent=person.display_name||person.handle||"Contacto";
+    label.append(input,name);target.append(label);
+  }
   async function loadContactsForDialog() {
     const target=$("groupsContactChoices"); if(!target)return;
     target.replaceChildren();
     const {data,error}=await client().rpc("vanluc_list_my_contacts");
-    if(error){target.textContent="No se pudieron cargar tus contactos: "+error.message;return;}
-    if(!data?.length){target.textContent="Todavía no tienes contactos aceptados. Primero agrega contactos desde Chats.";return;}
-    data.forEach(person=>{
-      const label=document.createElement("label");label.className="yoo-group-contact-choice";
-      const input=document.createElement("input");input.type="checkbox";input.name="groupContact";input.value=person.contact_user_id;
-      const name=document.createElement("span");name.textContent=person.display_name||person.handle||"Contacto";
-      label.append(input,name);target.append(label);
-    });
+    if(error){target.textContent="No se pudieron cargar tus contactos de Yootushii: "+error.message;return;}
+    if(!data?.length){
+      const empty=document.createElement("p");empty.className="yoo-group-muted";
+      empty.textContent="Aún no tienes contactos aceptados en Yootushii. Usa el botón de arriba para buscarlos en tu agenda.";
+      target.append(empty);return;
+    }
+    data.forEach(person=>renderAcceptedContact(person,target));
+  }
+  async function pickPhonebookContacts() {
+    if(!("contacts" in navigator)||typeof navigator.contacts?.select!=="function") {
+      phonebookStatus("Tu navegador no ofrece el selector de agenda. En esta versión web solo podemos acceder a los contactos que elijas mediante el selector compatible de Android Chrome. Para permiso completo y sincronización de agenda hace falta la versión Android nativa.",true);
+      return;
+    }
+    const button=$("groupsPhonebookButton");if(button)button.disabled=true;
+    phonebookStatus("Abriendo la agenda del teléfono…");
+    try {
+      const selected=await navigator.contacts.select(["name","tel"],{multiple:true});
+      if(!selected?.length){phonebookStatus("No seleccionaste contactos.");return;}
+      const numbers=[...new Set(selected.flatMap(person=>person.tel||[]).map(value=>String(value).trim()).filter(Boolean))];
+      if(!numbers.length){phonebookStatus("Los contactos seleccionados no tienen números de teléfono.",true);return;}
+      phonebookStatus("Comprobando cuáles ya usan Yootushii…");
+      const {data,error}=await client().rpc("vanluc_resolve_phonebook_contacts",{p_phone_numbers:numbers});
+      if(error){phonebookStatus("No se pudieron buscar las cuentas: "+error.message,true);return;}
+      const target=$("groupsContactChoices");
+      const existing=new Set([...target.querySelectorAll('input[name="groupContact"]')].map(input=>input.value));
+      const matched=new Set((data||[]).map(item=>item.normalized_phone));
+      (data||[]).forEach(item=>{
+        if(item.is_contact){
+          if(!existing.has(item.user_id)){renderAcceptedContact({contact_user_id:item.user_id,display_name:item.display_name,handle:item.handle},target);existing.add(item.user_id);}
+        } else {
+          const row=document.createElement("div");row.className="yoo-group-contact-result";
+          const copy=document.createElement("span");copy.textContent=item.display_name||"Contacto de tu agenda";
+          const detail=document.createElement("small");detail.textContent=item.has_pending_request?"Solicitud pendiente":"Usa Yootushii, pero aún no es contacto aceptado";
+          copy.append(detail);row.append(copy);
+          if(!item.has_pending_request){
+            const request=document.createElement("button");request.type="button";request.textContent="Solicitar";
+            request.addEventListener("click",async()=>{
+              request.disabled=true;
+              const result=await client().rpc("vanluc_send_contact_request",{p_target_user_id:item.user_id});
+              if(result.error){request.disabled=false;detail.textContent=result.error.message;}
+              else {detail.textContent="Solicitud enviada. Cuando acepte, podrás invitarlo al grupo.";}
+            });
+            row.append(request);
+          }
+          target.append(row);
+        }
+      });
+      const unmatched=selected.filter(person=>(person.tel||[]).every(tel=>!matched.has(String(tel).replace(/\D/g,""))));
+      unmatched.forEach(person=>{
+        const name=person.name?.[0]||"Contacto";
+        const phone=person.tel?.[0]||"";
+        const row=document.createElement("div");row.className="yoo-group-contact-result";
+        const copy=document.createElement("span");copy.textContent=name;
+        const detail=document.createElement("small");detail.textContent="Todavía no encontramos una cuenta con ese número.";
+        copy.append(detail);row.append(copy);
+        if(phone){
+          const invite=document.createElement("button");invite.type="button";invite.textContent="Invitar por SMS";
+          invite.addEventListener("click",()=>{const body=encodeURIComponent("Te invito a YootushiiApp: "+new URL("./",location.href).href);location.href="sms:"+phone.replace(/[^+0-9]/g,"")+"?body="+body;});
+          row.append(invite);
+        }
+        target.append(row);
+      });
+      phonebookStatus("Agenda consultada. Se añadieron los contactos que ya usan Yootushii; las solicitudes deben aceptarse antes de invitarlos a un grupo.");
+    } catch(error) {
+      if(error?.name==="AbortError"){phonebookStatus("Selección cancelada.");return;}
+      console.warn("Yootushii phonebook picker:",error);
+      phonebookStatus("No se pudo abrir la agenda. Comprueba que estás usando Chrome actualizado y que abriste Yootushii desde HTTPS.",true);
+    } finally {if(button)button.disabled=false;}
   }
   async function createGroup(event) {
     event.preventDefault();
@@ -168,6 +238,7 @@
   function init() {
     if(initialized||!client()||!userId())return;initialized=true;
     $("groupsCreateButton")?.addEventListener("click",showDialog);
+    $("groupsPhonebookButton")?.addEventListener("click",pickPhonebookContacts);
     $("groupsCreateClose")?.addEventListener("click",closeDialog);
     $("groupsCreateCancel")?.addEventListener("click",closeDialog);
     $("groupsCreateDialog")?.addEventListener("click",e=>{if(e.target===$("groupsCreateDialog"))closeDialog();});

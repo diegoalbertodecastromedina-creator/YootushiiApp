@@ -7,7 +7,7 @@ const root = process.cwd();
 const out = join(root, "www");
 await mkdir(out, { recursive: true });
 for (const entry of await readdir(root, { withFileTypes: true })) {
-  if (entry.isFile() && (/\\.(html|js|svg|webmanifest)$/.test(entry.name) || entry.name === "logo.svg")) {
+  if (entry.isFile() && (/\.(html|js|svg|webmanifest)$/.test(entry.name) || entry.name === "logo.svg")) {
     await cp(join(root, entry.name), join(out, entry.name));
   }
 }

@@ -56,6 +56,7 @@ async function start() {
   window.currentSession = data.session;
   window.openAuth = () => { window.location.href = "auth.html"; };
   sessionLabel.textContent = "Sesión autenticada";
+  if (window.Capacitor?.isNativePlatform?.()) await loadClassicScript("native-push.js");
   await loadClassicScript("legacy-extraction/chat-runtime.js");
   await loadClassicScript("yootushii-notifications.js");
   await loadClassicScript("legacy-extraction/groups-ui.js");

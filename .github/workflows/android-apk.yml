@@ -80,20 +80,12 @@ jobs:
             convert "/tmp/yootushii-original-logo.webp" -resize "${2}x${2}" "$dir/ic_launcher.png"
             cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
           done
-          # Adaptive icon foreground is the same full original logo, centered on transparent canvas.
-          convert "/tmp/yootushii-original-logo.webp" -resize 320x320 "/tmp/yootushii-logo-foreground.png"
-          convert -size 432x432 xc:none "/tmp/yootushii-icon-canvas.png"
-          convert "/tmp/yootushii-icon-canvas.png" "/tmp/yootushii-logo-foreground.png" -gravity center -composite "$RES/drawable-nodpi/yootushii_launcher_foreground.png"
-          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'EOF'
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/yootushii_launcher_background" />
-              <foreground android:drawable="@drawable/yootushii_launcher_foreground" />
-          </adaptive-icon>
-          EOF
-          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
-          cat > "$RES/values/yootushii_launcher_background.xml" <<'EOF'
-          <resources><color name="yootushii_launcher_background">#0F4C81</color></resources>
-          EOF
+          # Use the original full-colour square logo as the launcher icon.
+          # Do not use adaptive/themed foreground layers: Android launchers can render those in monochrome
+          # or add a separate background. The icon itself is the logo, edge-to-edge, with no extra plate.
+          rm -f "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+          rm -f "$RES/drawable-nodpi/yootushii_launcher_foreground.png"
+          rm -f "$RES/values/yootushii_launcher_background.xml"
           python3 - <<'PY'
           from pathlib import Path
           import re

@@ -1192,6 +1192,7 @@
               action.disabled=true;action.textContent=chatTranslate("contacts.sending","ENVIANDO...");
               const sent=await supabaseClient.rpc("vanluc_send_contact_request",{p_target_user_id:person.user_id});
               if(sent.error){action.disabled=false;action.textContent="SOLICITAR";chatSetStatus(sent.error.message);return;}
+              if(sent.data) supabaseClient.functions.invoke("yootushii-send-event-push",{body:{event_type:"contact_request",event_id:sent.data}}).catch(error=>console.warn("No se pudo enviar push de solicitud:",error));
               action.textContent="SOLICITUD ENVIADA";chatSetStatus(chatTranslate("contacts.request_sent","Solicitud enviada. Podrás conversar cuando la otra persona la acepte."));
             });
           }
@@ -1244,6 +1245,7 @@
           const payload = {kind:kind,path:path,name:forcedName || file.name || (kind === "audio" ? "Nota de voz" : "Archivo Yootushii"),mime:safeMime,size:file.size};
           const result = await supabaseClient.from("vanluc_messages").insert({conversation_id:activeChatId,sender_id:currentSession.user.id,body:"VANLUC_MEDIA:" + JSON.stringify(payload)}).select("id,conversation_id,sender_id,body,created_at").single();
           if (result.error) { await supabaseClient.storage.from("vanluc-chat-media").remove([path]); throw result.error; }
+          supabaseClient.functions.invoke("yootushii-send-event-push",{body:{event_type:"message",event_id:result.data.id}}).catch(error=>console.warn("No se pudo enviar push del mensaje:",error));
           const empty = chatMessages.querySelector(".chat-empty"); if(empty) empty.remove();
           chatRenderMessage(result.data); chatMessages.scrollTop=chatMessages.scrollHeight;
           chatLoadConversations(); chatSetStatus(chatTranslate("chat_runtime.content_sent","Contenido enviado.")); return true;
@@ -1282,6 +1284,7 @@
         if(!chatRequireSession()||!activeChatId){chatSetStatus(chatTranslate("composer.open_chat_first","Abre una conversación antes de compartir."));return false;}
         const result=await supabaseClient.from("vanluc_messages").insert({conversation_id:activeChatId,sender_id:currentSession.user.id,body:text}).select("id,conversation_id,sender_id,body,created_at").single();
         if(result.error){chatSetStatus(chatTranslate("chat_runtime.send_failed","No se pudo enviar: ")+result.error.message);return false;}
+        supabaseClient.functions.invoke("yootushii-send-event-push",{body:{event_type:"message",event_id:result.data.id}}).catch(error=>console.warn("No se pudo enviar push del mensaje:",error));
         const empty=chatMessages.querySelector(".chat-empty");if(empty)empty.remove();chatRenderMessage(result.data);chatMessages.scrollTop=chatMessages.scrollHeight;chatLoadConversations();chatSetStatus(chatTranslate("composer.shared_in_chat","Compartido en la conversación."));return true;
       }
       async function chatShareLocation(){
@@ -1416,6 +1419,7 @@
          const result=await supabaseClient.from("vanluc_messages").insert({conversation_id:activeChatId,sender_id:currentSession.user.id,body:body}).select("id,conversation_id,sender_id,body,created_at").single();
          chatSendButton.disabled=false;
          if(result.error){chatSetStatus(chatTranslate("chat_runtime.send_failed","No se pudo enviar: ")+result.error.message);return;}
+         supabaseClient.functions.invoke("yootushii-send-event-push",{body:{event_type:"message",event_id:result.data.id}}).catch(error=>console.warn("No se pudo enviar push del mensaje:",error));
          const empty=chatMessages.querySelector(".chat-empty");if(empty)empty.remove();
          chatRenderMessage(result.data);chatMessages.scrollTop=chatMessages.scrollHeight;chatComposeInput.value="";chatUpdateSendButton();chatLoadConversations();
        }

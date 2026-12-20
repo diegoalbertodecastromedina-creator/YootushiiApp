@@ -84,7 +84,7 @@
           target.append(row);
         }
       });
-      const unmatched=selected.filter(person=>(person.tel||[]).every(tel=>!matched.has(String(tel).replace(/\D/g,""))));
+      const unmatched=selected.filter(person=>(person.tel||[]).every(tel=>!matched.has(normalizePhoneDigits(tel))));
       unmatched.forEach(person=>{
         const name=person.name?.[0]||"Contacto";
         const phone=person.tel?.[0]||"";

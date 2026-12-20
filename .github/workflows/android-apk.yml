@@ -18,6 +18,7 @@ on:
       - "capacitor.config.json"
       - "scripts/**"
       - "native/android/**"
+      - "logo.svg"
       - "legacy-extraction/groups-runtime.js"
       - ".github/workflows/android-apk.yml"
 
@@ -53,38 +54,53 @@ jobs:
               s = s.replace("<application", permission + "    <application", 1)
           p.write_text(s)
           PY
+      - name: Sync Capacitor
+        run: npx cap sync android
       - name: Apply official Yootushii launcher icon
         run: |
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin imagemagick
-          mkdir -p android/app/src/main/res/drawable-nodpi
-          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
-          mkdir -p android/app/src/main/res/values
+          RES="android/app/src/main/res"
+          mkdir -p "$RES/drawable-nodpi" "$RES/mipmap-anydpi-v26" "$RES/values"
           rsvg-convert -w 512 -h 512 logo.svg > /tmp/yootushii-logo-512.png
           convert /tmp/yootushii-logo-512.png -resize 320x320 /tmp/yootushii-logo-foreground.png
           convert -size 432x432 xc:none /tmp/yootushii-icon-canvas.png
-          convert /tmp/yootushii-icon-canvas.png /tmp/yootushii-logo-foreground.png -gravity center -composite android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png
+          convert /tmp/yootushii-icon-canvas.png /tmp/yootushii-logo-foreground.png -gravity center -composite "$RES/drawable-nodpi/yootushii_launcher_foreground.png"
           for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
             set -- $spec
-            dir="android/app/src/main/res/mipmap-$1"
+            dir="$RES/mipmap-$1"
             mkdir -p "$dir"
             convert /tmp/yootushii-logo-512.png -resize "${2}x${2}" "$dir/ic_launcher.png"
             cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
           done
-          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'EOF'
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/ic_launcher_background" />
-              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+              <background android:drawable="@color/yootushii_launcher_background" />
+              <foreground android:drawable="@drawable/yootushii_launcher_foreground" />
           </adaptive-icon>
           EOF
-          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-          cat > android/app/src/main/res/values/ic_launcher_background.xml <<'EOF'
+          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+          cat > "$RES/values/yootushii_launcher_background.xml" <<'EOF'
           <resources>
-              <color name="ic_launcher_background">#0F4C81</color>
+              <color name="yootushii_launcher_background">#0F4C81</color>
           </resources>
           EOF
-      - name: Sync Capacitor
-        run: npx cap sync android
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          import re
+          s, n1 = re.subn(r'<application\\b([^>]*)>', lambda m: '<application' + re.sub(r'\\s+android:(?:icon|roundIcon)="[^"]*"', '', m.group(1)) + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">', s, count=1)
+          if n1 != 1:
+              raise SystemExit("No se pudo fijar el icono de la aplicación en AndroidManifest.xml")
+          p.write_text(s)
+          xml = Path("android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml").read_text()
+          if "@drawable/yootushii_launcher_foreground" not in xml:
+              raise SystemExit("El icono adaptativo no apunta al emblema de Yootushii")
+          if not Path("android/app/src/main/res/drawable-nodpi/yootushii_launcher_foreground.png").is_file():
+              raise SystemExit("Falta el PNG del emblema de Yootushii")
+          print("Icono oficial enlazado y validado.")
+          PY
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:

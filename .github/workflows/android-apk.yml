@@ -2,6 +2,14 @@ name: Build YootushiiApp Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "package.json"
+      - "capacitor.config.json"
+      - "scripts/**"
+      - "native/android/**"
+      - "legacy-extraction/groups-runtime.js"
+      - ".github/workflows/android-apk.yml"
   push:
     branches: ["main"]
     paths:
@@ -25,7 +33,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Install Capacitor
         run: npm install --no-audit --no-fund
       - name: Prepare web app

@@ -65,18 +65,18 @@ Deno.serve(async (req: Request) => {
       return Response.json({ error: "No matching outgoing call offer was found" }, { status: 403, headers: corsHeaders });
     }
 
-    const publicKey = "BP9lNT5KiHFAxPrBwmPV4VfeilvCtc9xUlxChJJpxC6pxuqLXseAVjio5mziyzUPbE1N-3fDBnss65vFctRkkvg";
+    const publicKey = "BHpldu7zVYVeZTUGsh4Q3apTs35y6heHgmWGSfieY1xbWHuijJi01WVrUZDLIlYRBjQx9N83wl3szmlkzvYhadE";
     const privateKey = Deno.env.get("YOOTUSHII_VAPID_PRIVATE_KEY");
     const subject = Deno.env.get("YOOTUSHII_VAPID_SUBJECT");
     if (!publicKey || !privateKey || !subject) {
       return Response.json({ error: "Web Push server keys are not configured" }, { status: 503, headers: corsHeaders });
     }
 
-    const { data: callerProfile } = await admin.from("profiles")
-      .select("display_name")
+    const { data: callerProfile } = await admin.from("yootushii_profiles")
+      .select("full_name, username")
       .eq("user_id", user.id)
       .maybeSingle();
-    const callerName = callerProfile?.display_name || "Un contacto";
+    const callerName = callerProfile?.full_name || callerProfile?.username || "Un contacto";
     const { data: subscriptions, error: subscriptionsError } = await admin.from("yootushii_push_subscriptions")
       .select("id, endpoint, p256dh, auth")
       .eq("user_id", recipient_id);

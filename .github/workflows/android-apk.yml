@@ -61,7 +61,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           RES="android/app/src/main/res"
-          mkdir -p "$RES/mipmap-anydpi-v26" "$RES/values"
+          mkdir -p "$RES/mipmap-anydpi-v26" "$RES/values" "$RES/drawable-nodpi"
           python3 - <<'PY'
           import base64, re
           from pathlib import Path
@@ -99,7 +99,7 @@ jobs:
           import re
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          s, count = re.subn(r'<application\\b([^>]*)>', lambda m: '<application' + re.sub(r'\\s+android:(?:icon|roundIcon)="[^"]*"', '', m.group(1)) + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">', s, count=1)
+          s, count = re.subn(r'<application\b([^>]*)>', lambda m: '<application' + re.sub(r'\s+android:(?:icon|roundIcon)="[^"]*"', '', m.group(1)) + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">', s, count=1)
           if count != 1:
               raise SystemExit("No se pudo fijar el icono en AndroidManifest.xml")
           p.write_text(s)

@@ -392,7 +392,8 @@
     "phone_new_prompt": "Enter your new number with country code (example: +573001234567).",
     "phone_password_prompt": "For security, enter your current password. No SMS will be sent.",
     "phone_success": "Your new number is linked to the same account. Your chats, contacts, and groups are preserved.",
-    "phone_error": "Check the number and your password, then try again."
+    "phone_error": "Check the number and your password, then try again.",
+    "phone_no_sms_warning": "No SMS will be sent. The change is authorized with your current password, so make sure the new number belongs to you and is available. Continue?"
   },
   "composer": {
     "share_title": "Share on Yootushii",

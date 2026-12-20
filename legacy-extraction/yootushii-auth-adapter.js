@@ -1,40 +1,49 @@
-/* YootushiiApp · Auth adapter for the existing VANLUC Supabase Auth project.
-   This file is intentionally not loaded by the public prototype yet.
-   The host app must inject the already-created Supabase client. Never put a
-   service_role/secret key in this browser-side module. */
+/* YootushiiApp · password-based phone authentication.
+   Phone numbers identify accounts; passwords authenticate them.
+   No SMS/OTP provider is used by this flow.
+*/
 (function (root) {
   "use strict";
 
   function createYootushiiAuthAdapter(options) {
     const config = options || {};
     const supabase = config.supabase;
-    const onSessionChange = typeof config.onSessionChange === "function"
-      ? config.onSessionChange : function () {};
-    const onError = typeof config.onError === "function"
-      ? config.onError : function () {};
+    const onSessionChange = typeof config.onSessionChange === "function" ? config.onSessionChange : function () {};
+    const onError = typeof config.onError === "function" ? config.onError : function () {};
     let subscription = null;
     let session = null;
     let initialized = false;
 
-    if (!supabase || !supabase.auth || typeof supabase.auth.getSession !== "function") {
-      throw new Error("Se necesita el cliente Supabase existente para iniciar el adaptador.");
-    }
-
-    function normalizeHandle(value) {
-      return String(value || "").trim().replace(/^@+/, "").toLowerCase();
-    }
-
-    function validateHandle(value) {
-      const handle = normalizeHandle(value);
-      if (!/^[a-z0-9_]{3,20}$/.test(handle)) {
-        throw new Error("El identificador debe tener entre 3 y 20 caracteres: letras, números o guion bajo.");
-      }
-      return handle;
+    if (!supabase || !supabase.auth || typeof supabase.auth.signInWithPassword !== "function") {
+      throw new Error("Se necesita el cliente Supabase de YootushiiApp para iniciar sesión.");
     }
 
     function report(error) {
       if (error) onError(error);
       throw error;
+    }
+
+    function normalizePhone(value) {
+      const phone = String(value || "").trim().replace(/[\s().-]/g, "");
+      if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+        throw new Error("Escribe el número con código internacional, por ejemplo +573001234567.");
+      }
+      return phone;
+    }
+
+    function normalizeUsername(value) {
+      return String(value || "").trim().replace(/^@+/, "").toLowerCase();
+    }
+
+    function validateProfile(details) {
+      const data = details || {};
+      const fullName = String(data.fullName || "").trim();
+      const username = normalizeUsername(data.username);
+      const password = String(data.password || "");
+      if (!fullName || fullName.length > 80) throw new Error("Escribe tu nombre (máximo 80 caracteres).");
+      if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error("Tu identificador debe tener de 3 a 20 caracteres: letras, números o guion bajo.");
+      if (password.length < 8) throw new Error("La contraseña debe tener al menos 8 caracteres.");
+      return { fullName, username, password };
     }
 
     async function init() {
@@ -46,71 +55,60 @@
         session = nextSession || null;
         onSessionChange(session, event);
       });
-      subscription = authSubscription && authSubscription.data
-        ? authSubscription.data.subscription : null;
+      subscription = authSubscription && authSubscription.data ? authSubscription.data.subscription : null;
       initialized = true;
       onSessionChange(session, "INITIAL_SESSION");
       return session;
     }
 
-    async function signIn(email, password) {
-      const cleanEmail = String(email || "").trim().toLowerCase();
-      if (!cleanEmail || !String(password || "")) {
-        throw new Error("Escribe tu correo y contraseña.");
-      }
-      const result = await supabase.auth.signInWithPassword({
-        email: cleanEmail,
-        password: String(password)
-      });
+    async function signInPhone(phoneValue, passwordValue) {
+      const phone = normalizePhone(phoneValue);
+      const password = String(passwordValue || "");
+      if (!password) throw new Error("Escribe tu contraseña.");
+      const result = await supabase.auth.signInWithPassword({ phone, password });
       if (result.error) return report(result.error);
       session = result.data ? result.data.session : null;
       onSessionChange(session, "SIGNED_IN");
       return result.data;
     }
 
-    async function signUp(details) {
+    async function signUpPhone(details) {
       const data = details || {};
-      const email = String(data.email || "").trim().toLowerCase();
-      const password = String(data.password || "");
-      const fullName = String(data.fullName || "").trim();
-      const handle = validateHandle(data.handle);
-
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        throw new Error("Escribe un correo electrónico válido.");
-      }
-      if (password.length < 6) {
-        throw new Error("La contraseña debe tener al menos 6 caracteres.");
-      }
-      if (!fullName) {
-        throw new Error("Escribe el nombre que aparecerá en tu perfil.");
-      }
-
-      // The live Auth trigger reads these exact metadata keys to create
-      // public.profiles and public.vanluc_handles with the same Auth UUID.
-      const availability = await supabase.rpc("vanluc_handle_available", {
-        p_handle: handle
-      });
-      if (availability.error) return report(availability.error);
-      if (availability.data !== true) {
-        throw new Error("Ese identificador no está disponible. Prueba con otro.");
-      }
-
-      const authOptions = {
-        data: {
-          full_name: fullName,
-          vanluc_handle: handle
-        }
-      };
-      if (data.emailRedirectTo) authOptions.emailRedirectTo = data.emailRedirectTo;
-
+      const phone = normalizePhone(data.phone);
+      const profile = validateProfile(data);
       const result = await supabase.auth.signUp({
-        email: email,
-        password: password,
-        options: authOptions
+        phone,
+        password: profile.password,
+        options: {
+          data: {
+            full_name: profile.fullName,
+            yootushii_username: profile.username,
+            clan: String(data.clan || "").trim() || null,
+            territory: String(data.territory || "").trim() || null
+          }
+        }
       });
       if (result.error) return report(result.error);
       session = result.data ? result.data.session : null;
       onSessionChange(session, session ? "SIGNED_IN" : "SIGNUP_CONFIRMATION_REQUIRED");
+      if (!session) {
+        throw new Error("El registro se creó, pero Supabase está solicitando confirmar el teléfono. Para el acceso sin SMS hay que desactivar «Confirm phone» en el proyecto YootushiiApp.");
+      }
+      return result.data;
+    }
+
+    async function changePhone(newPhoneValue, currentPassword) {
+      const newPhone = normalizePhone(newPhoneValue);
+      if (!session || !session.user) throw new Error("Inicia sesión antes de cambiar tu número.");
+      if (!String(currentPassword || "")) throw new Error("Escribe tu contraseña actual para confirmar el cambio.");
+      const result = await supabase.functions.invoke("change-yootushii-phone", {
+        body: { newPhone, currentPassword: String(currentPassword) }
+      });
+      if (result.error) return report(result.error);
+      if (result.data && result.data.user) {
+        session = Object.assign({}, session, { user: result.data.user });
+        onSessionChange(session, "USER_UPDATED");
+      }
       return result.data;
     }
 
@@ -122,56 +120,27 @@
       return true;
     }
 
-    async function requestPasswordReset(email, redirectTo) {
-      const cleanEmail = String(email || "").trim().toLowerCase();
-      if (!cleanEmail) throw new Error("Escribe el correo de tu cuenta.");
-      const options = {};
-      if (redirectTo) options.redirectTo = redirectTo;
-      const result = await supabase.auth.resetPasswordForEmail(cleanEmail, options);
-      if (result.error) return report(result.error);
-      return true;
-    }
-
     async function updatePassword(newPassword) {
       const password = String(newPassword || "");
-      if (password.length < 6) {
-        throw new Error("La contraseña debe tener al menos 6 caracteres.");
-      }
-      const result = await supabase.auth.updateUser({ password: password });
+      if (password.length < 8) throw new Error("La contraseña debe tener al menos 8 caracteres.");
+      const result = await supabase.auth.updateUser({ password });
       if (result.error) return report(result.error);
       return result.data;
     }
 
-    function getSession() {
-      return session;
-    }
-
-    function getSupabaseClient() {
-      return supabase;
-    }
-
+    function getSession() { return session; }
+    function getSupabaseClient() { return supabase; }
     function destroy() {
-      if (subscription && typeof subscription.unsubscribe === "function") {
-        subscription.unsubscribe();
-      }
+      if (subscription && typeof subscription.unsubscribe === "function") subscription.unsubscribe();
       subscription = null;
       initialized = false;
     }
 
     return Object.freeze({
-      init: init,
-      signIn: signIn,
-      signUp: signUp,
-      signOut: signOut,
-      requestPasswordReset: requestPasswordReset,
-      updatePassword: updatePassword,
-      getSession: getSession,
-      getSupabaseClient: getSupabaseClient,
-      destroy: destroy
+      init, signInPhone, signUpPhone, changePhone, signOut,
+      updatePassword, getSession, getSupabaseClient, destroy
     });
   }
 
-  root.YootushiiAuthAdapter = Object.freeze({
-    create: createYootushiiAuthAdapter
-  });
+  root.YootushiiAuthAdapter = Object.freeze({ create: createYootushiiAuthAdapter });
 })(typeof window !== "undefined" ? window : globalThis);

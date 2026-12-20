@@ -12,7 +12,7 @@ async function loadStories(){
  if(activeFeed==="contacts")q=q.eq("audience","contacts");if(activeFeed==="community")q=q.eq("audience","community");if(activeFeed==="mine")q=q.eq("author_id",user.id);
  const {data,error}=await q;if(error){$("emptyState").hidden=false;$("emptyState").querySelector("p").textContent="No se pudieron cargar las novedades. Comprueba tu conexión.";console.error(error);return;}
  statuses=data||[];const ids=[...new Set(statuses.map(s=>s.author_id))];profiles=new Map();views=new Map();
- if(ids.length){const {data:p}=await supabase.from("yootushii_profiles").select("user_id,full_name,avatar_path").in("user_id",ids);(p||[]).forEach(x=>profiles.set(x.user_id,x));}
+ if(ids.length){const {data:p}=await supabase.from("profiles").select("user_id,display_name,avatar_url").in("user_id",ids);(p||[]).forEach(x=>profiles.set(x.user_id,x));}
  const mine=statuses.filter(s=>s.author_id===user.id).map(s=>s.id);
  if(mine.length&&!invisible){const {data:v}=await supabase.from("yootushii_status_views").select("status_id,viewer_id").in("status_id",mine);(v||[]).forEach(x=>views.set(x.status_id,(views.get(x.status_id)||0)+1));}
  renderStories();
@@ -21,7 +21,7 @@ function renderStories(){
  const list=$("storyList");list.innerHTML="";
  if(!statuses.length){$("emptyState").hidden=false;$("storyOverlay").hidden=true;$("storyProgress").hidden=true;$("storyStage").querySelectorAll(".stage-media,.stage-shade,.text-canvas").forEach(n=>n.remove());currentStoryId=null;return;}
  $("emptyState").hidden=true;$("storyProgress").hidden=false;
- statuses.forEach((s,i)=>{const name=profiles.get(s.author_id)?.full_name||"Usuario";const b=document.createElement("button");b.className="story-chip";b.type="button";b.innerHTML='<span class="chip-ring"><span class="chip-inner"></span></span><small></small>';b.querySelector(".chip-inner").textContent=name.trim().slice(0,1).toUpperCase()||"Y";b.querySelector("small").textContent=name;b.addEventListener("click",()=>openStory(s.id));list.appendChild(b);});
+ statuses.forEach((s,i)=>{const name=profiles.get(s.author_id)?.display_name||"Usuario";const b=document.createElement("button");b.className="story-chip";b.type="button";b.innerHTML='<span class="chip-ring"><span class="chip-inner"></span></span><small></small>';b.querySelector(".chip-inner").textContent=name.trim().slice(0,1).toUpperCase()||"Y";b.querySelector("small").textContent=name;b.addEventListener("click",()=>openStory(s.id));list.appendChild(b);});
  if(!statuses.some(s=>s.id===currentStoryId))openStory(statuses[0].id);
 }
 async function signed(path,bucket=BUCKET){if(!path)return null;const {data,error}=await supabase.storage.from(bucket).createSignedUrl(path,300);if(error)throw error;return data?.signedUrl||null;}
@@ -97,10 +97,10 @@ async function showViews(id){
  if(error){list.textContent=error.message;return;}
  const rows=data||[],ids=[...new Set(rows.map(x=>x.viewer_id))];count.textContent=rows.length+" visualizaciones";
  if(!ids.length){list.textContent="Todavía nadie ha visto esta novedad.";return;}
- const {data:people,error:profileError}=await supabase.from("yootushii_profiles").select("user_id,full_name").in("user_id",ids);
+ const {data:people,error:profileError}=await supabase.from("profiles").select("user_id,display_name,avatar_url").in("user_id",ids);
  if(profileError){list.textContent="No se pudieron cargar los nombres de quienes vieron tu Estado.";return;}
- const names=new Map((people||[]).map(p=>[p.user_id,p.full_name||"Usuario Yootushii"]));list.innerHTML="";
- rows.forEach(row=>{const name=names.get(row.viewer_id)||"Usuario Yootushii",item=document.createElement("div");item.className="viewer-row";const avatar=document.createElement("div");avatar.className="viewer-avatar";avatar.textContent=name.trim().charAt(0).toUpperCase()||"Y";const info=document.createElement("div"),title=document.createElement("div"),time=document.createElement("div");title.className="viewer-name";title.textContent=name;time.className="viewer-time";time.textContent=row.viewed_at?new Date(row.viewed_at).toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"}):"Visualización registrada";info.append(title,time);item.append(avatar,info);list.append(item);});
+ const peopleById=new Map((people||[]).map(p=>[p.user_id,p]));list.innerHTML="";
+ rows.forEach(row=>{const person=peopleById.get(row.viewer_id),name=person?.display_name||"Usuario Yootushii",item=document.createElement("div");item.className="viewer-row";const avatar=document.createElement("div");avatar.className="viewer-avatar";const avatarUrl=person?.avatar_url;if(avatarUrl&&/^https:\/\//i.test(avatarUrl)){const photo=document.createElement("img");photo.src=avatarUrl;photo.alt="";photo.loading="lazy";photo.referrerPolicy="no-referrer";photo.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%";avatar.append(photo);}else avatar.textContent=name.trim().charAt(0).toUpperCase()||"Y";const info=document.createElement("div"),title=document.createElement("div"),time=document.createElement("div");title.className="viewer-name";title.textContent=name;time.className="viewer-time";time.textContent=row.viewed_at?new Date(row.viewed_at).toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"}):"Visualización registrada";info.append(title,time);item.append(avatar,info);list.append(item);});
 }
 async function setInvisible(value){const {error}=await supabase.from("yootushii_status_preferences").upsert({user_id:user.id,invisible_mode:value,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error){$("invisibleMode").checked=!value;$("privacyStatus").textContent=error.message;return;}invisible=value;await loadStories();$("privacyStatus").textContent=value?"Modo invisible activado. No se registran tus vistas y no puedes consultar las propias.":"Modo visible activado.";}
 async function start(){

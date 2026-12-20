@@ -59,7 +59,9 @@
         return subscription;
       }
       async function chatRemovePushSubscription() {
-        if (!("serviceWorker" in navigator) || !currentSession?.user || !supabaseClient) return;
+        if (!currentSession?.user || !supabaseClient) return;
+        await supabaseClient.from("yootushii_fcm_tokens").delete().eq("user_id", currentSession.user.id);
+        if (!("serviceWorker" in navigator)) return;
         const registration = await navigator.serviceWorker.getRegistration("./");
         const subscription = await registration?.pushManager?.getSubscription();
         if (!subscription) return;
@@ -68,6 +70,70 @@
         if (result.error) throw result.error;
         await subscription.unsubscribe();
       }
+      async function chatRegisterNativePush() {
+        const push = window.YootushiiNativePush;
+        if (!push || !window.Capacitor?.isNativePlatform?.()) return false;
+        const permissions = await push.checkPermissions();
+        let receive = permissions.receive;
+        if (receive !== "granted") {
+          const requested = await push.requestPermissions();
+          receive = requested.receive;
+        }
+        if (receive !== "granted") throw new Error("Android no concedió permiso para mostrar notificaciones.");
+        if (!window.yootushiiNativePushListenersReady) {
+          window.yootushiiNativePushListenersReady = true;
+          await push.addListener("registration", async tokenData => {
+            const token = tokenData?.value;
+            if (!token) return;
+            const saved = await supabaseClient.from("yootushii_fcm_tokens").upsert({
+              user_id: currentSession.user.id,
+              fcm_token: token,
+              platform: "android",
+              updated_at: new Date().toISOString()
+            }, { onConflict: "fcm_token" });
+            if (saved.error) {
+              window.yootushiiNativePushListenersReady = false;
+              chatUpdateNotificationStatus("Firebase obtuvo el token, pero no se pudo guardar: " + saved.error.message);
+              return;
+            }
+            chatUpdateNotificationStatus("Este Android quedó registrado para recibir notificaciones push.");
+          });
+          await push.addListener("registrationError", error => {
+            window.yootushiiNativePushListenersReady = false;
+            chatUpdateNotificationStatus("Firebase no pudo registrar este dispositivo: " + (error?.error || "error desconocido"));
+          });
+          await push.addListener("pushNotificationReceived", notification => {
+            const title = notification?.title || "YootushiiApp";
+            const body = notification?.body || "Tienes una notificación nueva.";
+            chatUpdateNotificationStatus(title + " · " + body);
+          });
+          await push.addListener("pushNotificationActionPerformed", action => {
+            const data = action?.notification?.data || {};
+            if (data.callId) {
+              window.YootushiiHandleIncomingPush?.(data.callId, "answer")
+                .catch(error => console.warn("No se pudo abrir la llamada push:", error));
+            } else if (data.url) {
+              window.location.href = data.url;
+            } else {
+              window.location.href = "./chat.html";
+            }
+          });
+        }
+        await push.register();
+        return true;
+      }
+      async function chatRequestNotifications() {
+        if (window.Capacitor?.isNativePlatform?.() && window.YootushiiNativePush) {
+          try {
+            chatUpdateNotificationStatus("Solicitando permiso de notificaciones de Android…");
+            const registered = await chatRegisterNativePush();
+            if (registered && chatEnableNotifications) chatEnableNotifications.textContent = "PUSH ACTIVADO";
+            return;
+          } catch (error) {
+            chatUpdateNotificationStatus("No se pudo activar Firebase en este Android: " + (error.message || "error desconocido"));
+            return;
+          }
+        }
       async function chatRequestNotifications() {
         if (!("Notification" in window)) {
           chatUpdateNotificationStatus(chatTranslate("chat_runtime.notifications_unsupported","Este navegador no admite notificaciones. Prueba con Chrome actualizado."));

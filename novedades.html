@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F4C81">
+<title>Novedades · YootushiiApp</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--terra:#D94E34;--sun:#F2A900;--blue:#0F4C81;--sand:#FAF3E3;--deep:#071b2d;--panel:#102d45;--line:#ffffff20}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% 0%,#D94E3420,transparent 38%),var(--deep);color:var(--sand);font-family:Nunito,"Trebuchet MS",Arial,sans-serif;padding-bottom:80px}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#0F4C81f2;border-bottom:2px solid #F2A90055;backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900}.brand img{width:36px;height:36px}.back{border:1px solid #F2A90077;border-radius:999px;background:#ffffff10;color:var(--sand);padding:10px 14px;text-decoration:none;font-weight:800}
+main{max-width:760px;margin:auto;padding:18px 14px 30px}.eyebrow{color:var(--sun);font-size:10px;font-weight:900;letter-spacing:2px}.heading{margin:8px 0 18px}.heading h1{font-size:30px;margin:6px 0}.heading p{color:#c6d4dc;font-size:13px;line-height:1.5;margin:0}
+.card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#12314b,#0b2235);padding:16px;margin:12px 0;box-shadow:0 12px 32px #0002}
+textarea,input,select{width:100%;border:1px solid #ffffff25;border-radius:12px;background:#071b2d;color:var(--sand);padding:12px;font:inherit}textarea{min-height:88px;resize:vertical}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.btn{border:1px solid #F2A90066;border-radius:12px;background:linear-gradient(120deg,#D94E34,#B83D2C);color:white;padding:12px 15px;font-weight:900;cursor:pointer}.btn.secondary{background:#ffffff0d;color:var(--sand)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.hint{font-size:11px;color:#b7c8d2;line-height:1.5}.status{font-size:12px;color:#F2A900;min-height:18px;margin:9px 0 0}
+.switch-row{display:flex;justify-content:space-between;align-items:center;gap:12px}.switch-row strong{display:block}.switch-row small{display:block;color:#bdcbd4;font-size:11px;margin-top:3px;line-height:1.4}
+.switch{width:48px;height:28px;flex:0 0 auto;appearance:none;border-radius:99px;background:#526574;position:relative;cursor:pointer}.switch:before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:white;transition:.2s}.switch:checked{background:#D94E34}.switch:checked:before{left:23px}
+.tabs{display:flex;gap:8px;margin:18px 0 10px}.tabs button{flex:1;border:1px solid #ffffff25;border-radius:999px;padding:10px;background:#ffffff08;color:#c5d4dc;font-weight:800}.tabs button.active{background:#F2A90020;color:#F2A900;border-color:#F2A90077}
+.story{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid #ffffff14}.story:last-child{border:0}.avatar{width:46px;height:46px;border-radius:50%;flex:0 0 46px;display:grid;place-items:center;background:linear-gradient(135deg,#D94E34,#F2A900);font-weight:900;color:white;border:2px solid #F2A900}.story-main{min-width:0;flex:1}.story-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.story-head strong{font-size:13px}.meta{font-size:10px;color:#aebfc9}.story-body{font-size:13px;line-height:1.5;margin:7px 0;overflow-wrap:anywhere}.story-media{width:100%;max-height:390px;object-fit:contain;background:#000;border-radius:12px;margin-top:8px}.story-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.story-actions button{border:1px solid #ffffff20;border-radius:999px;background:#ffffff0b;color:var(--sand);padding:7px 10px;font-size:11px}
+.empty{text-align:center;padding:24px 12px;color:#b9cbd5;font-size:13px;line-height:1.6}
+#storyViewer{position:fixed;inset:0;z-index:30;background:#020b12f5;display:none;align-items:center;justify-content:center;padding:16px}#storyViewer.open{display:flex}.viewer-card{width:min(100%,560px);max-height:92vh;overflow:auto;border:1px solid #F2A90066;border-radius:18px;background:#0b2438;padding:14px}.viewer-top{display:flex;justify-content:space-between;align-items:center}.viewer-close{border:0;background:#ffffff15;color:white;border-radius:50%;width:38px;height:38px;font-size:20px}.viewer-media{width:100%;max-height:65vh;object-fit:contain;background:#000;border-radius:12px;margin:12px 0}.bottom{position:fixed;bottom:0;left:0;right:0;z-index:15;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#071b2df5;border-top:1px solid #F2A90035}.bottom a{flex:1;max-width:240px;text-align:center;text-decoration:none;color:#c3d0d8;font-size:11px;padding:8px;border-radius:999px}.bottom a.active{color:#F2A900;background:#F2A90015}
+@media(min-width:761px){.bottom{left:50%;right:auto;transform:translateX(-50%);width:min(100%,760px);border-left:1px solid #F2A90025;border-right:1px solid #F2A90025;border-radius:18px 18px 0 0}}
+</style>
+</head>
+<body>
+<header><div class="brand"><img src="./logo.svg" alt=""><span>YootushiiApp</span></div><a class="back" href="./chat.html">‹ Chats</a></header>
+<main>
+  <div class="heading"><span class="eyebrow">YOOTUSHII · COMUNIDAD</span><h1 data-i18n="tabs.status">Novedades</h1><p>Comparte momentos con tus contactos o con toda la comunidad. Cada estado caduca a las 24 horas.</p></div>
+  <section class="card" aria-labelledby="privacyTitle">
+    <div class="switch-row"><div><strong id="privacyTitle">Modo invisible</strong><small>Si lo activas, no aparecerás en la lista de personas que vieron los estados. Tampoco podrás consultar quién vio los tuyos.</small></div><input id="invisibleMode" class="switch" type="checkbox" aria-label="Activar modo invisible"></div>
+    <p id="privacyStatus" class="status" role="status"></p>
+  </section>
+  <section class="card" aria-labelledby="composeTitle">
+    <span class="eyebrow">PUBLICAR</span><h2 id="composeTitle" style="font-size:19px;margin:7px 0 12px">Comparte una novedad</h2>
+    <textarea id="statusText" maxlength="1000" placeholder="¿Qué quieres compartir?"></textarea>
+    <div class="row" style="margin-top:10px">
+      <select id="statusAudience" aria-label="Quién puede ver este estado"><option value="contacts">Mis contactos</option><option value="community">Toda la comunidad</option></select>
+      <button id="chooseMedia" class="btn secondary" type="button">＋ Foto o video</button>
+    </div>
+    <input id="statusMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" hidden>
+    <p id="mediaInfo" class="hint">Fotos y videos de hasta 3 minutos. Tamaño máximo: 50 MB.</p>
+    <div class="row"><button id="publishStatus" class="btn" type="button">Publicar estado</button></div>
+    <p id="publishStatusMessage" class="status" role="status" aria-live="polite"></p>
+  </section>
+  <div class="tabs" role="tablist"><button id="contactsFeedTab" class="active" type="button" role="tab" aria-selected="true">Contactos</button><button id="communityFeedTab" type="button" role="tab" aria-selected="false">Comunidad</button><button id="myFeedTab" type="button" role="tab" aria-selected="false">Mis estados</button></div>
+  <section id="storiesFeed" class="card" aria-live="polite"><div class="empty">Cargando novedades…</div></section>
+</main>
+<div id="storyViewer" role="dialog" aria-modal="true" aria-label="Ver estado"><div class="viewer-card"><div class="viewer-top"><div><strong id="viewerAuthor"></strong><div id="viewerMeta" class="meta"></div></div><button id="viewerClose" class="viewer-close" type="button" aria-label="Cerrar">×</button></div><div id="viewerContent"></div><div id="viewerActions" class="story-actions"></div></div></div>
+<nav class="bottom" aria-label="Navegación"><a href="./chat.html">Chats</a><a href="./novedades.html" class="active">Novedades</a><a href="./chat.html#groupsScreen">Grupos</a></nav>
+<script src="./languageManager.js"></script>
+<script src="./legacy-extraction/yootushii-supabase-config.js"></script>
+<script type="module" src="./novedades.js"></script>
+</body>
+</html>

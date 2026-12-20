@@ -17,8 +17,8 @@ function setMode(mode){
  $("continueToChat").hidden=true;$("logout").hidden=true;
  $("phoneLogin").hidden=mode!=="phoneLogin";$("phoneSignup").hidden=mode!=="phoneSignup";
  ["login","signup","reset","update","otpVerify"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
- const titles={phoneLogin:"Entra a tu comunidad",phoneSignup:"Crea tu cuenta"};
- const intros={phoneLogin:"Usa tu número de celular y contraseña. No necesitas SMS ni correo electrónico.",phoneSignup:"Regístrate con tu número, nombre de usuario y contraseña. Tu número no será visible para otros."};
+ const titles={phoneLogin:tr("auth.modes.phoneLogin.title"),phoneSignup:tr("auth.modes.phoneSignup.title")};
+ const intros={phoneLogin:tr("auth.modes.phoneLogin.intro"),phoneSignup:tr("auth.modes.phoneSignup.intro")};
  $("title").textContent=titles[mode];$("intro").textContent=intros[mode];
  $("mode").hidden=false;$("forgot").hidden=true;
  $("mode").textContent=mode==="phoneSignup"?"Ya tengo una cuenta":"Crear cuenta";

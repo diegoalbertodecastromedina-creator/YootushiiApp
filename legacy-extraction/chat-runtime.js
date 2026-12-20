@@ -883,10 +883,24 @@
           if(action==="password"){window.location.href="auth.html";return;}
           if(action==="logout"){document.getElementById("exitChat")?.click();return;}
           if(action==="enable-notifications"){document.getElementById("chatEnableNotifications")?.click();return;}
+          if(action==="phone"){
+            const newPhone=window.prompt(chatTranslate("dialogs.phone_new_prompt","Escribe tu nuevo número con código de país (ejemplo: +573001234567)."));
+            if(!newPhone)return;
+            const currentPassword=window.prompt(chatTranslate("dialogs.phone_password_prompt","Por seguridad, escribe tu contraseña actual. No se enviará ningún SMS."));
+            if(!currentPassword)return;
+            (async()=>{
+              const result=await window.supabaseClient.functions.invoke("change-yootushii-phone",{body:{newPhone,currentPassword}});
+              if(result.error)throw result.error;
+              const refreshed=await window.supabaseClient.auth.refreshSession();
+              if(refreshed.error)throw refreshed.error;
+              window.currentSession=refreshed.data.session;
+              chatShowActionDialog(chatTranslate("dialogs.phone_title","Número actualizado"),chatTranslate("dialogs.phone_success","Tu nuevo número quedó asociado a la misma cuenta. Tus conversaciones, contactos y grupos se conservan."));
+            })().catch(error=>chatShowActionDialog(chatTranslate("dialogs.phone_title","No se pudo cambiar el número"),error?.message||chatTranslate("dialogs.phone_error","Comprueba el número y tu contraseña e inténtalo de nuevo.")));
+            return;
+          }
           const messages={
             blocked:[chatTranslate("dialogs.blocked_title","Contactos bloqueados"),chatTranslate("dialogs.blocked_message","La pantalla de bloqueo todavía no está conectada. No hemos cambiado ni creado permisos o tablas.")],
             temporary:[chatTranslate("dialogs.temporary_title","Mensajes temporales"),chatTranslate("dialogs.temporary_message","La configuración de duración automática aún no está conectada. Tus mensajes actuales no se modificarán.")],
-            phone:[chatTranslate("dialogs.phone_title","Cambiar número"),chatTranslate("dialogs.phone_message","El cambio seguro de número requiere un flujo de verificación y recuperación. Aún no está habilitado; no cambies tu número desde aquí.")],
             passkey:[chatTranslate("dialogs.passkey_title","Clave de acceso"),chatTranslate("dialogs.passkey_message","El inicio de sesión con clave de acceso todavía no está implementado.")],
             security:[chatTranslate("dialogs.security_title","Notificaciones de seguridad"),chatTranslate("dialogs.security_message","Los avisos de seguridad de cuenta todavía no están conectados.")],
             "updates-info":[chatTranslate("dialogs.updates_title","Actualizaciones YootushiiApp"),chatTranslate("dialogs.updates_message","Esta sección está preparada en el menú. El centro de novedades se conectará cuando la pantalla de actualizaciones esté implementada.")]

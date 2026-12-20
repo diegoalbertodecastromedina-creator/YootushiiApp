@@ -51,3 +51,11 @@ El sitio publicado incluye ahora una pantalla de acceso conectada al proyecto de
 ## Origen
 
 Hecho con identidad guajira desde Maicao, Colombia. 🌵☀️
+
+## Novedades · Estados de 24 horas
+
+La sección Novedades permite publicar texto, imágenes y videos de hasta 180 segundos, para contactos aceptados o para la comunidad. Los estados dejan de ser visibles al cumplir 24 horas. El modo invisible impide registrar las visualizaciones de quien lo activa y oculta la lista de vistas de sus propios estados como regla recíproca.
+
+Los archivos de estados se guardan en el bucket privado `yootushii-status-media`, con acceso limitado por RLS y audiencia del estado. El selector de contactos y la ubicación se solicitan únicamente cuando la persona toca las funciones correspondientes; el soporte de Contact Picker depende del navegador.
+
+La integración Android nativa (Capacitor), el borrado físico programado de archivos expirados y las pruebas de aceptación entre dispositivos siguen siendo tareas separadas antes de certificar el conjunto como terminado.

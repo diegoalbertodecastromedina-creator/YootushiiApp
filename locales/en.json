@@ -73,7 +73,7 @@
     "password": "Password",
     "password_hint": "Open secure account access",
     "phone": "Change phone number",
-    "phone_hint": "Secure number change: in preparation",
+    "phone_hint": "Change your number with your password; keep the same account",
     "passkey": "Passkey",
     "passkey_hint": "Passkey sign-in: not implemented yet",
     "security": "Security notifications",
@@ -117,7 +117,7 @@
     "email_label": "Email address",
     "password_label": "Password",
     "login_email": "SIGN IN WITH EMAIL",
-    "new_password": "Password (at least 6 characters)",
+    "new_password": "Password (at least 8 characters)",
     "create_account": "CREATE MY ACCOUNT",
     "account_email": "Account email",
     "send_link": "SEND LINK",
@@ -186,7 +186,9 @@
       "continue": "CONTINUE TO YOOTUSHII",
       "logout": "SIGN OUT",
       "device_open": "Your account is already active on this device."
-    }
+    },
+    "phone_password_note": "Private sign-in · no SMS",
+    "login_phone_password": "SIGN IN WITH MY PHONE"
   },
   "home": {
     "nav_community": "Community",
@@ -386,7 +388,11 @@
     "security_title": "Security notifications",
     "security_message": "Account security alerts are not connected yet.",
     "updates_title": "YootushiiApp updates",
-    "updates_message": "This section is ready in the menu. The updates center will be connected when its screen is implemented."
+    "updates_message": "This section is ready in the menu. The updates center will be connected when its screen is implemented.",
+    "phone_new_prompt": "Enter your new number with country code (example: +573001234567).",
+    "phone_password_prompt": "For security, enter your current password. No SMS will be sent.",
+    "phone_success": "Your new number is linked to the same account. Your chats, contacts, and groups are preserved.",
+    "phone_error": "Check the number and your password, then try again."
   },
   "composer": {
     "share_title": "Share on Yootushii",

@@ -38,7 +38,7 @@ Deno.serve(async(req:Request)=>{
    title="Nueva solicitud de contacto";body=(profile?.full_name||profile?.username||"Una persona")+" quiere agregarte a sus contactos.";
   }
   if(!recipientIds.length)return Response.json({sent:0,reason:"No recipients"},{headers:corsHeaders});
-  const publicKey="BP9lNT5KiHFAxPrBwmPV4VfeilvCtc9xUlxChJJpxC6pxuqLXseAVjio5mziyzUPbE1N-3fDBnss65vFctRkkvg";
+  const publicKey="BHpldu7zVYVeZTUGsh4Q3apTs35y6heHgmWGSfieY1xbWHuijJi01WVrUZDLIlYRBjQx9N83wl3szmlkzvYhadE";
   const privateKey=Deno.env.get("YOOTUSHII_VAPID_PRIVATE_KEY"),subject=Deno.env.get("YOOTUSHII_VAPID_SUBJECT");
   if(!privateKey||!subject)return Response.json({error:"Web Push VAPID secrets are not configured"},{status:503,headers:corsHeaders});
   const {data:subscriptions,error:subError}=await admin.from("yootushii_push_subscriptions").select("id,user_id,endpoint,p256dh,auth").in("user_id",recipientIds);

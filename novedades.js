@@ -186,12 +186,9 @@ async function publishStory() {
   setStatus("publishStatusMessage", "");
   const id = crypto.randomUUID();
   const mediaPath = file ? `${user.id}/${id}/${crypto.randomUUID()}` : null;
-  const createdAt = new Date();
-  const expiresAt = new Date(createdAt.getTime() + 24 * 60 * 60 * 1000);
   const row = {
     id, author_id: user.id, body: body || null, media_type: mediaType,
-    media_path: mediaPath, audience, duration_seconds: durationSeconds,
-    created_at: createdAt.toISOString(), expires_at: expiresAt.toISOString()
+    media_path: mediaPath, audience, duration_seconds: durationSeconds
   };
   try {
     const { error: insertError } = await supabase.from("yootushii_statuses").insert(row);

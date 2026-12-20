@@ -1,6 +1,7 @@
 import { cp, mkdir, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { execFileSync } from "node:child_process";
 
 const root = process.cwd();
 const out = join(root, "www");
@@ -13,4 +14,5 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
 for (const dir of ["assets", "legacy-extraction", "locales"]) {
   if (existsSync(join(root, dir))) await cp(join(root, dir), join(out, dir), { recursive: true });
 }
-console.log("Web assets copied to www/");
+execFileSync("npx", ["esbuild", "native-contacts-entry.js", "--bundle", "--format=iife", "--outfile=www/native-contacts.js"], { stdio: "inherit" });
+console.log("Web assets and native bridge copied to www/");

@@ -1,0 +1,28 @@
+{
+  "project_info": {
+    "project_number": "45172867940",
+    "project_id": "yootushiiapp",
+    "storage_bucket": "yootushiiapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:45172867940:android:22491650876cfccfe1b071",
+        "android_client_info": {
+          "package_name": "com.yootushii.app"
+        }
+      },
+      "api_key": [
+        {
+          "current_key": "AIzaSyBSFuMU-UdWrXK2ZJNiC3jsjtyJN213D6c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

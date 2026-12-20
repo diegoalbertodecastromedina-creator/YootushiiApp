@@ -24,5 +24,6 @@ jobs:
           node --check service-worker.js
           node --check legacy-extraction/chat-runtime.js
           node --check legacy-extraction/groups-ui.js
+          node --check legacy-extraction/groups-runtime.js
       - name: Chat shell contract tests
-        run: node --test tests/yootushii-chat-shell.test.cjs tests/yootushii-commands-calls.test.cjs tests/yootushii-novedades.test.cjs
+        run: node --test tests/yootushii-chat-shell.test.cjs tests/yootushii-commands-calls.test.cjs tests/yootushii-novedades.test.cjs tests/yootushii-groups-runtime.test.cjs

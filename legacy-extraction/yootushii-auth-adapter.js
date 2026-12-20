@@ -105,10 +105,10 @@
         body: { newPhone, currentPassword: String(currentPassword) }
       });
       if (result.error) return report(result.error);
-      if (result.data && result.data.user) {
-        session = Object.assign({}, session, { user: result.data.user });
-        onSessionChange(session, "USER_UPDATED");
-      }
+      const refreshed = await supabase.auth.refreshSession();
+      if (refreshed.error) return report(refreshed.error);
+      session = refreshed.data ? refreshed.data.session : session;
+      onSessionChange(session, "USER_UPDATED");
       return result.data;
     }
 

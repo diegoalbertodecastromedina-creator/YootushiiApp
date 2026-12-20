@@ -1,0 +1,61 @@
+name: Build YootushiiApp Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "package.json"
+      - "capacitor.config.json"
+      - "scripts/**"
+      - "native/android/**"
+      - "legacy-extraction/groups-runtime.js"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+      - name: Prepare web app
+        run: npm run build:web
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Add Yootushii native contacts integration
+        run: |
+          mkdir -p android/app/src/main/java/com/yootushii/app
+          cp native/android/app/src/main/java/com/yootushii/app/*.java android/app/src/main/java/com/yootushii/app/
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          permission = '    <uses-permission android:name="android.permission.READ_CONTACTS" />\\n'
+          if "android.permission.READ_CONTACTS" not in s:
+              s = s.replace("<application", permission + "    <application", 1)
+          p.write_text(s)
+          PY
+      - name: Sync Capacitor
+        run: npx cap sync android
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: YootushiiApp-Android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

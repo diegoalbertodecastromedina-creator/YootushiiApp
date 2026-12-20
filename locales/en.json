@@ -145,12 +145,12 @@
         "intro": "Set a new password to recover access."
       },
       "phoneLogin": {
-        "title": "Enter your community",
-        "intro": "Enter your phone number with country code. We will send a one-time code."
+        "title": "Sign in to your community",
+        "intro": "Use your phone number and password. No SMS or email is needed."
       },
       "phoneSignup": {
-        "title": "Join YootushiiApp",
-        "intro": "Enter your name, username and phone. Confirm the number with an SMS code."
+        "title": "Create your account",
+        "intro": "Register with your phone number, username, and password. Your number will not be visible to other people."
       },
       "otpVerify": {
         "title": "Verify your phone",

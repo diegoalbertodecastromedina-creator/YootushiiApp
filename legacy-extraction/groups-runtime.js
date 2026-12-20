@@ -41,7 +41,11 @@
     }
     data.forEach(person=>renderAcceptedContact(person,target));
   }
-  function normalizePhoneDigits(value) {\n    const digits=String(value||"").replace(/\\D/g,"");\n    return digits.length===10?"57"+digits:digits;\n  }\n  async function pickPhonebookContacts() {
+  function normalizePhoneDigits(value) {
+    const digits=String(value||"").replace(/\D/g,"");
+    return digits.length===10?"57"+digits:digits;
+  }
+  async function pickPhonebookContacts() {
     if(!("contacts" in navigator)||typeof navigator.contacts?.select!=="function") {
       phonebookStatus("Tu navegador no ofrece el selector de agenda. En esta versión web solo podemos acceder a los contactos que elijas mediante el selector compatible de Android Chrome. Para permiso completo y sincronización de agenda hace falta la versión Android nativa.",true);
       return;

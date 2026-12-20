@@ -90,7 +90,7 @@ jobs:
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
           import re
-          s, n1 = re.subn(r'<application\\b([^>]*)>', lambda m: '<application' + re.sub(r'\\s+android:(?:icon|roundIcon)="[^"]*"', '', m.group(1)) + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">', s, count=1)
+          s, n1 = re.subn(r'<application\b([^>]*)>', lambda m: '<application' + re.sub(r'\s+android:(?:icon|roundIcon)="[^"]*"', '', m.group(1)) + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">', s, count=1)
           if n1 != 1:
               raise SystemExit("No se pudo fijar el icono de la aplicación en AndroidManifest.xml")
           p.write_text(s)

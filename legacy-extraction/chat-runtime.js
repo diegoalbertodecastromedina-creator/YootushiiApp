@@ -418,9 +418,9 @@
       }
       async function vanlucGetPeerProfile(userId){
         try{
-          const result=await supabaseClient.from("profiles").select("display_name,avatar_url").eq("user_id",userId).maybeSingle();
+          const result=await supabaseClient.from("yootushii_profiles").select("full_name,avatar_path").eq("user_id",userId).maybeSingle();
           if(result.error)throw result.error;
-          return result.data||{};
+          return {display_name:result.data?.full_name||"Miembro Yootushii",avatar_url:"",avatar_path:result.data?.avatar_path||""};
         }catch(error){console.warn("No se pudo cargar el perfil del contacto:",error);return {};}
       }
       function vanlucCallShow(name,mode,status,incoming,avatarUrl){
@@ -1037,25 +1037,9 @@
           return;
         }
         chatContactsList.replaceChildren();
-        // Cargar las fotografías reales de los contactos desde profiles.
-        let contactPhotos = {};
-        try {
-          const contactIds = result.data ? result.data.map(person => person.contact_user_id).filter(Boolean) : [];
-          if (contactIds.length) {
-            const photoResult = await supabaseClient.from("profiles")
-              .select("user_id,avatar_url")
-              .in("user_id", contactIds);
-            if (!photoResult.error) {
-              (photoResult.data || []).forEach(profile => {
-                if (profile.avatar_url) contactPhotos[profile.user_id] = profile.avatar_url;
-              });
-            } else {
-              console.warn("No se pudieron cargar las fotos de contactos:", photoResult.error.message);
-            }
-          }
-        } catch (photoError) {
-          console.warn("Error al consultar fotos de contactos:", photoError);
-        }
+        // Yootushii usa yootushii_profiles; las fotos se mostrarán cuando exista
+        // un bucket de avatares propio y sus políticas de acceso estén configuradas.
+        const contactPhotos = {};
         if (!result.data || !result.data.length) {
           const empty = document.createElement("p");
           empty.className = "chat-empty";

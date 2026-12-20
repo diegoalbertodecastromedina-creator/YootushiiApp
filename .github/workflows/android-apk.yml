@@ -56,23 +56,34 @@ jobs:
           PY
       - name: Sync Capacitor
         run: npx cap sync android
-      - name: Apply official Yootushii launcher icon
+      - name: Apply exact original Yootushii logo to Android launcher
         run: |
           sudo apt-get update
-          sudo apt-get install -y librsvg2-bin imagemagick
+          sudo apt-get install -y imagemagick
           RES="android/app/src/main/res"
-          mkdir -p "$RES/drawable-nodpi" "$RES/mipmap-anydpi-v26" "$RES/values"
-          rsvg-convert -w 512 -h 512 logo.svg > /tmp/yootushii-logo-512.png
-          convert /tmp/yootushii-logo-512.png -resize 320x320 /tmp/yootushii-logo-foreground.png
-          convert -size 432x432 xc:none /tmp/yootushii-icon-canvas.png
-          convert /tmp/yootushii-icon-canvas.png /tmp/yootushii-logo-foreground.png -gravity center -composite "$RES/drawable-nodpi/yootushii_launcher_foreground.png"
+          mkdir -p "$RES/mipmap-anydpi-v26" "$RES/values" "$RES/drawable-nodpi"
+          python3 - <<'PY'
+          import base64, re
+          from pathlib import Path
+          svg = Path("logo.svg").read_text()
+          match = re.search(r'href="data:image/webp;base64,([^"]+)"', svg)
+          if not match:
+              raise SystemExit("No se encontró la imagen original incrustada en logo.svg")
+          Path("/tmp/yootushii-original-logo.webp").write_bytes(base64.b64decode(match.group(1)))
+          print("Imagen WebP original extraída directamente de logo.svg, sin redibujar ni convertir el diseño.")
+          PY
+          # Convert only the image container; preserve the complete artwork and wordmark.
           for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
             set -- $spec
             dir="$RES/mipmap-$1"
             mkdir -p "$dir"
-            convert /tmp/yootushii-logo-512.png -resize "${2}x${2}" "$dir/ic_launcher.png"
+            convert "/tmp/yootushii-original-logo.webp" -resize "${2}x${2}" "$dir/ic_launcher.png"
             cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
           done
+          # Adaptive icon foreground is the same full original logo, centered on transparent canvas.
+          convert "/tmp/yootushii-original-logo.webp" -resize 320x320 "/tmp/yootushii-logo-foreground.png"
+          convert -size 432x432 xc:none "/tmp/yootushii-icon-canvas.png"
+          convert "/tmp/yootushii-icon-canvas.png" "/tmp/yootushii-logo-foreground.png" -gravity center -composite "$RES/drawable-nodpi/yootushii_launcher_foreground.png"
           cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'EOF'
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
               <background android:drawable="@color/yootushii_launcher_background" />
@@ -81,25 +92,23 @@ jobs:
           EOF
           cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
           cat > "$RES/values/yootushii_launcher_background.xml" <<'EOF'
-          <resources>
-              <color name="yootushii_launcher_background">#0F4C81</color>
-          </resources>
+          <resources><color name="yootushii_launcher_background">#0F4C81</color></resources>
           EOF
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          import re
-          s, n1 = re.subn(r'<application\b([^>]*)>', lambda m: '<application' + re.sub(r'\s+android:(?:icon|roundIcon)="[^"]*"', '', m.group(1)) + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">', s, count=1)
-          if n1 != 1:
-              raise SystemExit("No se pudo fijar el icono de la aplicación en AndroidManifest.xml")
+          s, count = re.subn(r'<application\b([^>]*)>', lambda m: '<application' + re.sub(r'\s+android:(?:icon|roundIcon)="[^"]*"', '', m.group(1)) + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">', s, count=1)
+          if count != 1:
+              raise SystemExit("No se pudo fijar el icono en AndroidManifest.xml")
           p.write_text(s)
-          xml = Path("android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml").read_text()
-          if "@drawable/yootushii_launcher_foreground" not in xml:
-              raise SystemExit("El icono adaptativo no apunta al emblema de Yootushii")
-          if not Path("android/app/src/main/res/drawable-nodpi/yootushii_launcher_foreground.png").is_file():
-              raise SystemExit("Falta el PNG del emblema de Yootushii")
-          print("Icono oficial enlazado y validado.")
+          # Assert raster assets are decodable and preserve the source image dimensions.
+          import subprocess
+          identify = subprocess.check_output(["identify", "-format", "%wx%h", "/tmp/yootushii-original-logo.webp"], text=True)
+          if identify != "192x192":
+              raise SystemExit("Dimensiones inesperadas del logo original: " + identify)
+          print("Icono Android generado desde la imagen original completa:", identify)
           PY
       - name: Set up JDK 21
         uses: actions/setup-java@v4

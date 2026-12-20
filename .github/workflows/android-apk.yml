@@ -64,6 +64,26 @@ jobs:
         run: npm run build:web
       - name: Generate Android project
         run: npx cap add android
+      - name: Configure Firebase Android and Google Services
+        run: |
+          cp google-services.json android/app/google-services.json
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path('android/build.gradle')
+          s = root.read_text()
+          marker = "dependencies {"
+          if "com.google.gms:google-services" not in s:
+              if marker not in s:
+                  raise SystemExit('No se encontró dependencies en android/build.gradle')
+              s = s.replace(marker, marker + "\n        classpath 'com.google.gms:google-services:4.4.2'", 1)
+          root.write_text(s)
+          app = Path('android/app/build.gradle')
+          a = app.read_text()
+          if "com.google.gms.google-services" not in a:
+              a += "\napply plugin: 'com.google.gms.google-services'\n"
+          app.write_text(a)
+          print('Firebase Google Services configurado para Android.')
+          PY
       - name: Add Yootushii native contacts integration
         run: |
           mkdir -p android/app/src/main/java/com/yootushii/app

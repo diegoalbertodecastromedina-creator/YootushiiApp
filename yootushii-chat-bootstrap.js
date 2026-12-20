@@ -58,6 +58,7 @@ async function start() {
   sessionLabel.textContent = "Sesión autenticada";
   await loadClassicScript("legacy-extraction/chat-runtime.js");
   await loadClassicScript("legacy-extraction/groups-ui.js");
+  await loadClassicScript("yootushii-device-access.js");
 
   // Deliver push events to the authenticated call runtime; fetch the persisted offer
   // when the user opens a call notification, because Realtime may have been offline.

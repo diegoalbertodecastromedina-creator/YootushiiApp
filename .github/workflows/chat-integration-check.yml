@@ -1,7 +1,7 @@
 name: Check Yootushii chat integration branch
 on:
   push:
-    branches: ["feature/yootushii-real-chat-shell", "feature/groups-screen-ui"]
+    branches: ["feature/yootushii-real-chat-shell", "feature/groups-screen-ui", "feature/yootushii-novedades-device-permissions"]
   pull_request:
     branches: ["main"]
 permissions:
@@ -19,8 +19,10 @@ jobs:
           node --check languageManager.js
           node --check yootushii-chat-bootstrap.js
           node --check ayatawaa.js
+          node --check novedades.js
+          node --check yootushii-device-access.js
           node --check service-worker.js
           node --check legacy-extraction/chat-runtime.js
           node --check legacy-extraction/groups-ui.js
       - name: Chat shell contract tests
-        run: node --test tests/yootushii-chat-shell.test.cjs tests/yootushii-commands-calls.test.cjs
+        run: node --test tests/yootushii-chat-shell.test.cjs tests/yootushii-commands-calls.test.cjs tests/yootushii-novedades.test.cjs

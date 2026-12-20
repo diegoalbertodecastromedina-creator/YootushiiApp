@@ -213,7 +213,9 @@ test("groups screen is isolated from direct conversations and starts safely disa
   assert.match(groups[0], /hidden/);
   assert.match(groups[0], /id="groupsTitle"/);
   assert.match(groups[0], /Crear grupo<\/button>/);
-  assert.match(groups[0], /disabled/);
+  assert.match(groups[0], /id="groupsCreateButton"/);
+  assert.ok(html.includes("id=\"groupsCreateForm\""));
+  assert.ok(html.includes("id=\"groupsInvitationsList\""));
   assert.ok(html.includes('id="groupsTabButton"'));
   assert.ok(html.includes('aria-controls="groupsScreen"'));
   assert.ok(html.includes('id="chatTabButton"'));

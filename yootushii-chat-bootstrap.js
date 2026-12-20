@@ -58,6 +58,8 @@ async function start() {
   sessionLabel.textContent = "Sesión autenticada";
   await loadClassicScript("legacy-extraction/chat-runtime.js");
   await loadClassicScript("legacy-extraction/groups-ui.js");
+  await loadClassicScript("legacy-extraction/groups-runtime.js");
+  window.YootushiiGroupsRuntime?.init();
   await loadClassicScript("yootushii-device-access.js");
 
   // Deliver push events to the authenticated call runtime; fetch the persisted offer

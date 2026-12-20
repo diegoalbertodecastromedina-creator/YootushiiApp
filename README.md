@@ -59,3 +59,8 @@ La sección Novedades permite publicar texto, imágenes y videos de hasta 180 se
 Los archivos de estados se guardan en el bucket privado `yootushii-status-media`, con acceso limitado por RLS y audiencia del estado. El selector de contactos y la ubicación se solicitan únicamente cuando la persona toca las funciones correspondientes; el soporte de Contact Picker depende del navegador.
 
 La integración Android nativa (Capacitor), el borrado físico programado de archivos expirados y las pruebas de aceptación entre dispositivos siguen siendo tareas separadas antes de certificar el conjunto como terminado.
+
+
+## Grupos en YootushiiApp
+
+La Sala de grupos usa invitaciones individuales a contactos aceptados. La conversación grupal se materializa al recibir la primera aceptación; cada persona invitada decide si entra. Los mensajes se guardan en `vanluc_messages` y el acceso se limita a miembros mediante RLS. Las llamadas grupales y videollamadas requieren una fase separada de infraestructura multiusuario (SFU/TURN) y pruebas en varios dispositivos.

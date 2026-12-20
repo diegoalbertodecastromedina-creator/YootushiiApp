@@ -1,5 +1,5 @@
--- Soundtrack support for Yootushii 24-hour status publications.
--- VANLUC catalog playback is reserved for a later integration when playable tracks exist.
+-- Add soundtrack support to Yootushii 24-hour status publications.
+-- A separate private bucket preserves the existing image/video MIME allowlist.
 alter table public.yootushii_statuses
   add column if not exists audio_path text,
   add column if not exists audio_url text,
@@ -21,18 +21,34 @@ alter table public.yootushii_statuses
     (audio_path is null or audio_url is null)
     and (audio_url is null or audio_url ~ '^https://')
   );
-update storage.buckets set allowed_mime_types=array[
- 'image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime',
- 'audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/wav','audio/webm','audio/x-m4a','audio/flac'
-]::text[] where id='yootushii-status-media';
-drop policy if exists "Yootushii status media read when status is visible" on storage.objects;
-create policy "Yootushii status media read when status is visible"
+
+insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
+values ('yootushii-status-audio','yootushii-status-audio',false,20971520,
+ array['audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/wav','audio/webm','audio/x-m4a','audio/flac']::text[])
+on conflict (id) do nothing;
+
+create policy "Yootushii status audio upload by owner"
+on storage.objects for insert to authenticated with check (
+ bucket_id='yootushii-status-audio'
+ and (storage.foldername(name))[1]=(select auth.uid())::text
+ and exists(select 1 from public.yootushii_statuses s
+  where s.id::text=(storage.foldername(name))[2] and s.author_id=(select auth.uid())
+  and s.audio_path=name)
+);
+
+create policy "Yootushii status audio read when status is visible"
 on storage.objects for select to authenticated using (
- bucket_id='yootushii-status-media' and exists (
-  select 1 from public.yootushii_statuses s
-  where (s.media_path=name or s.audio_path=name) and s.expires_at>now()
+ bucket_id='yootushii-status-audio'
+ and exists(select 1 from public.yootushii_statuses s
+  where s.audio_path=name and s.expires_at>now()
   and (s.author_id=(select auth.uid()) or s.audience='community'
    or (s.audience='contacts' and exists(select 1 from public.vanluc_contacts c
-     where c.user_id=(select auth.uid()) and c.contact_user_id=s.author_id)))
+    where c.user_id=(select auth.uid()) and c.contact_user_id=s.author_id)))
  )
+);
+
+create policy "Yootushii status audio delete by owner"
+on storage.objects for delete to authenticated using (
+ bucket_id='yootushii-status-audio'
+ and (storage.foldername(name))[1]=(select auth.uid())::text
 );

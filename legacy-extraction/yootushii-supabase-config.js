@@ -1,12 +1,11 @@
 /* YootushiiApp public Supabase client configuration.
- * This file contains only the project's public publishable key.
- * Never place service_role or secret keys in browser code.
- * Kept isolated until Auth redirect URLs and the real login flow are verified.
+ * This is the dedicated YootushiiApp project, separate from VANLUC.
+ * Only the publishable key belongs in browser code.
  */
 (function (root) {
   "use strict";
   root.YootushiiSupabaseConfig = Object.freeze({
-    url: "https://reeoyzhrhhhbmwmncpwh.supabase.co",
-    publishableKey: "sb_publishable_oOQcpOIjZnO3Mupdtb1Bbw_Abj1voAe"
+    url: "https://xqutaplnbgcdhakvmtzo.supabase.co",
+    publishableKey: "sb_publishable_zzCXnZ51PzhqFoSa3_ay-w_nMrTGaoP"
   });
 })(typeof window !== "undefined" ? window : globalThis);

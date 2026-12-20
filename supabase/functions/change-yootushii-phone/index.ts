@@ -16,8 +16,8 @@ function json(status: number, body: Record<string, unknown>) {
 }
 
 function normalizePhone(value: unknown): string | null {
-  const phone = String(value || "").trim().replace(/[\\s().-]/g, "");
-  return /^\\+[1-9]\\d{7,14}$/.test(phone) ? phone : null;
+  const phone = String(value || "").trim().replace(/[\s().-]/g, "");
+  return /^\+[1-9]\d{7,14}$/.test(phone) ? phone : null;
 }
 
 Deno.serve(async (request: Request) => {
@@ -27,7 +27,7 @@ Deno.serve(async (request: Request) => {
   const origin = request.headers.get("origin");
   if (origin && origin !== allowedOrigin) return json(403, { error: "Origen no autorizado." });
 
-  const match = (request.headers.get("authorization") || "").match(/^Bearer\\s+(.+)$/i);
+  const match = (request.headers.get("authorization") || "").match(/^Bearer\s+(.+)$/i);
   if (!match) return json(401, { error: "Inicia sesión para cambiar tu número." });
   const accessToken = match[1];
 

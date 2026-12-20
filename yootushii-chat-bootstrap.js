@@ -58,6 +58,7 @@ async function start() {
   sessionLabel.textContent = "Sesión autenticada";
   await loadClassicScript("legacy-extraction/chat-runtime.js");
   await loadClassicScript("legacy-extraction/groups-ui.js");
+  if (window.Capacitor?.isNativePlatform?.()) await loadClassicScript("native-contacts.js");
   await loadClassicScript("legacy-extraction/groups-runtime.js");
   window.YootushiiGroupsRuntime?.init();
   await loadClassicScript("yootushii-device-access.js");

@@ -15,4 +15,5 @@ for (const dir of ["assets", "legacy-extraction", "locales"]) {
   if (existsSync(join(root, dir))) await cp(join(root, dir), join(out, dir), { recursive: true });
 }
 execFileSync("npx", ["esbuild", "native-contacts-entry.js", "--bundle", "--format=iife", "--outfile=www/native-contacts.js"], { stdio: "inherit" });
+execFileSync("npx", ["esbuild", "native-push-entry.js", "--bundle", "--format=iife", "--outfile=www/native-push.js"], { stdio: "inherit" });
 console.log("Web assets and native bridge copied to www/");

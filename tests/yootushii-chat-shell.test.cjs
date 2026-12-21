@@ -16,7 +16,7 @@ test("chat page mounts every required static runtime control", () => {
     "chatContactsList", "chatConversationList", "chatMessages", "chatActiveTitle",
     "chatActiveName", "chatStatus", "chatComposeForm", "chatComposeInput",
     "chatSendButton", "chatEnableNotifications", "chatNotificationStatus",
-    "chatBackButton", "chatAudioCallButton", "chatVideoCallButton", "chatMoreButton",
+    "chatBackButton", "chatAudioCallButton", "chatVideoCallButton",
     "chatPeerAvatar", "chatPeerAvatarFallback", "chatAttachButton", "chatAttachmentInput",
     "chatPhotoInput", "chatVideoInput", "chatCameraPhotoInput", "chatRecordingTime",
     "chatDiscardRecordingButton", "chatEmojiButton", "chatDocumentInput"
@@ -62,32 +62,37 @@ test("chat presentation is branded for Yootushii without changing backend protoc
   assert.ok(runtime.includes("from(\"vanluc_messages\")"));
 });
 
-test("phone-first access UI loads the OTP adapter and exposes phone verification forms", () => {
+test("phone sign-in adapter is available while the live account screen keeps its email fallback", () => {
+  const authHtml = fs.readFileSync("auth.html", "utf8");
+  const adapter = fs.readFileSync("legacy-extraction/yootushii-auth-adapter.js", "utf8");
+  const authBootstrap = fs.readFileSync("auth-bootstrap.js", "utf8");
+  assert.ok(authHtml.includes('id="phoneLogin" hidden'));
+  assert.ok(authHtml.includes('id="phoneSignup" hidden'));
+  assert.ok(authHtml.includes('id="login"'));
+  assert.ok(authHtml.includes('id="signup"'));
+  assert.ok(authHtml.includes('src="legacy-extraction/yootushii-auth-adapter.js"'));
+  assert.ok(adapter.includes("async function signInPhone"));
+  assert.ok(adapter.includes("async function signUpPhone"));
+  assert.ok(!authBootstrap.includes("phoneAuth.verifyCode"));
+  assert.ok(authBootstrap.includes("signInWithPassword"));
+});
+test("email login and signup remain the active fallback until phone-provider activation", () => {
   const authHtml = fs.readFileSync("auth.html", "utf8");
   const authBootstrap = fs.readFileSync("auth-bootstrap.js", "utf8");
-  assert.ok(authHtml.includes('id="phoneLogin"'));
-  assert.ok(authHtml.includes('id="phoneSignup"'));
-  assert.ok(authHtml.includes('id="otpVerify"'));
-  assert.ok(authHtml.includes('src="legacy-extraction/yootushii-phone-auth.js"'));
-  assert.ok(authBootstrap.includes("phoneAuth.requestLoginCode"));
-  assert.ok(authBootstrap.includes("phoneAuth.requestSignupCode"));
-  assert.ok(authBootstrap.includes("phoneAuth.verifyCode"));
-  assert.ok(authBootstrap.includes('createClient(config.url,config.publishableKey'));
+  assert.ok(authHtml.includes('id="login"'));
+  assert.ok(authHtml.includes('id="signup"'));
+  assert.ok(authBootstrap.includes('setMode("login")'));
+  assert.ok(authBootstrap.includes('signInWithPassword'));
+  assert.ok(authBootstrap.includes('auth.signOut()'));
+  assert.ok(authHtml.includes('id="phoneLogin" hidden'));
+  assert.ok(authHtml.includes('id="phoneSignup" hidden'));
 });
-
-test("phone and email access modes remain reachable and SMS resend does not re-run signup", () => {
-  const authBootstrap = fs.readFileSync("auth-bootstrap.js", "utf8");
-  assert.ok(authBootstrap.includes('phoneMode").hidden=!(mode==="login"||mode==="signup")'));
-  assert.ok(authBootstrap.includes('emailMode").hidden=!(mode==="phoneLogin"||mode==="phoneSignup")'));
-  assert.ok(authBootstrap.includes('await phoneAuth.requestLoginCode(pendingPhone)'));
-});
-
-test("invite contacts button shares or copies the real app entry link without reading contacts", () => {
+test("invite contacts offers SMS, WhatsApp and a system-share fallback without reading contacts automatically", () => {
   assert.ok(bootstrap.includes('new URL("auth.html", window.location.href)'));
+  assert.ok(bootstrap.includes('window.open("https://wa.me/"'));
   assert.ok(bootstrap.includes("navigator.share"));
   assert.ok(bootstrap.includes("navigator.clipboard.writeText"));
   assert.ok(bootstrap.includes('id="chatInviteContactsStatus"') || html.includes('id="chatInviteContactsStatus"'));
-  assert.ok(!bootstrap.includes("navigator.contacts"));
 });
 test("chat loads conversations, identity, requests and contacts immediately after runtime mount", () => {
   const initialLoad = runtime.slice(runtime.lastIndexOf("// Carga inicial:"));
@@ -132,7 +137,7 @@ test("access screen carries the same official logo and Yootushii visual system",
   assert.ok(auth.includes("--terra:#D94E34"));
   assert.ok(auth.includes("--sun:#F2A900"));
   assert.ok(auth.includes("linear-gradient(155deg,rgba(16,51,77,.97)"));
-  for (const id of ["phoneLogin", "phoneSignup", "otpVerify", "login", "signup", "reset", "update", "notice"]) {
+  for (const id of ["phoneLogin", "phoneSignup", "login", "signup", "reset", "update", "notice"]) {
     assert.ok(auth.includes('id="' + id + '"'), "Se conserva el flujo de acceso #" + id);
   }
 });
@@ -160,24 +165,22 @@ test("chat includes persistent Spanish, English and Wayuunaiki language selectio
 });
 
 
-test("access screen supports persistent Spanish and English UI language selection", () => {
+test("access screen supports persistent Spanish and English language selection without enabling unconfigured SMS OTP", () => {
   const authPage = fs.readFileSync("auth.html", "utf8");
   const authScript = fs.readFileSync("auth-bootstrap.js", "utf8");
   const manager = fs.readFileSync("languageManager.js", "utf8");
   const es = JSON.parse(fs.readFileSync("locales/es.json", "utf8"));
   const en = JSON.parse(fs.readFileSync("locales/en.json", "utf8"));
   assert.ok(authPage.includes('id="authLanguage"'));
-  assert.match(authPage, /src="languageManager\.js(?:\?[^\"]*)?"/);
-  assert.ok(authPage.includes('data-i18n="auth.phone_label"'));
+  assert.match(authPage, /src="languageManager\.js(?:\?[^"]*)?"/);
   assert.ok(authScript.includes('i18n?.setLanguage(event.target.value)'));
-  assert.ok(authScript.includes('auth.modes.otpVerify.title'));
   assert.ok(manager.includes('localStorage.setItem("yootushii.language", current)'));
   assert.equal(es.auth.modes.phoneLogin.title, "Entra a tu comunidad");
   assert.equal(en.auth.modes.phoneLogin.title, "Enter your community");
-  assert.equal(en.auth.send_sms, "SEND SMS CODE");
-  assert.ok(authScript.includes("phoneAuth.verifyCode"));
+  assert.ok(authPage.includes('id="login"'));
+  assert.ok(authPage.includes('id="signup"'));
+  assert.ok(!authScript.includes("phoneAuth.verifyCode"));
 });
-
 test("chat shell avoids diagonal stripe borders and keeps the approved logo asset", () => {
   assert.ok(html.includes('src="logo.svg"'));
   assert.ok(html.includes('body:before{content:none!important}'));

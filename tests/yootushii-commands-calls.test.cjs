@@ -247,3 +247,10 @@ test("La compilación web y APK incluye el catálogo de expresiones del dicciona
   assert.equal(dictionary.total, dictionary.expresiones.length);
   assert.equal(dictionary.expresiones.length, 46);
 });
+
+test("El cargador del diccionario admite ampliar el catálogo sin cambiar el código", () => {
+  const html = fs.readFileSync("diccionario.html", "utf8");
+  assert.ok(html.includes("data.expresiones.length===0"));
+  assert.ok(html.includes("data.total!==data.expresiones.length"));
+  assert.ok(!html.includes("data.expresiones.length!==46"));
+});

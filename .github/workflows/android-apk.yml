@@ -94,7 +94,9 @@ jobs:
           s = p.read_text()
           permissions = [
               '    <uses-permission android:name="android.permission.READ_CONTACTS" />',
-              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />'
+              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '    <uses-permission android:name="android.permission.CAMERA" />',
+              '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'
           ]
           for permission in permissions:
               name = permission.split('"')[1]

@@ -222,3 +222,20 @@ test("Yootushii includes selectable tone libraries and device audio import", () 
   assert.ok(runtime.includes('yooPlayTone("message",false)'));
   assert.ok(runtime.includes('yooPlayTone("notification",false)'));
 });
+
+test("La base de datos permite todos los estados que emite el runtime de llamadas", () => {
+  const migration = fs.readFileSync("supabase/migrations/20261221103000_fix_yootushii_call_signal_types.sql", "utf8");
+  for (const signal of ["offer", "answer", "ice", "reject", "busy", "hangup"]) {
+    assert.ok(migration.includes("'" + signal + "'"), "Falta permitir la señal " + signal);
+  }
+  assert.ok(migration.includes("drop constraint if exists vanluc_call_signals_signal_type_check"));
+  assert.ok(migration.includes("add constraint vanluc_call_signals_signal_type_check"));
+});
+
+test("La cabecera usa iconografía compacta con paleta Yootushii", () => {
+  const html = fs.readFileSync("chat.html", "utf8");
+  assert.ok(html.includes("yoo-camera-top-button"));
+  assert.ok(html.includes("yoo-mochila-button"));
+  assert.ok(html.includes(".yoo-top-actions .yoo-icon-button"));
+  assert.ok(html.includes("linear-gradient(145deg,rgba(242,169,0,.18),rgba(217,78,52,.2))"));
+});

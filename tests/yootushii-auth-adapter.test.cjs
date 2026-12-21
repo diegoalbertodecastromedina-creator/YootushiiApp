@@ -18,6 +18,7 @@ function makeClient() {
       async signUp(args) { calls.push(["signUp", args]); return { data: { user, session }, error: null }; },
       async signOut() { calls.push(["signOut"]); return { error: null }; },
       async updateUser(args) { calls.push(["updateUser", args]); return { data: { user }, error: null }; },
+      async verifyOtp(args) { calls.push(["verifyOtp", args]); return { data: { user, session }, error: null }; },
       async refreshSession() { calls.push(["refreshSession"]); return { data: { session }, error: null }; }
     },
     functions: {
@@ -84,20 +85,22 @@ test("rejects invalid phone, username, and short password before contacting Supa
   assert.equal(client.calls.length, 0);
 });
 
-test("changes the phone after calling the protected server function and refreshes the same session", async () => {
+test("requests verification before changing the phone and preserves the existing Supabase UUID", async () => {
   const client = makeClient();
   const adapter = createAdapter(client);
   await adapter.init();
-  const result = await adapter.changePhone("+573009998877", "ClaveSegura123");
+  const result = await adapter.changePhone("+573009998877");
   const invoke = client.calls.find(call => call[0] === "invoke");
   assert.equal(invoke[1], "change-yootushii-phone");
   assert.equal(invoke[2].body.newPhone, "+573009998877");
-  assert.equal(invoke[2].body.currentPassword, "ClaveSegura123");
-  assert.ok(client.calls.some(call => call[0] === "refreshSession"));
+  assert.equal(Object.hasOwn(invoke[2].body, "currentPassword"), false);
+  assert.equal(result.verificationRequired, true);
+  await adapter.verifyPhoneChange("+573009998877", "123456");
+  const verification = client.calls.find(call => call[0] === "verifyOtp");
+  assert.equal(verification[1].type, "phone_change");
+  assert.equal(verification[1].phone, "+573009998877");
   assert.equal(adapter.getSession().user.id, "yootushii-user-uuid");
-  assert.equal(result.success, true);
 });
-
 test("updates password and signs out", async () => {
   const client = makeClient();
   const adapter = createAdapter(client);

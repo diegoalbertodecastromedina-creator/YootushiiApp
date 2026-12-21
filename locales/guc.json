@@ -172,7 +172,8 @@
     "calls": "Aashajawaa",
     "updates": "Kasachiki",
     "search": "Achajawaa...",
-    "write_message": "Ashajaa pütchi..."
+    "write_message": "Ashajaa pütchi...",
+    "invite_contacts": "A'ülüjaa wanee wayuu"
   },
   "chat_ui": {
     "camera": "Ayaawajia",
@@ -236,5 +237,10 @@
     "phone_success": "Tu nuevo número quedó asociado a la misma cuenta. Tus conversaciones, contactos y grupos se conservan.",
     "phone_error": "Comprueba el número y tu contraseña e inténtalo de nuevo.",
     "phone_no_sms_warning": "No enviaremos SMS. El cambio se autoriza con tu contraseña actual, por lo que debes asegurarte de que el nuevo número es tuyo y está disponible. ¿Deseas continuar?"
+  },
+  "invites": {
+    "title": "A'ülüjaa wanee wayuu",
+    "sms": "SMS",
+    "whatsapp": "WhatsApp"
   }
 }

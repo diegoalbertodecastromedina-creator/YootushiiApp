@@ -1,0 +1,574 @@
+{
+  "total": 46,
+  "categorias": [
+    "Saludos",
+    "Familia",
+    "Territorio",
+    "Naturaleza",
+    "Cultura",
+    "Artesanía"
+  ],
+  "expresiones": [
+    {
+      "id": 1,
+      "categoria": "Saludos",
+      "wayuunaiki": "Jamaya pia",
+      "espanol": "¿Cómo estás? (Saludo general)",
+      "pronunciacion": "Ja-ma-ya pi-a",
+      "tags": [
+        "hola",
+        "saludo",
+        "como estas"
+      ]
+    },
+    {
+      "id": 2,
+      "categoria": "Saludos",
+      "wayuunaiki": "Anashi taya",
+      "espanol": "Estoy bien (dicho por un hombre)",
+      "pronunciacion": "A-na-shi ta-ya",
+      "tags": [
+        "bien",
+        "respuesta",
+        "hombre"
+      ]
+    },
+    {
+      "id": 3,
+      "categoria": "Saludos",
+      "wayuunaiki": "Anasü taya",
+      "espanol": "Estoy bien (dicho por una mujer)",
+      "pronunciacion": "A-na-sü ta-ya",
+      "tags": [
+        "bien",
+        "respuesta",
+        "mujer"
+      ]
+    },
+    {
+      "id": 4,
+      "categoria": "Saludos",
+      "wayuunaiki": "Antüshi pia",
+      "espanol": "Bienvenido (a un hombre)",
+      "pronunciacion": "An-tü-shi pi-a",
+      "tags": [
+        "bienvenida",
+        "llegar",
+        "recibir"
+      ]
+    },
+    {
+      "id": 5,
+      "categoria": "Saludos",
+      "wayuunaiki": "Antüsü pia",
+      "espanol": "Bienvenida (a una mujer)",
+      "pronunciacion": "An-tü-sü pi-a",
+      "tags": [
+        "bienvenida",
+        "llegar",
+        "recibir"
+      ]
+    },
+    {
+      "id": 6,
+      "categoria": "Saludos",
+      "wayuunaiki": "Anashi pia / Anasü pia",
+      "espanol": "Gracias / Qué amable eres",
+      "pronunciacion": "A-na-shi pi-a",
+      "tags": [
+        "gracias",
+        "agradecimiento",
+        "favor"
+      ]
+    },
+    {
+      "id": 7,
+      "categoria": "Saludos",
+      "wayuunaiki": "O'unushi taya / O'unüsü taya",
+      "espanol": "Me voy / Hasta luego",
+      "pronunciacion": "O-u-nu-shi ta-ya",
+      "tags": [
+        "adios",
+        "despedida",
+        "chao"
+      ]
+    },
+    {
+      "id": 8,
+      "categoria": "Saludos",
+      "wayuunaiki": "E'raajiraa mapa",
+      "espanol": "Nos vemos después",
+      "pronunciacion": "E-raa-ji-raa ma-pa",
+      "tags": [
+        "hasta luego",
+        "nos vemos",
+        "despedida"
+      ]
+    },
+    {
+      "id": 9,
+      "categoria": "Familia",
+      "wayuunaiki": "Apüshi",
+      "espanol": "Familia materna / Parientes de sangre",
+      "pronunciacion": "A-pü-shi",
+      "tags": [
+        "familia",
+        "parientes",
+        "linaje"
+      ]
+    },
+    {
+      "id": 10,
+      "categoria": "Familia",
+      "wayuunaiki": "E'irukuu",
+      "espanol": "Clan matrilineal (ej. Pushaina, Uriana, Epiayú)",
+      "pronunciacion": "E-i-ru-kuu",
+      "tags": [
+        "clan",
+        "apellido",
+        "casta"
+      ]
+    },
+    {
+      "id": 11,
+      "categoria": "Familia",
+      "wayuunaiki": "Ei",
+      "espanol": "Madre / Mamá",
+      "pronunciacion": "E-i",
+      "tags": [
+        "mama",
+        "madre",
+        "mujer"
+      ]
+    },
+    {
+      "id": 12,
+      "categoria": "Familia",
+      "wayuunaiki": "Ashi",
+      "espanol": "Padre / Papá",
+      "pronunciacion": "A-shi",
+      "tags": [
+        "papa",
+        "padre",
+        "hombre"
+      ]
+    },
+    {
+      "id": 13,
+      "categoria": "Familia",
+      "wayuunaiki": "Alaüla",
+      "espanol": "Tío materno / Autoridad mayor de la familia",
+      "pronunciacion": "A-la-ü-la",
+      "tags": [
+        "tio",
+        "mayor",
+        "autoridad",
+        "anciano"
+      ]
+    },
+    {
+      "id": 14,
+      "categoria": "Familia",
+      "wayuunaiki": "O'ushuu",
+      "espanol": "Abuela",
+      "pronunciacion": "O-u-shuu",
+      "tags": [
+        "abuela",
+        "anciana",
+        "sabia"
+      ]
+    },
+    {
+      "id": 15,
+      "categoria": "Familia",
+      "wayuunaiki": "Atuushii",
+      "espanol": "Abuelo",
+      "pronunciacion": "A-tuu-shii",
+      "tags": [
+        "abuelo",
+        "anciano"
+      ]
+    },
+    {
+      "id": 16,
+      "categoria": "Familia",
+      "wayuunaiki": "Jintüi / Jintut",
+      "espanol": "Niño / Niña",
+      "pronunciacion": "Jin-tüi / Jin-tut",
+      "tags": [
+        "niño",
+        "niña",
+        "hijo",
+        "infancia"
+      ]
+    },
+    {
+      "id": 17,
+      "categoria": "Territorio",
+      "wayuunaiki": "Wajiira",
+      "espanol": "La Guajira (Territorio ancestral)",
+      "pronunciacion": "Wa-jii-ra",
+      "tags": [
+        "guajira",
+        "peninsula",
+        "tierra"
+      ]
+    },
+    {
+      "id": 18,
+      "categoria": "Territorio",
+      "wayuunaiki": "Maikou",
+      "espanol": "Maicao",
+      "pronunciacion": "Mai-kou",
+      "tags": [
+        "maicao",
+        "ciudad",
+        "frontera"
+      ]
+    },
+    {
+      "id": 19,
+      "categoria": "Territorio",
+      "wayuunaiki": "Mma'ipakat",
+      "espanol": "El territorio / La tierra",
+      "pronunciacion": "Mma-i-pa-kat",
+      "tags": [
+        "tierra",
+        "territorio",
+        "suelo"
+      ]
+    },
+    {
+      "id": 20,
+      "categoria": "Territorio",
+      "wayuunaiki": "Piichi / Miichi",
+      "espanol": "Casa tradicional / Ranchería",
+      "pronunciacion": "Pii-chi",
+      "tags": [
+        "casa",
+        "rancheria",
+        "hogar",
+        "barro"
+      ]
+    },
+    {
+      "id": 21,
+      "categoria": "Territorio",
+      "wayuunaiki": "Luma",
+      "espanol": "Enramada (espacio abierto para recibir visitas)",
+      "pronunciacion": "Lu-ma",
+      "tags": [
+        "enramada",
+        "sombra",
+        "visitas"
+      ]
+    },
+    {
+      "id": 22,
+      "categoria": "Territorio",
+      "wayuunaiki": "Wüinpümüin",
+      "espanol": "Alta Guajira (Hacia el norte / donde nace el agua)",
+      "pronunciacion": "Wüin-pü-müin",
+      "tags": [
+        "alta guajira",
+        "norte",
+        "punta gallinas"
+      ]
+    },
+    {
+      "id": 23,
+      "categoria": "Territorio",
+      "wayuunaiki": "Wopumüin",
+      "espanol": "Baja Guajira (Hacia el sur / camino abajo)",
+      "pronunciacion": "Wo-pu-müin",
+      "tags": [
+        "baja guajira",
+        "sur"
+      ]
+    },
+    {
+      "id": 24,
+      "categoria": "Territorio",
+      "wayuunaiki": "Jepira",
+      "espanol": "Cabo de la Vela (Lugar sagrado de los espíritus)",
+      "pronunciacion": "Je-pi-ra",
+      "tags": [
+        "cabo de la vela",
+        "sagrado",
+        "espiritus"
+      ]
+    },
+    {
+      "id": 25,
+      "categoria": "Naturaleza",
+      "wayuunaiki": "Ka'i",
+      "espanol": "Sol / Día",
+      "pronunciacion": "Ka-i",
+      "tags": [
+        "sol",
+        "dia",
+        "calor"
+      ]
+    },
+    {
+      "id": 26,
+      "categoria": "Naturaleza",
+      "wayuunaiki": "Kashi",
+      "espanol": "Luna / Mes",
+      "pronunciacion": "Ka-shi",
+      "tags": [
+        "luna",
+        "noche",
+        "mes"
+      ]
+    },
+    {
+      "id": 27,
+      "categoria": "Naturaleza",
+      "wayuunaiki": "Juya",
+      "espanol": "Lluvia / Invierno (Deidad masculina de la lluvia)",
+      "pronunciacion": "Ju-ya",
+      "tags": [
+        "lluvia",
+        "agua",
+        "invierno"
+      ]
+    },
+    {
+      "id": 28,
+      "categoria": "Naturaleza",
+      "wayuunaiki": "Joutai",
+      "espanol": "Brisa / Viento fuerte del desierto",
+      "pronunciacion": "Jou-tai",
+      "tags": [
+        "viento",
+        "brisa",
+        "aire"
+      ]
+    },
+    {
+      "id": 29,
+      "categoria": "Naturaleza",
+      "wayuunaiki": "Wüin",
+      "espanol": "Agua",
+      "pronunciacion": "Wüin",
+      "tags": [
+        "agua",
+        "sed",
+        "vida"
+      ]
+    },
+    {
+      "id": 30,
+      "categoria": "Naturaleza",
+      "wayuunaiki": "Palaa",
+      "espanol": "Mar / Océano",
+      "pronunciacion": "Pa-laa",
+      "tags": [
+        "mar",
+        "caribe",
+        "playa",
+        "agua salada"
+      ]
+    },
+    {
+      "id": 31,
+      "categoria": "Naturaleza",
+      "wayuunaiki": "Yosu",
+      "espanol": "Cardón / Cactus del desierto",
+      "pronunciacion": "Yo-su",
+      "tags": [
+        "cactus",
+        "cardon",
+        "tuna",
+        "desierto"
+      ]
+    },
+    {
+      "id": 32,
+      "categoria": "Naturaleza",
+      "wayuunaiki": "Ka'ulaa",
+      "espanol": "Chivo / Cabra",
+      "pronunciacion": "Ka-u-laa",
+      "tags": [
+        "chivo",
+        "cabra",
+        "animal",
+        "pastoreo"
+      ]
+    },
+    {
+      "id": 33,
+      "categoria": "Cultura",
+      "wayuunaiki": "Wayuu",
+      "espanol": "Persona / Gente (Miembro del pueblo wayuu)",
+      "pronunciacion": "Wa-yuu",
+      "tags": [
+        "persona",
+        "gente",
+        "indigena"
+      ]
+    },
+    {
+      "id": 34,
+      "categoria": "Cultura",
+      "wayuunaiki": "Arijuna",
+      "espanol": "Persona no wayuu / Forastero",
+      "pronunciacion": "A-ri-ju-na",
+      "tags": [
+        "extranjero",
+        "forastero",
+        "civil"
+      ]
+    },
+    {
+      "id": 35,
+      "categoria": "Cultura",
+      "wayuunaiki": "Akuaippa",
+      "espanol": "Cultura, costumbre, identidad y manera de ser",
+      "pronunciacion": "A-ku-aip-pa",
+      "tags": [
+        "cultura",
+        "identidad",
+        "costumbre"
+      ]
+    },
+    {
+      "id": 36,
+      "categoria": "Cultura",
+      "wayuunaiki": "Pütchi",
+      "espanol": "Palabra / Mensaje / Asunto",
+      "pronunciacion": "Püt-chi",
+      "tags": [
+        "palabra",
+        "mensaje",
+        "voz"
+      ]
+    },
+    {
+      "id": 37,
+      "categoria": "Cultura",
+      "wayuunaiki": "Pütchipü'ü",
+      "espanol": "Palabrero (Mediador tradicional de conflictos)",
+      "pronunciacion": "Püt-chi-pü-ü",
+      "tags": [
+        "palabrero",
+        "justicia",
+        "mediador",
+        "paz"
+      ]
+    },
+    {
+      "id": 38,
+      "categoria": "Cultura",
+      "wayuunaiki": "Yonna",
+      "espanol": "Baile tradicional wayuu (mal llamado chichamaya)",
+      "pronunciacion": "Yon-na",
+      "tags": [
+        "baile",
+        "danza",
+        "fiesta",
+        "tambor"
+      ]
+    },
+    {
+      "id": 39,
+      "categoria": "Cultura",
+      "wayuunaiki": "Lapü",
+      "espanol": "Sueño (Guía espiritual y revelación)",
+      "pronunciacion": "La-pü",
+      "tags": [
+        "sueño",
+        "espiritualidad",
+        "mensaje"
+      ]
+    },
+    {
+      "id": 40,
+      "categoria": "Artesanía",
+      "wayuunaiki": "Kanasü",
+      "espanol": "Arte del tejido geométrico tradicional",
+      "pronunciacion": "Ka-na-sü",
+      "tags": [
+        "tejido",
+        "geometria",
+        "patrones",
+        "arte"
+      ]
+    },
+    {
+      "id": 41,
+      "categoria": "Artesanía",
+      "wayuunaiki": "Susu",
+      "espanol": "Mochila tejida wayuu",
+      "pronunciacion": "Su-su",
+      "tags": [
+        "mochila",
+        "bolso",
+        "tejido"
+      ]
+    },
+    {
+      "id": 42,
+      "categoria": "Artesanía",
+      "wayuunaiki": "Süi",
+      "espanol": "Chinchorro (Hamaca tejida fina y elástica)",
+      "pronunciacion": "Sü-i",
+      "tags": [
+        "chinchorro",
+        "hamaca",
+        "descanso"
+      ]
+    },
+    {
+      "id": 43,
+      "categoria": "Artesanía",
+      "wayuunaiki": "Wale'kerü",
+      "espanol": "La araña mítica que enseñó a tejer a la mujer wayuu",
+      "pronunciacion": "Wa-le-ke-rü",
+      "tags": [
+        "araña",
+        "mito",
+        "origen",
+        "tejido"
+      ]
+    },
+    {
+      "id": 44,
+      "categoria": "Artesanía",
+      "wayuunaiki": "Womu",
+      "espanol": "Sombrero tradicional tejido",
+      "pronunciacion": "Wo-mu",
+      "tags": [
+        "sombrero",
+        "sol",
+        "vestimenta"
+      ]
+    },
+    {
+      "id": 45,
+      "categoria": "Artesanía",
+      "wayuunaiki": "She'in",
+      "espanol": "Manta guajira (Vestido tradicional de la mujer)",
+      "pronunciacion": "She-in",
+      "tags": [
+        "manta",
+        "vestido",
+        "ropa"
+      ]
+    },
+    {
+      "id": 46,
+      "categoria": "Artesanía",
+      "wayuunaiki": "Wa'ireña",
+      "espanol": "Cotizas / Sandalias tradicionales tejidas",
+      "pronunciacion": "Wa-i-re-ña",
+      "tags": [
+        "cotizas",
+        "sandalias",
+        "calzado",
+        "zapatos"
+      ]
+    }
+  ]
+}

@@ -334,11 +334,12 @@ test("group conversation helper opens only with an identified group and closes l
 });
 
 
-test("A'yatawaa is integrated as a separate localized main tab", () => {
-  assert.ok(html.includes('id="ayatawaaTabButton"'));
+test("A'yatawaa is opened from the textile shortcut and remains localized", () => {
+  assert.ok(html.includes('id="yooTextileTopButton"'));
+  assert.ok(!html.includes('id="ayatawaaTabButton"'));
   assert.ok(html.includes('id="ayatawaaScreen"'));
   assert.ok(bootstrap.includes("showAyatawaaTab"));
-  assert.ok(bootstrap.includes('ayatawaaTabButton?.addEventListener("click", showAyatawaaTab)'));
+  assert.ok(bootstrap.includes('textileTopButton?.addEventListener("click", event => { event.preventDefault(); showAyatawaaTab(); })'));
   assert.ok(fs.existsSync("ayatawaa.js"));
   assert.ok(fs.readFileSync("ayatawaa.js","utf8").includes("Molokonoutayaa"));
   for (const locale of ["es","en","ar"]) {

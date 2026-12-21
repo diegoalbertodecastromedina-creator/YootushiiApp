@@ -159,7 +159,7 @@ test("Yootushii push worker displays incoming calls and opens an actionable call
   assert.ok(pushWorker.includes('{action:"reject",title:"Rechazar"}'));
   assert.ok(pushWorker.includes('{action:"answer",title:"Contestar"}'));
   assert.ok(pushWorker.includes('{action:"reject",title:"Rechazar"}'));
-  assert.ok(pushWorker.includes('target.searchParams.set("incomingCall", data.callId)'));
+  assert.ok(pushWorker.includes('target.searchParams.set("incomingCall",data.callId)'));
 });
 
 test("Push subscriptions are isolated to Yootushii and protected by owner RLS", () => {

@@ -105,9 +105,9 @@
     async function changePhone(newPhoneValue) {
       const newPhone = normalizePhone(newPhoneValue);
       if (!session || !session.user) throw new Error("Inicia sesión antes de cambiar tu número.");
-      const result = await supabase.functions.invoke("change-yootushii-phone", { body: { newPhone } });
+      const result = await supabase.auth.updateUser({ phone: newPhone });
       if (result.error) return report(result.error);
-      return { ...(result.data || {}), phone: newPhone, verificationRequired: true };
+      return { phone: newPhone, user: result.data?.user || null, verificationRequired: true };
     }
 
     async function verifyPhoneChange(phoneValue, tokenValue) {

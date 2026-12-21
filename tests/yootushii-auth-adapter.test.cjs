@@ -101,6 +101,15 @@ test("requests verification before changing the phone and preserves the existing
   assert.equal(verification[1].phone, "+573009998877");
   assert.equal(adapter.getSession().user.id, "yootushii-user-uuid");
 });
+test("phone change backend never confirms an unverified number with admin privileges", () => {
+  const edge = fs.readFileSync("supabase/functions/change-yootushii-phone/index.ts", "utf8");
+  assert.ok(edge.includes('userClient.auth.updateUser({ phone: newPhone })'));
+  assert.ok(edge.includes("verificationRequired: true"));
+  assert.ok(!edge.includes("phone_confirm: true"));
+  assert.ok(!edge.includes("SUPABASE_SERVICE_ROLE_KEY"));
+  assert.ok(source.includes('type: "phone_change"'));
+});
+
 test("updates password and signs out", async () => {
   const client = makeClient();
   const adapter = createAdapter(client);

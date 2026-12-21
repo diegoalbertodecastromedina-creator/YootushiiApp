@@ -1,5 +1,7 @@
 name: Check independent Yootushii phone account
 on:
+  push:
+    branches: ["main"]
   pull_request:
     branches: ["main"]
 permissions:

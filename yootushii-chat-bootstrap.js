@@ -243,7 +243,8 @@ async function start() {
   const inviteButton = document.getElementById("chatInviteContactsButton");
   const inviteStatus = document.getElementById("chatInviteContactsStatus");
   if (inviteButton && inviteStatus) {
-    const inviteUrl = "https://diegoalbertodecastromedina-creator.github.io/YootushiiApp/auth.html";
+    const inviterId = window.currentSession?.user?.id || "";
+    const inviteUrl = "https://diegoalbertodecastromedina-creator.github.io/YootushiiApp/auth.html" + (inviterId ? "?ref=" + encodeURIComponent(inviterId) : "");
     const inviteText = "¡Únete a YootushiiApp! Mensajería hecha desde La Guajira: " + inviteUrl;
     const chooser = document.createElement("div");
     chooser.id = "yootushiiInviteChooser";
@@ -260,10 +261,10 @@ async function start() {
     actions.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px";
     const smsButton = document.createElement("button");
     smsButton.type = "button";
-    smsButton.textContent = "Invitar por SMS";
+    smsButton.textContent = window.YootushiiI18n?.t("invites.sms") || "Invitar por SMS";
     const whatsappButton = document.createElement("button");
     whatsappButton.type = "button";
-    whatsappButton.textContent = "Invitar por WhatsApp";
+    whatsappButton.textContent = window.YootushiiI18n?.t("invites.whatsapp") || "Invitar por WhatsApp";
     actions.append(smsButton, whatsappButton);
     chooser.append(contactSelect, actions);
     inviteStatus.insertAdjacentElement("afterend", chooser);

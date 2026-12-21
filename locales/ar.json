@@ -591,5 +591,9 @@
       "ulewana": "Ulewana",
       "arijuna": "Arijuna / أخرى"
     }
+  },
+  "invites": {
+    "sms": "دعوة عبر SMS",
+    "whatsapp": "دعوة عبر WhatsApp"
   }
 }

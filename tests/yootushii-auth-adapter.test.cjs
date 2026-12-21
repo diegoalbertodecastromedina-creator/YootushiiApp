@@ -101,8 +101,8 @@ test("requests verification before changing the phone and preserves the existing
 });
 test("phone change backend never confirms an unverified number with admin privileges", () => {
   const edge = fs.readFileSync("supabase/functions/change-yootushii-phone/index.ts", "utf8");
-  assert.ok(edge.includes('userClient.auth.updateUser({ phone: newPhone })'));
-  assert.ok(edge.includes("verificationRequired: true"));
+  assert.ok(edge.includes("return json(410"));
+  assert.ok(edge.includes("performs no account mutation"));
   assert.ok(!edge.includes("phone_confirm: true"));
   assert.ok(!edge.includes("SUPABASE_SERVICE_ROLE_KEY"));
   assert.ok(source.includes('type: "phone_change"'));

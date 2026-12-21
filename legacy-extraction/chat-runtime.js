@@ -1506,7 +1506,14 @@
          }catch(error){
            if(chatRecorderStream)chatRecorderStream.getTracks().forEach(function(track){track.stop();});
            chatRecorderStream=null;chatRecorder=null;chatRecordingConversationId=null;chatStopRecordingClock();if(chatRecordingTime)chatRecordingTime.hidden=true;chatUpdateSendButton();
-           chatSetStatus(chatTranslate("chat_runtime.microphone_denied","No se pudo acceder al micrófono. Revisa el permiso del navegador."));
+           const micReason = error?.name === "NotAllowedError" || error?.name === "SecurityError"
+             ? "Android bloqueó el micrófono. Autoriza el permiso de micrófono para YootushiiApp en Ajustes del teléfono."
+             : error?.name === "NotFoundError"
+               ? "No se encontró un micrófono disponible en este dispositivo."
+               : error?.name === "NotReadableError"
+                 ? "El micrófono está ocupado por otra aplicación. Ciérrala e inténtalo de nuevo."
+                 : "No se pudo iniciar la grabación (" + (error?.name || "Error") + "). " + (error?.message || "Revisa el permiso del micrófono.");
+           chatSetStatus(micReason);
          }
        }
        async function chatSendTextMessage(){

@@ -242,7 +242,7 @@ test("La cabecera usa iconografía compacta con paleta Yootushii", () => {
 
 test("La compilación web y APK incluye el catálogo de expresiones del diccionario", () => {
   const buildScript = fs.readFileSync("scripts/prepare-web.mjs", "utf8");
-  assert.ok(buildScript.includes('"data"'), "El directorio data debe copiarse a www");
+  assert.ok(buildScript.includes('"data"'), "El directorio data debe copiarse a www");\n  assert.ok(buildScript.includes("dictionaryPath"));\n  assert.ok(buildScript.includes("dictionary.total !== dictionary.expresiones.length"));
   const dictionary = JSON.parse(fs.readFileSync("data/diccionario-wayuunaiki.json", "utf8"));
   assert.equal(dictionary.total, dictionary.expresiones.length);
   assert.equal(dictionary.expresiones.length, 46);

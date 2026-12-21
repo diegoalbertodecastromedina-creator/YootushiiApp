@@ -92,9 +92,14 @@ jobs:
           from pathlib import Path
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          permission = '    <uses-permission android:name="android.permission.READ_CONTACTS" />' + chr(10)
-          if "android.permission.READ_CONTACTS" not in s:
-              s = s.replace("<application", permission + "    <application", 1)
+          permissions = [
+              '    <uses-permission android:name="android.permission.READ_CONTACTS" />',
+              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />'
+          ]
+          for permission in permissions:
+              name = permission.split('"')[1]
+              if name not in s:
+                  s = s.replace("<application", permission + chr(10) + "    <application", 1)
           p.write_text(s)
           PY
       - name: Sync Capacitor

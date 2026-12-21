@@ -218,7 +218,9 @@ async function start() {
   const inviteStatus = document.getElementById("chatInviteContactsStatus");
   if (inviteButton && inviteStatus) {
     const inviterId = window.currentSession?.user?.id || "";
-    const inviteUrl = "https://diegoalbertodecastromedina-creator.github.io/YootushiiApp/auth.html" + (inviterId ? "?ref=" + encodeURIComponent(inviterId) : "");
+    const inviteTarget = new URL("auth.html", window.location.href);
+    if (inviterId) inviteTarget.searchParams.set("ref", inviterId);
+    const inviteUrl = inviteTarget.href;
     const inviteText = "¡Únete a YootushiiApp! Mensajería hecha desde La Guajira: " + inviteUrl;
     const chooser = document.createElement("div");
     chooser.id = "yootushiiInviteChooser";
@@ -239,7 +241,11 @@ async function start() {
     const whatsappButton = document.createElement("button");
     whatsappButton.type = "button";
     whatsappButton.textContent = window.YootushiiI18n?.t("invites.whatsapp") || "Invitar por WhatsApp";
-    actions.append(smsButton, whatsappButton);
+    const shareButton = document.createElement("button");
+    shareButton.type = "button";
+    shareButton.textContent = "Compartir enlace";
+    actions.style.gridTemplateColumns = "repeat(3,minmax(0,1fr))";
+    actions.append(smsButton, whatsappButton, shareButton);
     chooser.append(contactSelect, actions);
     inviteStatus.insertAdjacentElement("afterend", chooser);
     let selectedPhone = "";
@@ -264,6 +270,21 @@ async function start() {
       if (!phone) return;
       window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(inviteText), "_blank", "noopener");
       inviteStatus.textContent = "Abriendo WhatsApp con la invitación preparada.";
+    });
+    shareButton.addEventListener("click", async () => {
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "YootushiiApp", text: inviteText, url: inviteUrl });
+          inviteStatus.textContent = "Invitación compartida.";
+        } else if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(inviteText);
+          inviteStatus.textContent = "Enlace copiado. Ya puedes pegarlo en WhatsApp u otra aplicación.";
+        } else {
+          inviteStatus.textContent = "No se pudo compartir automáticamente. Copia este enlace: " + inviteUrl;
+        }
+      } catch (error) {
+        if (error?.name !== "AbortError") inviteStatus.textContent = error?.message || "No se pudo compartir el enlace.";
+      }
     });
     inviteButton.addEventListener("click", async () => {
       chooser.hidden = !chooser.hidden;

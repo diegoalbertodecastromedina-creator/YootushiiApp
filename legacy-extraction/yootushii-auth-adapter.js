@@ -76,6 +76,8 @@
       const data = details || {};
       const phone = normalizePhone(data.phone);
       const profile = validateProfile(data);
+      const referral = new URLSearchParams(root.location?.search || "").get("ref") || "";
+      const referralId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(referral) ? referral : null;
       const result = await supabase.auth.signUp({
         phone,
         password: profile.password,
@@ -84,7 +86,8 @@
             full_name: profile.fullName,
             yootushii_username: profile.username,
             clan: String(data.clan || "").trim() || null,
-            territory: String(data.territory || "").trim() || null
+            territory: String(data.territory || "").trim() || null,
+            yootushii_referred_by: referralId
           }
         }
       });

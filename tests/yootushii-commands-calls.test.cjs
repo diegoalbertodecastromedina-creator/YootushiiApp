@@ -238,6 +238,9 @@ test("La cabecera usa iconografía compacta con paleta Yootushii", () => {
   assert.ok(html.includes("yoo-mochila-button"));
   assert.ok(html.includes(".yoo-top-actions .yoo-icon-button"));
   assert.ok(html.includes("linear-gradient(145deg,rgba(242,169,0,.18),rgba(217,78,52,.2))"));
+  assert.ok(html.includes("Iconografía inferior redibujada con geometría de tejido Wayuu"));
+  assert.ok(html.includes("yoo-bottom-nav .active svg"));
+  assert.ok(html.includes("M15 15h4M15.5 17.5h5"), "El icono de grupos debe mostrar la pareja Wayuu estilizada");
 });
 
 test("La compilación web y APK incluye el catálogo de expresiones del diccionario", () => {

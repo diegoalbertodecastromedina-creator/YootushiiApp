@@ -155,7 +155,8 @@ const bootstrap = fs.readFileSync("yootushii-chat-bootstrap.js", "utf8");
 test("Yootushii push worker displays incoming calls and opens an actionable call route", () => {
   assert.ok(pushWorker.includes('self.addEventListener("push"'));
   assert.ok(pushWorker.includes('self.registration.showNotification'));
-  assert.ok(pushWorker.includes('actions: ['));
+  assert.ok(pushWorker.includes('options.actions=[{action:"answer"'));
+  assert.ok(pushWorker.includes('{action:"reject",title:"Rechazar"}'));
   assert.ok(pushWorker.includes('action: "answer"'));
   assert.ok(pushWorker.includes('action: "reject"'));
   assert.ok(pushWorker.includes('target.searchParams.set("incomingCall", data.callId)'));
@@ -198,7 +199,7 @@ test("Push sender authenticates the caller and validates conversation membership
 
 test("Push configuration endpoint exposes only the public VAPID key to authenticated users", () => {
   assert.ok(pushConfig.includes("supabase.auth.getUser(token)"));
-  assert.ok(pushConfig.includes("BP9lNT5KiHFAxPrBwmPV4VfeilvCtc9xUlxChJJpxC6pxuqLXseAVjio5mziyzUPbE1N-3fDBnss65vFctRkkvg"));
+  assert.ok(pushConfig.includes("BHpldu7zVYVeZTUGsh4Q3apTs35y6heHgmWGSfieY1xbWHuijJi01WVrUZDLIlYRBjQx9N83wl3szmlkzvYhadE"));
   assert.ok(!pushConfig.includes("YOOTUSHII_VAPID_PRIVATE_KEY"));
 });
 

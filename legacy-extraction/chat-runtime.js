@@ -1182,12 +1182,18 @@
       });
 
       async function chatLoadContactRequests() {
-        if (!chatRequireSession()) return;
+        if (!chatRequireSession()) return false;
+        chatContactRequests.setAttribute("aria-busy","true");
         const result = await supabaseClient.rpc("vanluc_list_contact_requests");
-        if (result.error) { chatContactRequests.textContent = chatTranslate("contacts.requests_load_failed","No se pudieron cargar las solicitudes. Ejecuta la configuración de contactos en Supabase."); return; }
+        chatContactRequests.removeAttribute("aria-busy");
+        if (result.error) {
+          chatContactRequests.textContent = "No se pudieron cargar las solicitudes: " + result.error.message;
+          chatSetStatus("Error al consultar solicitudes: " + result.error.message);
+          return false;
+        }
         chatContactRequests.replaceChildren();
         if (!result.data || !result.data.length) {
-          const empty=document.createElement("p"); empty.className="chat-empty"; empty.textContent=chatTranslate("chat_runtime.no_requests","No tienes solicitudes pendientes."); chatContactRequests.appendChild(empty); return;
+          const empty=document.createElement("p"); empty.className="chat-empty"; empty.textContent=chatTranslate("chat_runtime.no_requests","No tienes solicitudes pendientes."); chatContactRequests.appendChild(empty); return true;
         }
         result.data.forEach(function(request) {
           const card=document.createElement("div"); card.className="chat-person";
@@ -1196,25 +1202,32 @@
           const name=document.createElement("strong"); name.textContent=request.sender_name||"Usuario Yootushii";
           const handle=document.createElement("small"); handle.textContent=request.sender_handle ? "@"+request.sender_handle : "Miembro Yootushii";
           copy.append(name,handle);
-          const actions=document.createElement("span"); actions.style.cssText="display:flex;gap:5px;flex-wrap:wrap;margin-left:auto";
-          const accept=document.createElement("button"); accept.type="button"; accept.textContent=chatTranslate("contacts.accept","ACEPTAR"); accept.className="small-button"; accept.style.cssText="padding:7px;font-size:9px";
-          const reject=document.createElement("button"); reject.type="button"; reject.textContent=chatTranslate("contacts.reject","RECHAZAR"); reject.className="small-button"; reject.style.cssText="padding:7px;font-size:9px";
-          accept.addEventListener("click",async function(){
-            accept.disabled=true;reject.disabled=true;
-            const response=await supabaseClient.rpc("vanluc_respond_contact_request",{p_request_id:request.request_id,p_accept:true});
-            if(response.error){chatSetStatus(chatTranslate("contacts.accept_failed","No se pudo aceptar: ")+response.error.message);accept.disabled=false;reject.disabled=false;return;}
-            chatSetStatus(chatTranslate("contacts.accepted","Contacto aceptado. Ya pueden escribirse y llamarse cuando las llamadas estén activadas."));
-            await chatLoadContactRequests(); await chatLoadContacts(); await chatLoadConversations();
-            if(chatSearchInput.value.trim().length>=2) chatSearchForm.requestSubmit();
-          });
-          reject.addEventListener("click",async function(){
-            accept.disabled=true;reject.disabled=true;
-            const response=await supabaseClient.rpc("vanluc_respond_contact_request",{p_request_id:request.request_id,p_accept:false});
-            if(response.error){chatSetStatus(chatTranslate("contacts.reject_failed","No se pudo rechazar: ")+response.error.message);accept.disabled=false;reject.disabled=false;return;}
-            chatSetStatus(chatTranslate("contacts.rejected","Solicitud rechazada.")); await chatLoadContactRequests();
-          });
-          actions.append(accept,reject);card.append(avatar,copy,actions);chatContactRequests.appendChild(card);
+          const actions=document.createElement("span"); actions.style.cssText="display:flex;gap:7px;flex-wrap:wrap;margin-left:auto;align-items:center";
+          const accept=document.createElement("button"); accept.type="button"; accept.textContent=chatTranslate("contacts.accept","ACEPTAR"); accept.className="small-button"; accept.style.cssText="padding:9px 12px;font-size:11px;min-height:36px;cursor:pointer;touch-action:manipulation";
+          const reject=document.createElement("button"); reject.type="button"; reject.textContent=chatTranslate("contacts.reject","RECHAZAR"); reject.className="small-button"; reject.style.cssText="padding:9px 12px;font-size:11px;min-height:36px;cursor:pointer;touch-action:manipulation";
+          const feedback=document.createElement("small"); feedback.className="chat-empty"; feedback.style.cssText="display:block;flex-basis:100%;width:100%;font-size:11px";
+          async function respond(accepted) {
+            if (!request.request_id) { feedback.textContent="No se recibió el identificador de esta solicitud. Actualiza la aplicación."; return; }
+            accept.disabled=true; reject.disabled=true; feedback.textContent=accepted?"Aceptando solicitud...":"Rechazando solicitud...";
+            try {
+              const response=await supabaseClient.rpc("vanluc_respond_contact_request",{p_request_id:request.request_id,p_accept:accepted});
+              if(response.error) throw response.error;
+              if(response.data!==true) throw new Error("El servidor no confirmó el cambio. La solicitud puede haber sido atendida desde la otra cuenta.");
+              feedback.textContent=accepted?"¡Solicitud aceptada! Ya están conectados.":"Solicitud rechazada.";
+              chatSetStatus(feedback.textContent);
+              await chatLoadContactRequests();
+              if(accepted){await chatLoadContacts();await chatLoadConversations();if(chatSearchInput.value.trim().length>=2)chatSearchForm.requestSubmit();}
+            } catch(error) {
+              feedback.textContent=(accepted?"No se pudo aceptar: ":"No se pudo rechazar: ")+(error?.message||String(error));
+              chatSetStatus(feedback.textContent);
+              accept.disabled=false; reject.disabled=false;
+            }
+          }
+          accept.addEventListener("click",function(event){event.preventDefault();event.stopPropagation();respond(true);});
+          reject.addEventListener("click",function(event){event.preventDefault();event.stopPropagation();respond(false);});
+          actions.append(accept,reject);card.append(avatar,copy,actions,feedback);chatContactRequests.appendChild(card);
         });
+        return true;
       }
 
       chatSearchForm.addEventListener("submit", async function(event) {
@@ -1249,7 +1262,18 @@
             action.textContent=chatTranslate("contacts.request_sent_label","SOLICITUD ENVIADA");action.disabled=true;
           } else if(person.relationship_status==="incoming_pending"){
             action.textContent=chatTranslate("contacts.view_request","VER SOLICITUD");
-            action.addEventListener("click",function(){chatLoadContactRequests();chatSetStatus("Acepta o rechaza la solicitud en SOLICITUDES RECIBIDAS.");});
+            action.addEventListener("click",async function(event){
+              event.preventDefault();event.stopPropagation();
+              action.disabled=true;
+              action.textContent="ABRIENDO SOLICITUD...";
+              const loaded=await chatLoadContactRequests();
+              action.disabled=false;
+              action.textContent=chatTranslate("contacts.view_request","VER SOLICITUD");
+              if(!loaded)return;
+              const section=document.querySelector(".chat-request-section");
+              if(section){section.scrollIntoView({behavior:"smooth",block:"center"});section.style.outline="2px solid #F2A900";section.style.outlineOffset="5px";setTimeout(function(){section.style.outline="";section.style.outlineOffset="";},2200);}
+              chatSetStatus("Solicitud recibida. Pulsa ACEPTAR o RECHAZAR en SOLICITUDES RECIBIDAS.");
+            });
           } else {
             action.textContent=chatTranslate("contacts.request","SOLICITAR");
             action.addEventListener("click",async function(){

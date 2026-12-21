@@ -176,7 +176,7 @@ test("access screen supports persistent Spanish and English language selection w
   assert.ok(authScript.includes('i18n?.setLanguage(event.target.value)'));
   assert.ok(manager.includes('localStorage.setItem("yootushii.language", current)'));
   assert.equal(es.auth.modes.phoneLogin.title, "Entra a tu comunidad");
-  assert.equal(en.auth.modes.phoneLogin.title, "Enter your community");
+  assert.equal(en.auth.modes.phoneLogin.title, "Sign in to your community");
   assert.ok(authPage.includes('id="login"'));
   assert.ok(authPage.includes('id="signup"'));
   assert.ok(!authScript.includes("phoneAuth.verifyCode"));

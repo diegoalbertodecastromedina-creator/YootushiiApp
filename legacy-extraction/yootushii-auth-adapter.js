@@ -76,7 +76,9 @@
       const data = details || {};
       const phone = normalizePhone(data.phone);
       const profile = validateProfile(data);
-      const referral = new URLSearchParams(root.location?.search || "").get("ref") || "";
+      const referralMatch = String(root.location?.search || "").match(/[?&]ref=([^&]*)/);
+      let referral = "";
+      try { referral = referralMatch ? decodeURIComponent(referralMatch[1].replace(/\\+/g, " ")) : ""; } catch (_) { referral = ""; }
       const referralId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(referral) ? referral : null;
       const result = await supabase.auth.signUp({
         phone,

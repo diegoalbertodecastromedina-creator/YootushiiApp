@@ -60,7 +60,7 @@
   }
 
   function ensureLanguageOptions() {
-    const labels = { es: "Español", en: "English", guc: "Wayuunaiki", ar: "Árabe" };
+    const labels = { es: "Español", en: "English", guc: "Dialecto Wayuunaiki", ar: "Árabe" };
     document.querySelectorAll("#authLanguage,#chatLanguage,#homeLanguage,#dictionaryLanguage").forEach(function (select) {
       supported.forEach(function (code) {
         let option = select.querySelector('option[value="' + code + '"]');
@@ -215,7 +215,7 @@
       return [
         { code: "es", label: "Español" },
         { code: "en", label: "English" },
-        { code: "guc", label: "Wayuunaiki" },
+        { code: "guc", label: "Dialecto Wayuunaiki" },
         { code: "ar", label: "Árabe" }
       ];
     },

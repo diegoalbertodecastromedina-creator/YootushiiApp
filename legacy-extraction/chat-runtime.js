@@ -1271,8 +1271,17 @@
               action.textContent=chatTranslate("contacts.view_request","VER SOLICITUD");
               if(!loaded)return;
               const section=document.querySelector(".chat-request-section");
-              if(section){section.scrollIntoView({behavior:"smooth",block:"center"});section.style.outline="2px solid #F2A900";section.style.outlineOffset="5px";setTimeout(function(){section.style.outline="";section.style.outlineOffset="";},2200);}
-              chatSetStatus("Solicitud recibida. Pulsa ACEPTAR o RECHAZAR en SOLICITUDES RECIBIDAS.");
+              // La sección inicia oculta: mostrarla antes de desplazar al usuario.
+              if(section){
+                section.hidden=false;
+                const addButton=document.getElementById("yooAddContactButton");
+                if(addButton)addButton.setAttribute("aria-expanded","true");
+                section.scrollIntoView({behavior:"smooth",block:"center"});
+                section.style.outline="2px solid #F2A900";
+                section.style.outlineOffset="5px";
+                setTimeout(function(){section.style.outline="";section.style.outlineOffset="";},2200);
+              }
+              chatSetStatus("Solicitud recibida. Ya puedes pulsar ACEPTAR o RECHAZAR en SOLICITUDES RECIBIDAS.");
             });
           } else {
             action.textContent=chatTranslate("contacts.request","SOLICITAR");

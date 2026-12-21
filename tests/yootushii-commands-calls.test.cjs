@@ -254,3 +254,32 @@ test("El cargador del diccionario admite ampliar el catálogo sin cambiar el có
   assert.ok(html.includes("data.total!==data.expresiones.length"));
   assert.ok(!html.includes("data.expresiones.length!==46"));
 });
+
+test("Al abrir una conversación se habilitan texto, adjuntos y emojis", () => {
+  const start = runtime.indexOf("async function chatOpenConversation");
+  const end = runtime.indexOf("function chatShowPeerProfile", start);
+  const handler = runtime.slice(start, end);
+  assert.ok(handler.includes("chatComposeInput.disabled=false"));
+  assert.ok(handler.includes("chatSendButton.disabled=false"));
+  assert.ok(handler.includes("button.disabled=false"));
+  assert.ok(runtime.includes('if(chatEmojiButton)chatEmojiButton.addEventListener("click"'));
+  assert.ok(runtime.includes('input.setRangeText(emoji,start,end,"end")'));
+});
+
+test("El botón de voz graba con MediaRecorder y detiene el micrófono al terminar", () => {
+  assert.ok(runtime.includes("async function chatStartVoiceRecording()"));
+  assert.ok(runtime.includes("navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})"));
+  assert.ok(runtime.includes("new MediaRecorder(chatRecorderStream"));
+  assert.ok(runtime.includes("chatRecorderStream.getTracks().forEach(function(track){track.stop();})"));
+  assert.ok(runtime.includes('chatSendButton.addEventListener("click"'));
+});
+
+test("El botón físico y el gesto de Android retroceden desde la conversación a chats y luego al inicio", () => {
+  const native = fs.readFileSync("native/android/app/src/main/java/com/yootushii/app/MainActivity.java", "utf8");
+  const bootstrap = fs.readFileSync("yootushii-chat-bootstrap.js", "utf8");
+  assert.ok(native.includes("getOnBackPressedDispatcher()"));
+  assert.ok(native.includes("yootushiiNativeBack"));
+  assert.ok(bootstrap.includes('window.addEventListener("yootushiiNativeBack"'));
+  assert.ok(bootstrap.includes('document.getElementById("chatBackButton")?.click()'));
+  assert.ok(bootstrap.includes('window.location.href = "./"'));
+});

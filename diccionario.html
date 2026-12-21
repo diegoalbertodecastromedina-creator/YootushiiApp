@@ -35,6 +35,9 @@ function t(key){return i18n[key]||fallback[lang]?.[key]||fallback.es[key]||key}
 function esc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function normalize(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase()}
 function renderExpandedSources(){
+const section=$("sourceCards")?.closest(".sources");
+if(section)section.hidden=lang==="guc";
+if(lang==="guc")return;
 const title=$("sourcesTitle"),intro=$("sourcesIntro"),cards=$("sourceCards"),note=$("sourceNote");
 if(!title||!intro||!cards||!note)return;
 title.textContent=t("sources_title");intro.textContent=t("sources_intro");note.textContent=t("source_note");cards.replaceChildren();

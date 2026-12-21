@@ -91,7 +91,7 @@ test("invite contacts offers SMS, WhatsApp and a system-share fallback without r
   assert.ok(bootstrap.includes('new URL("auth.html", window.location.href)'));
   assert.ok(bootstrap.includes('window.open("https://wa.me/"'));
   assert.ok(bootstrap.includes("navigator.share"));
-  assert.ok(bootstrap.includes("navigator.clipboard.writeText"));
+  assert.ok(bootstrap.includes("navigator.clipboard?.writeText"));
   assert.ok(bootstrap.includes('id="chatInviteContactsStatus"') || html.includes('id="chatInviteContactsStatus"'));
 });
 test("chat loads conversations, identity, requests and contacts immediately after runtime mount", () => {

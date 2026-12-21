@@ -570,5 +570,9 @@
       "ulewana": "Ulewana",
       "arijuna": "Arijuna / Otro"
     }
+  },
+  "invites": {
+    "sms": "Invitar por SMS",
+    "whatsapp": "Invitar por WhatsApp"
   }
 }

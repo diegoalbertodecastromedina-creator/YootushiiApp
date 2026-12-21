@@ -1,0 +1,1967 @@
+{
+  "language": "guc",
+  "purpose": "Cola de revisión comunitaria. Este archivo no se carga en la aplicación y no sustituye traducciones validadas.",
+  "status": "needs-community-review",
+  "source_catalog": "locales/es.json",
+  "production_catalog": "locales/guc.json",
+  "spanish_string_count": 517,
+  "existing_wayuunaiki_key_count": 126,
+  "missing_translation_count": 391,
+  "entries": [
+    {
+      "key": "tabs.ayatawaa",
+      "source_es": "A’yatawaa",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_screen.login_required",
+      "source_es": "Inicia sesión para abrir tus conversaciones",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_screen.login_description",
+      "source_es": "La mensajería está protegida y solo se abre con una cuenta autenticada.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_screen.conversation",
+      "source_es": "Conversación",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_screen.back_to_chats",
+      "source_es": "Volver a conversaciones",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "common.save_changes",
+      "source_es": "GUARDAR CAMBIOS",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "common.close",
+      "source_es": "CERRAR",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.home_title",
+      "source_es": "¿Qué quieres hacer?",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.chats",
+      "source_es": "Chats y conversación",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.chats_hint",
+      "source_es": "Buscar mensajes y personalizar la sala",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.privacy_hint",
+      "source_es": "Controles de seguridad y mensajes",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.account_hint",
+      "source_es": "Identidad, acceso y sesión",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.notifications_hint",
+      "source_es": "Avisos de mensajes y llamadas",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.updates_hint",
+      "source_es": "Novedades de YootushiiApp",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.language_hint",
+      "source_es": "Elige el idioma de la aplicación",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.back",
+      "source_es": "‹  Volver a opciones",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.language_note",
+      "source_es": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.customize",
+      "source_es": "Personalizar sala",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.customize_hint",
+      "source_es": "Ajustar la apariencia de esta conversación",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.search_chat",
+      "source_es": "Buscar en conversación",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.search_chat_hint",
+      "source_es": "Encontrar una palabra entre los mensajes cargados",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.latest",
+      "source_es": "Ir al último mensaje",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.latest_hint",
+      "source_es": "Volver al final del chat",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.blocked",
+      "source_es": "Contactos bloqueados",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.blocked_hint",
+      "source_es": "Control de bloqueo: todavía no conectado",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.temporary",
+      "source_es": "Mensajes temporales",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.temporary_hint",
+      "source_es": "Duración automática: todavía no conectada",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.username",
+      "source_es": "Nombre de usuario",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.username_hint",
+      "source_es": "Editar tu identificador @",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.password",
+      "source_es": "Contraseña",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.password_hint",
+      "source_es": "Abrir el acceso seguro de la cuenta",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.phone",
+      "source_es": "Cambiar número",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.phone_hint",
+      "source_es": "Cambiar número con tu contraseña, conservando la cuenta",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.passkey",
+      "source_es": "Clave de acceso",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.passkey_hint",
+      "source_es": "Inicio con passkey: en preparación",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.security_hint",
+      "source_es": "Avisos de seguridad: en preparación",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.logout",
+      "source_es": "Cerrar sesión",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.logout_hint",
+      "source_es": "Salir de esta cuenta en este dispositivo",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.enable_notifications_hint",
+      "source_es": "Permitir avisos mientras YootushiiApp esté abierto",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.updates_info",
+      "source_es": "Novedades de la aplicación",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.updates_info_hint",
+      "source_es": "Consulta el estado de las funciones y mejoras",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.accessibility_label",
+      "source_es": "Opciones de YootushiiApp",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "menu.brand_label",
+      "source_es": "YOOTUSHIIAPP",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "labels.search_people",
+      "source_es": "Buscar nombre o @identificador...",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "labels.requests",
+      "source_es": "SOLICITUDES RECIBIDAS",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "labels.add",
+      "source_es": "Añadir",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.page_title",
+      "source_es": "Acceso · YootushiiApp",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.full_name",
+      "source_es": "Nombre para mostrar",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.handle_label",
+      "source_es": "Identificador único (3–20 caracteres)",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.register_send",
+      "source_es": "REGISTRAR Y ENVIAR CÓDIGO",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.verify_enter",
+      "source_es": "VERIFICAR Y ENTRAR",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.email_label",
+      "source_es": "Correo electrónico",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.password_label",
+      "source_es": "Contraseña",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.login_email",
+      "source_es": "ENTRAR CON CORREO",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.new_password",
+      "source_es": "Contraseña (mínimo 8 caracteres)",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.account_email",
+      "source_es": "Correo de tu cuenta",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.send_link",
+      "source_es": "ENVIAR ENLACE",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.new_password_label",
+      "source_es": "Nueva contraseña",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.save_password",
+      "source_es": "GUARDAR CONTRASEÑA",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.have_account",
+      "source_es": "Ya tengo cuenta",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.forgot",
+      "source_es": "Olvidé mi contraseña",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.modes.login.title",
+      "source_es": "Entra con tu correo",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.modes.login.intro",
+      "source_es": "Accede con el correo y la contraseña de tu cuenta existente.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.modes.signup.title",
+      "source_es": "Crea tu cuenta",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.modes.signup.intro",
+      "source_es": "Regístrate con correo e identificador único.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.modes.reset.title",
+      "source_es": "Recupera tu acceso",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.modes.reset.intro",
+      "source_es": "Te enviaremos instrucciones al correo de tu cuenta.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.modes.update.title",
+      "source_es": "Elige una nueva contraseña",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.modes.update.intro",
+      "source_es": "Define una contraseña nueva para recuperar el acceso.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.modes.phoneLogin.title",
+      "source_es": "Entra a tu comunidad",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.modes.phoneLogin.intro",
+      "source_es": "Usa tu número de celular y contraseña. No necesitas SMS ni correo electrónico.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.modes.phoneSignup.title",
+      "source_es": "Crea tu cuenta",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.modes.phoneSignup.intro",
+      "source_es": "Regístrate con tu número, nombre de usuario y contraseña. Tu número no será visible para otros.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.modes.otpVerify.title",
+      "source_es": "Verifica tu celular",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.modes.otpVerify.intro",
+      "source_es": "Escribe el código que enviamos a",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.phone_placeholder",
+      "source_es": "+57 300 123 4567",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.handle_placeholder",
+      "source_es": "ejemplo: diego_86",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.otp_placeholder",
+      "source_es": "123456",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.generic_error",
+      "source_es": "No se pudo completar la solicitud.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.invalid_credentials",
+      "source_es": "Correo o contraseña incorrectos.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.already_registered",
+      "source_es": "Ese correo ya tiene una cuenta. Inicia sesión.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.rate_limit",
+      "source_es": "Se alcanzó el límite temporal de intentos. Espera un momento.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.sms_unavailable",
+      "source_es": "La verificación SMS no está disponible todavía. Puedes entrar con correo o contraseña mientras se habilita el proveedor de mensajes.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.session_started",
+      "source_es": "Sesión iniciada correctamente.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.account_created",
+      "source_es": "Cuenta creada. Revisa tu correo para confirmar el registro y vuelve a YootushiiApp.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.account_ready",
+      "source_es": "¡Tu cuenta está lista!",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.reset_sent",
+      "source_es": "Si el correo corresponde a una cuenta, recibirás instrucciones para recuperar el acceso.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.password_updated",
+      "source_es": "Contraseña actualizada. Ya puedes iniciar sesión.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.phone_code_requested",
+      "source_es": "Código solicitado. Revisa tus mensajes SMS.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.phone_signup_started",
+      "source_es": "Registro iniciado. Revisa tus mensajes SMS para confirmar el número.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.phone_verified",
+      "source_es": "Número verificado. Abriendo tu comunidad…",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.request_code_first",
+      "source_es": "Primero solicita un código.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.code_resent",
+      "source_es": "Solicitamos otro código. Revisa tus mensajes SMS.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.messages.session_closed",
+      "source_es": "Sesión cerrada correctamente.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.back_access",
+      "source_es": "Volver al acceso",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.back_home",
+      "source_es": "Volver al inicio",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.session.title",
+      "source_es": "Ya tienes una sesión iniciada",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.session.intro",
+      "source_es": "Puedes continuar a tus conversaciones o cerrar esta sesión para registrar otra cuenta.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.session.continue",
+      "source_es": "CONTINUAR A YOOTUSHII",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.session.logout",
+      "source_es": "CERRAR SESIÓN",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.session.device_open",
+      "source_es": "Tu cuenta ya está abierta en este dispositivo.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.phone_password_note",
+      "source_es": "Acceso privado · sin SMS",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "auth.login_phone_password",
+      "source_es": "ENTRAR CON MI NÚMERO",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "home.nav_community",
+      "source_es": "La comunidad",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "home.nav_essence",
+      "source_es": "Nuestra esencia",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "home.eyebrow",
+      "source_es": "DESDE LA GUAJIRA · PARA EL MUNDO",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "home.trust",
+      "source_es": "Tu espacio. Tu voz. Tu comunidad.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "home.section_label",
+      "source_es": "UN LUGAR PARA ENCONTRARNOS",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "home.section_title",
+      "source_es": "La comunidad empieza con una conversación.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "home.feature_chat_title",
+      "source_es": "Mensajería personal",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "home.feature_chat_text",
+      "source_es": "Conversa de forma privada con otras personas de la comunidad.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "home.feature_calls_title",
+      "source_es": "Voz y video",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "home.feature_calls_text",
+      "source_es": "Una experiencia pensada para acercarnos, incluso a la distancia.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "home.feature_identity_title",
+      "source_es": "Una identidad propia",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "home.feature_identity_text",
+      "source_es": "Una plataforma con raíces guajiras y una mirada abierta al mundo.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "welcome_description",
+      "source_es": "Un espacio para encontrarnos, conversar y compartir. Una comunidad digital con identidad propia, nacida en La Guajira.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "welcome_enter",
+      "source_es": "ENTRAR A YOOTUSHII",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "welcome_discover",
+      "source_es": "DESCUBRIR LA COMUNIDAD",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.page_title",
+      "source_es": "Mensajería · YootushiiApp",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.main_navigation",
+      "source_es": "Navegación principal",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.open_dictionary",
+      "source_es": "Abrir diccionario Wayuunaiki",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.dictionary_title",
+      "source_es": "Diccionario Wayuunaiki",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.more_options",
+      "source_es": "Más opciones",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.checking_session",
+      "source_es": "Comprobando sesión…",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.sign_out",
+      "source_es": "Salir",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.community",
+      "source_es": "YOOTUSHII · COMUNIDAD",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.connection",
+      "source_es": "YOOTUSHII · CONEXIÓN",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.home",
+      "source_es": "INICIO",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.messages",
+      "source_es": "MENSAJES",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.privacy_intro",
+      "source_es": "Conecta con otras personas de YootushiiApp. Tu correo y tus datos privados nunca aparecen en las búsquedas.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.enable_notifications",
+      "source_es": "ACTIVAR NOTIFICACIONES",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.notifications_intro",
+      "source_es": "Activa los avisos para recibir alertas de mensajes mientras YootushiiApp esté abierto.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.yootushii_identity",
+      "source_es": "TU IDENTIDAD YOOTUSHII",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.handle_placeholder",
+      "source_es": "Crea tu @identificador",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.handle_label",
+      "source_es": "Tu identificador Yootushii",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.handle_privacy",
+      "source_es": "Tu identificador será único. No muestra tu correo ni tu teléfono.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.find_people",
+      "source_es": "ENCUENTRA PERSONAS",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.search_hint",
+      "source_es": "Busca por nombre o identificador Yootushii.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.contacts_empty",
+      "source_es": "Tus contactos de YootushiiApp aparecerán aquí.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.requests_empty",
+      "source_es": "No tienes solicitudes pendientes.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.conversations_empty",
+      "source_es": "Tus conversaciones aparecerán aquí.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.contact_photo",
+      "source_es": "Foto del contacto",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.chat_title",
+      "source_es": "YOOTUSHII CHAT",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.select_conversation",
+      "source_es": "Selecciona una conversación o busca una persona para comenzar.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.emojis",
+      "source_es": "Emojis",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.add_contact",
+      "source_es": "Añadir contacto",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.open_textile",
+      "source_es": "Abrir memoria textil y cultura",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_ui.textile_title",
+      "source_es": "Memoria textil y cultura",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "groups_screen.empty_description",
+      "source_es": "Cuando los grupos estén habilitados podrás reunir contactos, compartir mensajes y participar en conversaciones colectivas.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "groups_screen.footnote",
+      "source_es": "Tus conversaciones individuales siguen funcionando por separado.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "groups_screen.subtitle",
+      "source_es": "Conversa, comparte y mantente cerca de tu gente.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "groups_screen.shared_spaces",
+      "source_es": "ESPACIOS COMPARTIDOS",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "groups_screen.create_disabled",
+      "source_es": "Se habilitará cuando termine la validación del servicio",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "groups_screen.empty_title",
+      "source_es": "Tu comunidad empieza aquí",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "groups_screen.preparing",
+      "source_es": "Preparando grupos de forma segura",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "groups_screen.back",
+      "source_es": "Volver a grupos",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "groups_screen.conversation",
+      "source_es": "Conversación grupal",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "groups_screen.participants",
+      "source_es": "Participantes",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "groups_screen.messages_placeholder",
+      "source_es": "Los mensajes de este grupo aparecerán aquí cuando la conversación esté conectada.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "groups_screen.disabled_message",
+      "source_es": "La mensajería grupal aún no está habilitada",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "groups_screen.write_group",
+      "source_es": "Escribir en el grupo",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "groups_screen.message",
+      "source_es": "Mensaje para el grupo",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "groups_screen.safety_note",
+      "source_es": "El acceso y el envío se habilitarán después de validar los permisos de cada participante.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls_screen.description",
+      "source_es": "Un espacio independiente para iniciar llamadas de voz y videollamadas.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls_screen.selected_contact",
+      "source_es": "CONTACTO SELECCIONADO",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls_screen.none_selected",
+      "source_es": "Ningún contacto seleccionado",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls_screen.select_contact_hint",
+      "source_es": "Primero abre la conversación de la persona a la que quieres llamar y vuelve aquí.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls_screen.can_call_hint",
+      "source_es": "Puedes llamar o iniciar una videollamada con este contacto.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "errors_and_alerts.chat_start_failed",
+      "source_es": "No se pudo iniciar el chat",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "media.attach",
+      "source_es": "Adjuntar",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.notifications_unsupported",
+      "source_es": "Este navegador no admite notificaciones. Prueba con Chrome actualizado.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.sign_in_for_notifications",
+      "source_es": "Inicia sesión antes de activar las notificaciones.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.push_unsupported",
+      "source_es": "Este navegador no admite notificaciones push. Actualiza Chrome.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.notifications_ready",
+      "source_es": "Permiso concedido y receptor de notificaciones instalado. Estamos conectando los avisos de llamadas.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.notifications_activated",
+      "source_es": "NOTIFICACIONES ACTIVADAS",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.notifications_preparing",
+      "source_es": "Permiso concedido. Estamos preparando los avisos de llamadas y mensajes.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.notifications_denied",
+      "source_es": "No se concedió permiso. Actívalo desde los ajustes del sitio en Chrome.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.notifications_active",
+      "source_es": "Avisos activos en este dispositivo mientras YootushiiApp esté abierto.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.sign_in_required",
+      "source_es": "Inicia sesión para usar YootushiiApp.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.media_unavailable",
+      "source_es": "Archivo multimedia no disponible.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.media_load_failed",
+      "source_es": "No se pudo cargar este archivo. Vuelve a abrir la conversación.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.tap_to_play",
+      "source_es": "Toca ▶ para escuchar",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.download_audio",
+      "source_es": "Descargar audio",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.open_audio",
+      "source_es": "Abrir audio",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.playback_failed",
+      "source_es": "No se pudo reproducir. Intenta de nuevo.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.playing",
+      "source_es": "Reproduciendo…",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.paused",
+      "source_es": "Pausada",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.voice_note_finished",
+      "source_es": "Nota de voz finalizada",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.media_load_failed_generic",
+      "source_es": "No se pudo cargar el archivo multimedia.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.first_message_prompt",
+      "source_es": "Esta conversación está lista. ¡Envía el primer mensaje!",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.no_conversations",
+      "source_es": "Todavía no tienes conversaciones. Busca a alguien arriba.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.contacts_load_failed",
+      "source_es": "No se pudieron cargar tus contactos: ",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.no_contacts",
+      "source_es": "Todavía no tienes contactos aceptados. Busca personas y envía una solicitud.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.no_requests",
+      "source_es": "No tienes solicitudes pendientes.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.no_search_results",
+      "source_es": "No encontramos miembros con ese nombre o identificador.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.searching_members",
+      "source_es": "Buscando miembros...",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.handle_format",
+      "source_es": "Usa de 3 a 20 caracteres: letras, números o guion bajo.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.saving_handle",
+      "source_es": "Guardando identificador...",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.handle_failed",
+      "source_es": "No se pudo activar tu identificador. Inténtalo más tarde.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.play_voice_note",
+      "source_es": "Reproducir nota de voz",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.pause_voice_note",
+      "source_es": "Pausar nota de voz",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.audio_more_options",
+      "source_es": "Más opciones de audio",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.content_sent",
+      "source_es": "Contenido enviado.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.open_chat_to_share",
+      "source_es": "Abre una conversación antes de compartir archivos.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.video_too_large",
+      "source_es": "El video supera el límite de 25 MB.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.file_too_large",
+      "source_es": "El archivo supera el límite de 15 MB.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.file_type_unsupported",
+      "source_es": "El formato del archivo no es compatible.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.uploading_prefix",
+      "source_es": "Subiendo ",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.photo",
+      "source_es": "fotografía",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.video",
+      "source_es": "video",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.document",
+      "source_es": "documento",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.audio",
+      "source_es": "audio",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.send_failed",
+      "source_es": "No se pudo enviar: ",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.voice_unsupported",
+      "source_es": "Este navegador no permite grabar voz. Revisa los permisos de Chrome.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.recording_discarded",
+      "source_es": "Grabación desechada. No se envió.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.recording_empty",
+      "source_es": "La grabación quedó vacía. Inténtalo de nuevo.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.recording_now",
+      "source_es": "Grabando nota de voz. Pulsa el mismo botón para terminar y enviar.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.microphone_denied",
+      "source_es": "No se pudo acceder al micrófono. Revisa el permiso del navegador.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.stop_send_voice",
+      "source_es": "Detener y enviar nota de voz",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.stop_recording",
+      "source_es": "Detener grabación",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.discarding_recording",
+      "source_es": "Desechando grabación...",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.processing_voice",
+      "source_es": "Procesando nota de voz...",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.messages_load_failed",
+      "source_es": "No se pudieron cargar los mensajes: ",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.messaging_unavailable",
+      "source_es": "La mensajería todavía no está habilitada para esta cuenta. Contacta con soporte.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.file_send_failed",
+      "source_es": "No se pudo enviar el archivo: ",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.check_connection_storage",
+      "source_es": "comprueba la conexión y los permisos de almacenamiento.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "chat_runtime.voice_preview_pending",
+      "source_es": "Envía o cancela la nota pendiente antes de grabar otra.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.title",
+      "source_es": "ESTILO DE TU CHAT",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.description",
+      "source_es": "Personaliza tu sala con los colores de YootushiiApp.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.wallpaper_label",
+      "source_es": "DISEÑO DEL FONDO",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.wall_terracotta",
+      "source_es": "✦ Terracota",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.wall_dunes",
+      "source_es": "〰 Dunas",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.wall_sun",
+      "source_es": "☀ Sol guajiro",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.wall_caribbean",
+      "source_es": "≈ Mar Caribe",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.color_label",
+      "source_es": "COLOR DEL DISEÑO",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.color_black_yellow",
+      "source_es": "Negro y amarillo",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.color_blue",
+      "source_es": "Azul eléctrico",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.color_violet",
+      "source_es": "Violeta",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.color_graphite",
+      "source_es": "Grafito",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.color_green",
+      "source_es": "Verde profundo",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.color_copper",
+      "source_es": "Cobre",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.color_indigo",
+      "source_es": "Índigo",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.color_amber",
+      "source_es": "Ámbar",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.font_label",
+      "source_es": "TIPOGRAFÍA",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.font_arial",
+      "source_es": "Arial · Limpia",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.font_system",
+      "source_es": "Sistema · Moderna",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.font_verdana",
+      "source_es": "Verdana · Amplia",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.font_tahoma",
+      "source_es": "Tahoma · Compacta",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.font_trebuchet",
+      "source_es": "Trebuchet · Suave",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.font_georgia",
+      "source_es": "Georgia · Elegante",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.font_palatino",
+      "source_es": "Palatino · Editorial",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.font_times",
+      "source_es": "Times · Clásica",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.font_courier",
+      "source_es": "Courier · Técnica",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.font_lucida",
+      "source_es": "Lucida · Digital",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.font_handwriting",
+      "source_es": "Manuscrita · Sistema",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.size_label",
+      "source_es": "TAMAÑO DE LETRA",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.size_normal",
+      "source_es": "15 px · Normal",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "room.preview",
+      "source_es": "Nuestra palabra nos conecta.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.understood",
+      "source_es": "ENTENDIDO",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.search_prompt",
+      "source_es": "¿Qué palabra quieres buscar en esta conversación?",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.no_results_title",
+      "source_es": "Sin resultados",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.no_results_message",
+      "source_es": "No encontré esa palabra entre los mensajes que están cargados en esta conversación.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.identity_title",
+      "source_es": "Tu identidad Yootushii",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.identity_message",
+      "source_es": "Puedes editar tu identificador @ en la sección Tu identidad Yootushii. Guarda los cambios para aplicarlos.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.blocked_title",
+      "source_es": "Contactos bloqueados",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.blocked_message",
+      "source_es": "La pantalla de bloqueo todavía no está conectada. No hemos cambiado ni creado permisos o tablas.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.temporary_title",
+      "source_es": "Mensajes temporales",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.temporary_message",
+      "source_es": "La configuración de duración automática aún no está conectada. Tus mensajes actuales no se modificarán.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.phone_title",
+      "source_es": "Cambiar número",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.phone_message",
+      "source_es": "El cambio seguro de número requiere un flujo de verificación y recuperación. Aún no está habilitado; no cambies tu número desde aquí.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.passkey_title",
+      "source_es": "Clave de acceso",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.passkey_message",
+      "source_es": "El inicio de sesión con clave de acceso todavía no está implementado.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.security_title",
+      "source_es": "Notificaciones de seguridad",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.security_message",
+      "source_es": "Los avisos de seguridad de cuenta todavía no están conectados.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.updates_title",
+      "source_es": "Actualizaciones YootushiiApp",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.updates_message",
+      "source_es": "Esta sección está preparada en el menú. El centro de novedades se conectará cuando la pantalla de actualizaciones esté implementada.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.phone_new_prompt",
+      "source_es": "Escribe tu nuevo número con código de país (ejemplo: +573001234567).",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.phone_password_prompt",
+      "source_es": "Por seguridad, escribe tu contraseña actual. No se enviará ningún SMS.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.phone_success",
+      "source_es": "Tu nuevo número quedó asociado a la misma cuenta. Tus conversaciones, contactos y grupos se conservan.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.phone_error",
+      "source_es": "Comprueba el número y tu contraseña e inténtalo de nuevo.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "dialogs.phone_no_sms_warning",
+      "source_es": "No enviaremos SMS. El cambio se autoriza con tu contraseña actual, por lo que debes asegurarte de que el nuevo número es tuyo y está disponible. ¿Deseas continuar?",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.share_title",
+      "source_es": "Compartir en Yootushii",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.poll",
+      "source_es": "Encuesta",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.event",
+      "source_es": "Evento",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.ai_images",
+      "source_es": "Imágenes de IA",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.open_chat_first",
+      "source_es": "Abre una conversación antes de compartir.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.shared_in_chat",
+      "source_es": "Compartido en la conversación.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.location_unsupported",
+      "source_es": "Este navegador no permite compartir ubicación.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.location_request",
+      "source_es": "Solicitando permiso de ubicación…",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.location_denied",
+      "source_es": "No autorizaste el acceso a la ubicación.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.location_failed",
+      "source_es": "No se pudo obtener la ubicación. Activa el GPS e inténtalo de nuevo.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.contact_name_prompt",
+      "source_es": "Nombre del contacto que quieres compartir:",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.contact_phone_prompt",
+      "source_es": "Número de teléfono (opcional):",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.contact_email_prompt",
+      "source_es": "Correo electrónico (opcional):",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.poll_question_prompt",
+      "source_es": "¿Cuál es la pregunta de la encuesta?",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.poll_options_prompt",
+      "source_es": "Escribe 2 a 5 opciones separadas por coma:",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.poll_min_options",
+      "source_es": "La encuesta necesita al menos dos opciones.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.event_title_prompt",
+      "source_es": "Nombre del evento:",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.event_date_prompt",
+      "source_es": "Fecha y hora (ej. 20/12/2026 18:00):",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.event_place_prompt",
+      "source_es": "Lugar o enlace (opcional):",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.ai_prompt",
+      "source_es": "Describe la imagen que quieres crear con IA:",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.ai_not_connected",
+      "source_es": "Solicitud preparada: la generación de imágenes necesita conectar un servicio de IA seguro. Aún no se enviará como imagen.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.video",
+      "source_es": "Vídeo",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.photo",
+      "source_es": "Foto",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.video_note",
+      "source_es": "Nota de vídeo",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.emoji_frequent",
+      "source_es": "Frecuentes",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.emoji_gestures",
+      "source_es": "Gestos",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.emoji_hearts",
+      "source_es": "Corazones",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.emoji_symbols",
+      "source_es": "Símbolos",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.emoji_animals",
+      "source_es": "Animales",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.emoji_selector",
+      "source_es": "Selector de emojis",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "composer.emoji_title",
+      "source_es": "EMOJIS · YOOTUSHII",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.call_label",
+      "source_es": "LLAMADA",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.video_hint",
+      "source_es": "Toca una ventana para ampliarla",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.accept",
+      "source_es": "ACEPTAR",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.reject",
+      "source_es": "RECHAZAR",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.mute",
+      "source_es": "Silenciar",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.microphone_off",
+      "source_es": "Micrófono apagado",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.camera",
+      "source_es": "Cámara",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.camera_off",
+      "source_es": "Cámara apagada",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.switch_camera",
+      "source_es": "Girar",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.profile_photo",
+      "source_es": "Foto de perfil",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.camera_switch_failed",
+      "source_es": "No se pudo cambiar la cámara: ",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.no_active_call",
+      "source_es": "No hay una llamada activa.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.connected",
+      "source_es": "Conexión establecida. Disfruta la llamada.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.connection_failed",
+      "source_es": "No se pudo conectar. La red puede necesitar un servidor TURN.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.connection_interrupted",
+      "source_es": "Conexión interrumpida. Intentando recuperar…",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.peer_busy",
+      "source_es": "La persona está ocupada.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.rejected",
+      "source_es": "La llamada fue rechazada.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.peer_ended",
+      "source_es": "La otra persona terminó la llamada.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.dialog_title",
+      "source_es": "YOOTUSHII · LLAMADAS",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.process_failed",
+      "source_es": "No se pudo procesar la llamada.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.open_chat_title",
+      "source_es": "Abre una conversación",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.open_chat_message",
+      "source_es": "Para llamar, primero entra al chat de la persona.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.in_progress_title",
+      "source_es": "Llamada en curso",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.in_progress_message",
+      "source_es": "Ya existe una llamada activa en este dispositivo.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.unsupported_title",
+      "source_es": "Dispositivo no compatible",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.unsupported_message",
+      "source_es": "Este navegador no permite acceder a cámara/micrófono o no admite WebRTC. Abre YootushiiApp desde Chrome actualizado y mediante HTTPS.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.permission_prefix",
+      "source_es": "Solicitando permiso de ",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.camera_and_microphone",
+      "source_es": "cámara y micrófono…",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.microphone",
+      "source_es": "micrófono…",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.calling_prefix",
+      "source_es": "Llamando a ",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.calling_suffix",
+      "source_es": "… Esperando respuesta.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.start_failed_title",
+      "source_es": "No se pudo iniciar la llamada",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.permission_help",
+      "source_es": "Revisa los permisos de cámara y micrófono.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.connecting_peer",
+      "source_es": "Conectando con la otra persona…",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.accept_failed_title",
+      "source_es": "No se pudo aceptar",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.device_permission_help",
+      "source_es": "Revisa los permisos del dispositivo.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.default_contact",
+      "source_es": "Usuario Yootushii",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "calls.connecting",
+      "source_es": "Conectando…",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.accept",
+      "source_es": "ACEPTAR",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.reject",
+      "source_es": "RECHAZAR",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.photo_of",
+      "source_es": "Foto de ",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.contact",
+      "source_es": "contacto",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.open",
+      "source_es": "ABRIR",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.open_chat_failed",
+      "source_es": "No se pudo abrir el chat: ",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.public_handle",
+      "source_es": "Tu identificador público es @",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.no_handle",
+      "source_es": "Todavía no tienes identificador. Crea uno para que otros puedan encontrarte.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.handle_saved",
+      "source_es": "Identificador guardado: @",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.requests_load_failed",
+      "source_es": "No se pudieron cargar las solicitudes. Ejecuta la configuración de contactos en Supabase.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.accept_failed",
+      "source_es": "No se pudo aceptar: ",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.accepted",
+      "source_es": "Contacto aceptado. Ya pueden escribirse y llamarse cuando las llamadas estén activadas.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.reject_failed",
+      "source_es": "No se pudo rechazar: ",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.rejected",
+      "source_es": "Solicitud rechazada.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.search_min_chars",
+      "source_es": "Escribe al menos 2 caracteres para buscar.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.search_failed",
+      "source_es": "No se pudo buscar: ",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.open_chat",
+      "source_es": "ABRIR CHAT",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.request_sent",
+      "source_es": "Solicitud enviada. Podrás conversar cuando la otra persona la acepte.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.request_sent_label",
+      "source_es": "SOLICITUD ENVIADA",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.view_request",
+      "source_es": "VER SOLICITUD",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.request",
+      "source_es": "SOLICITAR",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "contacts.sending",
+      "source_es": "ENVIANDO...",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.eyebrow",
+      "source_es": "LENGUA · CULTURA · TERRITORIO",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.title",
+      "source_es": "A’yatawaa",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.intro",
+      "source_es": "Un espacio para aprender, consultar y compartir conocimientos con respeto.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.review_notice",
+      "source_es": "Los nombres y significados de esta sección proceden de materiales aportados al proyecto y están pendientes de revisión comunitaria. No representan definiciones oficiales.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.textile_kicker",
+      "source_es": "MEMORIA TEXTIL",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.textile_title",
+      "source_es": "Kanasü · Tejidos y significados",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.language_kicker",
+      "source_es": "LENGUA VIVA",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.glossary_title",
+      "source_es": "Pütchi · Glosario Wayuunaiki",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.open_dictionary",
+      "source_es": "Abrir diccionario ↗",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.search",
+      "source_es": "Buscar palabra o significado…",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.all",
+      "source_es": "Todas",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.greetings",
+      "source_es": "Saludos",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.family",
+      "source_es": "Familia",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.territory",
+      "source_es": "Territorio",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.nature",
+      "source_es": "Naturaleza",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.culture",
+      "source_es": "Cultura",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.crafts",
+      "source_es": "Artesanía",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "ayatawaa_screen.provenance",
+      "source_es": "Los significados son referencias aportadas y pueden depender del contexto. Las traducciones no validadas se identifican como provisionales.",
+      "status": "needs-speaker-translation-and-validation"
+    },
+    {
+      "key": "welcome.description",
+      "source_es": "Un espacio para encontrarnos, conversar y compartir. Una comunidad digital con identidad propia, nacida en La Guajira.",
+      "status": "needs-speaker-translation-and-validation"
+    }
+  ]
+}

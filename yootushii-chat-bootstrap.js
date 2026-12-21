@@ -239,30 +239,99 @@ async function start() {
   });
   chatTabButton?.addEventListener("click", (event) => { event.preventDefault(); showChatTab(); });
 
-  // Share a real invitation link without requesting access to the user's contacts.
+  // Invitaciones con selección explícita de contacto y canal (SMS o WhatsApp).
   const inviteButton = document.getElementById("chatInviteContactsButton");
   const inviteStatus = document.getElementById("chatInviteContactsStatus");
-  if (inviteButton) {
+  if (inviteButton && inviteStatus) {
+    const inviteUrl = "https://diegoalbertodecastromedina-creator.github.io/YootushiiApp/auth.html";
+    const inviteText = "¡Únete a YootushiiApp! Mensajería hecha desde La Guajira: " + inviteUrl;
+    const chooser = document.createElement("div");
+    chooser.id = "yootushiiInviteChooser";
+    chooser.hidden = true;
+    chooser.style.cssText = "display:grid;gap:9px;margin:10px 0;padding:12px;border:1px solid #D99B48;border-radius:14px;background:#102D43";
+    const contactSelect = document.createElement("select");
+    contactSelect.setAttribute("aria-label", "Selecciona un contacto");
+    contactSelect.style.cssText = "width:100%;min-height:42px;border-radius:10px;padding:8px";
+    const firstOption = document.createElement("option");
+    firstOption.value = "";
+    firstOption.textContent = "Selecciona un contacto del teléfono";
+    contactSelect.appendChild(firstOption);
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px";
+    const smsButton = document.createElement("button");
+    smsButton.type = "button";
+    smsButton.textContent = "Invitar por SMS";
+    const whatsappButton = document.createElement("button");
+    whatsappButton.type = "button";
+    whatsappButton.textContent = "Invitar por WhatsApp";
+    actions.append(smsButton, whatsappButton);
+    chooser.append(contactSelect, actions);
+    inviteStatus.insertAdjacentElement("afterend", chooser);
+    let selectedPhone = "";
+    contactSelect.addEventListener("change", () => {
+      selectedPhone = contactSelect.value;
+      smsButton.disabled = whatsappButton.disabled = !selectedPhone;
+    });
+    smsButton.disabled = whatsappButton.disabled = true;
+    function normalizedPhone(value) {
+      let digits = String(value || "").replace(/\\D/g, "");
+      if (digits.length === 10 && digits.startsWith("3")) digits = "57" + digits;
+      return digits;
+    }
+    smsButton.addEventListener("click", () => {
+      if (!selectedPhone) return;
+      const phone = selectedPhone.replace(/[^+0-9]/g, "");
+      window.location.href = "sms:" + phone + "?body=" + encodeURIComponent(inviteText);
+      inviteStatus.textContent = "Abriendo Mensajes para confirmar el envío.";
+    });
+    whatsappButton.addEventListener("click", () => {
+      const phone = normalizedPhone(selectedPhone);
+      if (!phone) return;
+      window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(inviteText), "_blank", "noopener");
+      inviteStatus.textContent = "Abriendo WhatsApp con la invitación preparada.";
+    });
     inviteButton.addEventListener("click", async () => {
-      const inviteUrl = "https://diegoalbertodecastromedina-creator.github.io/YootushiiApp/auth.html";
-      const inviteText = "¡Únete a YootushiiApp! Mensajería hecha desde La Guajira: " + inviteUrl;
-      if (inviteStatus) inviteStatus.textContent = "";
+      chooser.hidden = !chooser.hidden;
+      chooser.style.display = chooser.hidden ? "none" : "grid";
+      if (chooser.hidden) return;
+      inviteStatus.textContent = "Solicitando permiso para consultar tus contactos…";
       try {
-        if (navigator.share) {
-          await navigator.share({ title: "YootushiiApp", text: inviteText, url: inviteUrl });
-          if (inviteStatus) inviteStatus.textContent = "Invitación compartida.";
+        const contactsApi = window.YootushiiNativeContacts;
+        if (contactsApi?.listContacts) {
+          const result = await contactsApi.listContacts();
+          const contacts = (result?.contacts || []).flatMap(contact =>
+            (contact.tel || []).map(phone => ({name: contact.name || "Contacto", phone}))
+          );
+          contactSelect.querySelectorAll("option:not(:first-child)").forEach(option => option.remove());
+          contacts.forEach(contact => {
+            const option = document.createElement("option");
+            option.value = contact.phone;
+            option.textContent = contact.name + " · " + contact.phone;
+            contactSelect.appendChild(option);
+          });
+          inviteStatus.textContent = contacts.length
+            ? "Elige una persona y después selecciona SMS o WhatsApp."
+            : "No encontramos números en la agenda de este dispositivo.";
           return;
         }
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(inviteText);
-          if (inviteStatus) inviteStatus.textContent = "Enlace de invitación copiado. Compártelo con tus contactos.";
+        if (navigator.contacts?.select) {
+          const contacts = await navigator.contacts.select(["name", "tel"], {multiple:false});
+          const contact = contacts?.[0];
+          const phone = contact?.tel?.[0];
+          if (phone) {
+            const option = document.createElement("option");
+            option.value = phone;
+            option.textContent = (contact.name?.[0] || "Contacto") + " · " + phone;
+            contactSelect.appendChild(option);
+            contactSelect.value = phone;
+            contactSelect.dispatchEvent(new Event("change"));
+            inviteStatus.textContent = "Contacto seleccionado. Elige SMS o WhatsApp.";
+          }
           return;
         }
-        window.prompt("Copia y comparte este enlace de invitación:", inviteText);
-        if (inviteStatus) inviteStatus.textContent = "Comparte el enlace con las personas que quieras invitar.";
+        inviteStatus.textContent = "La agenda del teléfono solo está disponible en la APK. También puedes compartir el enlace desde el menú de compartir.";
       } catch (error) {
-        if (error && error.name === "AbortError") return;
-        if (inviteStatus) inviteStatus.textContent = "No se pudo compartir automáticamente. Inténtalo de nuevo.";
+        inviteStatus.textContent = error?.message || "No se pudo consultar la agenda. Puedes conceder el permiso e intentarlo de nuevo.";
       }
     });
   }

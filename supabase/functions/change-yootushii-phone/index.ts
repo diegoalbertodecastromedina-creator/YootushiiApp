@@ -20,7 +20,7 @@ Deno.serve(async (request: Request) => {
   const origin = request.headers.get("origin");
   if (origin && origin !== allowedOrigin) return json(403, { error: "Origen no autorizado." });
   if (request.method !== "POST") return json(405, { error: "Método no permitido." });
-  if (!request.headers.get("authorization")?.match(/^Bearer\\s+.+$/i)) {
+  if (!(request.headers.get("authorization") || "").toLowerCase().startsWith("bearer ")) {
     return json(401, { error: "Inicia sesión para cambiar tu número." });
   }
 

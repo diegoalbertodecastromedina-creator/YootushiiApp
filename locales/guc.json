@@ -1,6 +1,6 @@
 {
   "welcome_title": "Antaa anain sünain YootushiiApp",
-  "welcome_subtitle": "WAPÜTCHI, WA'ATAPAJIRAAYA",
+  "welcome_subtitle": "Wapütchi, wakuaippa",
   "tabs": {
     "chats": "Yootoo",
     "groups": "Outkajawaa",
@@ -95,7 +95,6 @@
     "done": "Aja'ttüsü",
     "loading": "Achajawaa..."
   },
-  "_notice": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español. Conservar literalmente las variantes aportadas y validar con hablantes competentes.",
   "menu": {
     "privacy": "Anajawaa pütchi",
     "account": "Takuaippa",
@@ -109,22 +108,19 @@
     "updates": "Kasachiki",
     "updates_title": "Kasachiki",
     "enable_notifications": "Pütchi antüsü",
-    "security": "Aa'inmajaa",
-    "language_note": "Wayuunaiki está en proceso de revisión comunitaria; los textos aún no traducidos se muestran en español. Conservar literalmente las variantes aportadas y validar con hablantes competentes.",
-    "phone_hint": "Cambiar número con tu contraseña, conservando la cuenta"
+    "security": "Aa'inmajaa"
   },
   "home": {
-    "brand_tag": "WAPÜTCHI, WA'ATAPAJIRAAYA",
-    "footer": "YOOTUSHIIAPP · AAINJÜNÜSÜ WAJIIRAJEE, SÜNAAINJEE KOJUTAA SÜMÜIN WAKUAIPPA."
+    "brand_tag": "Wapütchi, wakuaippa",
+    "footer": "YOOTUSHIIAPP · AAINJÜNÜSÜ WAJIIRAJEE, SÜNAAINJEE KOJUTAA SÜMÜIN WAKUAIPPA"
   },
   "welcome": {
     "title": "Antaa anain sünain YootushiiApp",
     "slogan": "Püma'ana. Pünüiki. Püwayuuse.",
-    "subtitle": "WAPÜTCHI, WA'ATAPAJIRAAYA",
+    "subtitle": "Wapütchi, wakuaippa",
     "agree_and_continue": "Anasü, o'unaa",
     "terms": "Pütchi akuaippa",
     "origin_banner": "WAJIIRAJEE · SÜMÜIN MMAPAKAT SÜPÜSHUA'A",
-    "description": "Wanee ma'ana süpüla we'raajiraain, wayootüin otta washaatiraain. Wanee outkajawaa sünain akuaippa süma'ana kasa anasü, jemeyulü sünain Wajiira.",
     "badge": "SUKUAIPPA WAJIIRA"
   },
   "auth": {
@@ -143,27 +139,7 @@
     "send_sms": "ALU'UJAWAA PÜTCHI E'RAAJIA SMS",
     "create_account": "Akumajaa takuaippa",
     "create_account_link": "Akumajaa takuaippa",
-    "back_chat": "← O'unaa sünain yootoo",
-    "modes": {
-      "phoneLogin": {
-        "title": "Entra a tu comunidad",
-        "intro": "Usa tu número de celular y contraseña. No necesitas SMS ni correo electrónico."
-      },
-      "phoneSignup": {
-        "title": "Crea tu cuenta",
-        "intro": "Regístrate con tu número, nombre de usuario y contraseña. Tu número no será visible para otros."
-      }
-    },
-    "session": {
-      "title": "Eesü wanee pükwenta jutatüsü",
-      "intro": "Eesü süpüla püsürütüin sünain püyootooin jee müsia püsürülaain tüü süpüla paashajüin wanee kweenta.",
-      "continue": "O'UNAA SÜNAIN YOOTUSHII",
-      "logout": "Asürülaa",
-      "device_open": "Jutatüsü pükwenta yaa sünain tü kasaakat."
-    },
-    "phone_password_note": "Acceso privado · sin SMS",
-    "login_phone_password": "ENTRAR CON MI NÚMERO",
-    "new_password": "Contraseña (mínimo 8 caracteres)"
+    "back_chat": "← O'unaa sünain yootoo"
   },
   "labels": {
     "contacts": "Wayuukana",
@@ -198,7 +174,6 @@
     "end": "Aja'ttaa aashajawaa",
     "incoming": "Aashajawaa antüsü"
   },
-  "_source_note": "Catálogo Wayuunaiki integrado desde el bloque JSON aportado por el usuario el 14 de diciembre de 2026. Conservar literalmente sus variantes; no completar claves faltantes sin validación.",
   "register": {
     "title": "Akumajaa takuaippa",
     "upload_photo": "A'ülüjaa ayaakuwaa",
@@ -230,17 +205,10 @@
       "arijuna": "Arijuna / Waneejatü"
     }
   },
-  "dialogs": {
-    "phone_title": "Cambiar número",
-    "phone_new_prompt": "Escribe tu nuevo número con código de país (ejemplo: +573001234567).",
-    "phone_password_prompt": "Por seguridad, escribe tu contraseña actual. No se enviará ningún SMS.",
-    "phone_success": "Tu nuevo número quedó asociado a la misma cuenta. Tus conversaciones, contactos y grupos se conservan.",
-    "phone_error": "Comprueba el número y tu contraseña e inténtalo de nuevo.",
-    "phone_no_sms_warning": "No enviaremos SMS. El cambio se autoriza con tu contraseña actual, por lo que debes asegurarte de que el nuevo número es tuyo y está disponible. ¿Deseas continuar?"
-  },
   "invites": {
     "title": "A'ülüjaa wanee wayuu",
     "sms": "SMS",
     "whatsapp": "WhatsApp"
-  }
+  },
+  "app_name": "YootushiiApp"
 }

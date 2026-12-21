@@ -11,7 +11,7 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
     await cp(join(root, entry.name), join(out, entry.name));
   }
 }
-for (const dir of ["assets", "legacy-extraction", "locales"]) {
+for (const dir of ["assets", "legacy-extraction", "locales", "data"]) {
   if (existsSync(join(root, dir))) await cp(join(root, dir), join(out, dir), { recursive: true });
 }
 execFileSync("npx", ["esbuild", "native-contacts-entry.js", "--bundle", "--format=iife", "--outfile=www/native-contacts.js"], { stdio: "inherit" });

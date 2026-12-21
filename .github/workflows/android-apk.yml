@@ -101,7 +101,7 @@ jobs:
         run: npx cap sync android
       - name: Apply exact original Yootushii logo to Android launcher
         run: |
-          sudo apt-get update
+          sudo apt-get update || true
           sudo apt-get install -y imagemagick
           RES="android/app/src/main/res"
           mkdir -p "$RES/mipmap-anydpi-v26" "$RES/values" "$RES/drawable-nodpi"

@@ -100,48 +100,7 @@ async function start() {
     if (opening && searchInput) { searchInput.focus(); searchInput.scrollIntoView({behavior:"smooth",block:"center"}); }
   });
 
-  // YootushiiApp: emoji picker attached to the real message composer.
-  const emojiButton = document.getElementById("chatEmojiButton");
-  const composeInput = document.getElementById("chatComposeInput");
-  if (emojiButton && composeInput) {
-    const picker = document.createElement("div");
-    picker.id = "yootushiiEmojiPicker";
-    picker.hidden = true;
-    picker.setAttribute("aria-label", "Selector de emojis");
-    picker.style.cssText = "position:fixed;z-index:9999;left:12px;right:12px;bottom:82px;max-width:420px;margin:auto;padding:12px;display:none;grid-template-columns:repeat(8,1fr);gap:6px;border:1px solid #D94E34;border-radius:16px;background:#0F2940;box-shadow:0 12px 40px #0009";
-    const emojis = "😀 😃 😄 😁 😆 😅 😂 🙂 🙃 😉 😊 😍 🥰 😘 😎 🤗 🤔 😴 😢 😭 😡 🙏 👏 👍 👎 ❤️ 🧡 💛 💚 💙 💜 🔥 ✨ 🎉 🌞 🌵 🏜️ 🐪 🦎 🧉 🎶 🎵 💬 📍".split(" ");
-    emojis.forEach((emoji) => {
-      const item = document.createElement("button");
-      item.type = "button";
-      item.textContent = emoji;
-      item.setAttribute("aria-label", "Insertar " + emoji);
-      item.style.cssText = "border:0;border-radius:9px;padding:7px 2px;background:#17486A;color:white;font-size:23px";
-      item.addEventListener("click", () => {
-        const start = composeInput.selectionStart ?? composeInput.value.length;
-        const end = composeInput.selectionEnd ?? start;
-        composeInput.value = composeInput.value.slice(0,start) + emoji + composeInput.value.slice(end);
-        composeInput.focus();
-        composeInput.setSelectionRange(start + emoji.length,start + emoji.length);
-        composeInput.dispatchEvent(new Event("input",{bubbles:true}));
-      });
-      picker.appendChild(item);
-    });
-    document.body.appendChild(picker);
-    emojiButton.addEventListener("click", () => {
-      if (composeInput.disabled) return;
-      picker.hidden = !picker.hidden;
-      picker.style.display = picker.hidden ? "none" : "grid";
-    });
-    document.addEventListener("click", (event) => {
-      if (event.target !== emojiButton && !picker.contains(event.target)) {
-        picker.hidden = true;
-        picker.style.display = "none";
-      }
-    });
-    const syncEmoji = () => { emojiButton.disabled = composeInput.disabled; };
-    new MutationObserver(syncEmoji).observe(composeInput,{attributes:true,attributeFilter:["disabled"]});
-    syncEmoji();
-  }
+  // El selector de emojis se gestiona una sola vez desde chat-runtime.js.
 
   // Navegación independiente entre Chats, Grupos y Llamadas.
   const groupsTabButton = document.getElementById("groupsTabButton");

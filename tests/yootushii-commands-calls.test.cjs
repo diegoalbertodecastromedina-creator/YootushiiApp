@@ -290,3 +290,11 @@ test("El botón físico y el gesto de Android retroceden desde la conversación 
   assert.ok(bootstrap.includes('document.getElementById("chatBackButton")?.click()'));
   assert.ok(bootstrap.includes('window.location.href = "./"'));
 });
+
+test("El icono de cámara superior abre los modos de foto, vídeo y nota de vídeo", () => {
+  assert.ok(runtime.includes('const chatTopCameraButton=document.getElementById("chatTopCameraButton")'));
+  assert.ok(runtime.includes('chatTopCameraButton.addEventListener("click",chatOpenCameraModes)'));
+  assert.ok(runtime.includes('function chatOpenCameraModes()'));
+  assert.ok(runtime.includes('if(mode==="photo")chatCameraPhotoInput.click()'));
+  assert.ok(runtime.includes('if(mode==="video"||mode==="note")chatVideoInput.click()'));
+});

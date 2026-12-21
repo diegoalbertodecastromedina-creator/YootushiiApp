@@ -105,9 +105,7 @@
     async function changePhone(newPhoneValue) {
       const newPhone = normalizePhone(newPhoneValue);
       if (!session || !session.user) throw new Error("Inicia sesión antes de cambiar tu número.");
-      const result = await supabase.functions.invoke("change-yootushii-phone", {
-        body: { newPhone }
-      });
+      const result = await supabase.functions.invoke("change-yootushii-phone", { body: { newPhone } });
       if (result.error) return report(result.error);
       return { ...(result.data || {}), phone: newPhone, verificationRequired: true };
     }
@@ -116,14 +114,13 @@
       const phone = normalizePhone(phoneValue);
       const token = String(tokenValue || "").trim();
       if (!session || !session.user) throw new Error("Inicia sesión antes de verificar tu nuevo número.");
-      if (!/^\\d{6,8}$/.test(token)) throw new Error("Escribe el código de verificación recibido por SMS.");
+      if (!/^\d{6,8}$/.test(token)) throw new Error("Escribe el código de verificación recibido por SMS.");
       const result = await supabase.auth.verifyOtp({ phone, token, type: "phone_change" });
       if (result.error) return report(result.error);
       session = result.data ? result.data.session : session;
       onSessionChange(session, "USER_UPDATED");
       return result.data;
     }
-
     async function signOut() {
       const result = await supabase.auth.signOut();
       if (result.error) return report(result.error);

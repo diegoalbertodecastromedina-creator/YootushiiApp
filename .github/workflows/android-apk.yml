@@ -10,6 +10,8 @@ on:
       - "native/android/**"
       - "logo.svg"
       - "chat.html"
+      - "diccionario.html"
+      - "data/**"
       - "auth.html"
       - "legacy-extraction/chat-styles.css"
       - "legacy-extraction/yootushii-auth-adapter.js"

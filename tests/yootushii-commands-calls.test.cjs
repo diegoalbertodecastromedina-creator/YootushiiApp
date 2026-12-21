@@ -157,8 +157,8 @@ test("Yootushii push worker displays incoming calls and opens an actionable call
   assert.ok(pushWorker.includes('self.registration.showNotification'));
   assert.ok(pushWorker.includes('options.actions=[{action:"answer"'));
   assert.ok(pushWorker.includes('{action:"reject",title:"Rechazar"}'));
-  assert.ok(pushWorker.includes('action: "answer"'));
-  assert.ok(pushWorker.includes('action: "reject"'));
+  assert.ok(pushWorker.includes('{action:"answer",title:"Contestar"}'));
+  assert.ok(pushWorker.includes('{action:"reject",title:"Rechazar"}'));
   assert.ok(pushWorker.includes('target.searchParams.set("incomingCall", data.callId)'));
 });
 

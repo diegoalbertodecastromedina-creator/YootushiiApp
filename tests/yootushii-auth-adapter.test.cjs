@@ -90,10 +90,8 @@ test("requests verification before changing the phone and preserves the existing
   const adapter = createAdapter(client);
   await adapter.init();
   const result = await adapter.changePhone("+573009998877");
-  const invoke = client.calls.find(call => call[0] === "invoke");
-  assert.equal(invoke[1], "change-yootushii-phone");
-  assert.equal(invoke[2].body.newPhone, "+573009998877");
-  assert.equal(Object.hasOwn(invoke[2].body, "currentPassword"), false);
+  const update = client.calls.find(call => call[0] === "updateUser");
+  assert.equal(update[1].phone, "+573009998877");
   assert.equal(result.verificationRequired, true);
   await adapter.verifyPhoneChange("+573009998877", "123456");
   const verification = client.calls.find(call => call[0] === "verifyOtp");

@@ -210,5 +210,26 @@
     "sms": "SMS",
     "whatsapp": "WhatsApp"
   },
-  "app_name": "YootushiiApp"
+  "app_name": "YootushiiApp",
+  "dictionary": {
+    "page_title": "Pütchi Wayuunaiki · YootushiiApp",
+    "eyebrow": "ANÜIKII · AKUAIPPA · WAYUU",
+    "title": "Pütchi Wayuunaiki",
+    "intro": "Achajaa pütchi sünain wayuunaiki jee sünüiki.",
+    "search_placeholder": "Achajawaa pütchi jee sünüiki…",
+    "all": "Süpüshua'a",
+    "greetings": "Asakiraa",
+    "family": "Apüshi",
+    "territory": "Mma'ipakat",
+    "nature": "Kasa eekai mma'ulu'u",
+    "culture": "Akuaippa",
+    "crafts": "Aainjalaa",
+    "count": "{count} pütchi sulu'u wayuunaiki",
+    "pronunciation": "Aashajaa pütchi",
+    "no_results": "Nnojoishi pütchi. Achajaa wanee.",
+    "copy": "Ashajaa waneejatü",
+    "copied": "Ashajüsü",
+    "back": "← O'unaa sünain app",
+    "pair": "Wayuunaiki ↔ Español"
+  }
 }

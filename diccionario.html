@@ -3,99 +3,43 @@
 <style>
 :root{color-scheme:dark;--blue:#0F4C81;--deep:#071b2d;--terra:#D94E34;--sun:#F2A900;--sand:#FAF3E3;--muted:#b9cbd5}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0%,#D94E3420,transparent 38%),linear-gradient(145deg,#071b2d,#0d3552);color:var(--sand);font-family:Nunito,"Trebuchet MS",Arial,sans-serif;min-height:100vh}
-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,calc((100vw - 900px)/2));background:#0b2b43ed;border-bottom:1px solid #F2A90055;backdrop-filter:blur(16px)}
-.brand{font-weight:900;letter-spacing:.4px}.brand span{color:var(--sun)}a{color:var(--sand);text-decoration:none}.back{border:1px solid #F2A90066;border-radius:999px;padding:9px 14px;font-size:12px}
-main{max-width:900px;margin:auto;padding:28px 18px 60px}.eyebrow{color:var(--sun);font-size:10px;font-weight:900;letter-spacing:2px}.hero h1{font-size:clamp(30px,6vw,48px);margin:9px 0 8px;letter-spacing:-1.4px}.hero p{color:#c4d3dc;line-height:1.65;max-width:680px;font-size:14px}
-.search{position:sticky;top:62px;z-index:1;margin:22px 0 12px;padding:10px;background:#0b2b43;border:1px solid #ffffff20;border-radius:17px;box-shadow:0 12px 32px #0003}
-input{width:100%;min-height:48px;border:1px solid #ffffff22;border-radius:12px;background:#061827;color:white;padding:0 15px;font:inherit;outline:none}input:focus{border-color:var(--sun);box-shadow:0 0 0 3px #F2A90020}
-.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;padding:5px 4px 0}
-.list{display:grid;gap:9px;margin-top:15px}.entry{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:15px 16px;border:1px solid #ffffff18;border-radius:15px;background:linear-gradient(120deg,#ffffff0d,#ffffff05)}
-.word{font-size:17px;font-weight:900;color:#fff}.meaning{font-size:13px;color:#d5e1e6;margin-top:4px}.tag{font-size:9px;letter-spacing:1px;color:var(--sun);text-transform:uppercase}.copy{border:1px solid #F2A90055;border-radius:50%;width:38px;height:38px;background:#ffffff08;color:var(--sun);font-size:17px;cursor:pointer}
-.note{margin-top:22px;padding:15px 17px;border-left:3px solid var(--sun);background:#ffffff08;border-radius:0 12px 12px 0;color:#c7d5dd;font-size:12px;line-height:1.65}.empty{padding:28px;text-align:center;color:var(--muted)}
-@media(min-width:650px){.list{grid-template-columns:1fr 1fr}}
+header{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px max(14px,calc((100vw - 900px)/2));background:#0b2b43ed;border-bottom:1px solid #F2A90055;backdrop-filter:blur(16px)}
+.brand{font-weight:900;letter-spacing:.4px;font-size:13px}.brand span{color:var(--sun)}a{color:var(--sand);text-decoration:none}.back{border:1px solid #F2A90066;border-radius:999px;padding:8px 11px;font-size:11px}
+select{max-width:116px;padding:8px 7px;border:1px solid #F2A90066;border-radius:10px;background:#092B45;color:var(--sand);font:inherit;font-size:11px}
+main{max-width:900px;margin:auto;padding:24px 16px 55px}.eyebrow{color:var(--sun);font-size:10px;font-weight:900;letter-spacing:2px}.hero h1{font-size:clamp(27px,6vw,42px);margin:8px 0;letter-spacing:-1px}.hero p{color:#c4d3dc;line-height:1.55;max-width:680px;font-size:13px}
+.search{position:sticky;top:68px;z-index:2;margin:17px 0 8px;padding:9px;background:#0b2b43;border:1px solid #ffffff20;border-radius:15px;box-shadow:0 12px 32px #0003}
+input{width:100%;min-height:44px;border:1px solid #ffffff22;border-radius:11px;background:#061827;color:white;padding:0 13px;font:inherit;font-size:14px;outline:none}input:focus{border-color:var(--sun);box-shadow:0 0 0 3px #F2A90020}
+.categories{display:flex;gap:7px;overflow-x:auto;padding:11px 1px 8px;scrollbar-width:none}.categories::-webkit-scrollbar{display:none}
+.cat{flex:0 0 auto;border:1px solid #F2A90066;border-radius:999px;background:#ffffff09;color:var(--sand);padding:6px 10px;font-size:10px;font-weight:800;cursor:pointer}.cat.active{background:var(--terra);border-color:var(--terra);color:white}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:10px;padding:5px 3px 0}
+.list{display:grid;gap:8px;margin-top:12px}.entry{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center;padding:12px 13px;border:1px solid #ffffff18;border-radius:13px;background:linear-gradient(120deg,#ffffff0d,#ffffff05)}
+.word{font-size:16px;font-weight:900;color:#fff}.meaning{font-size:12px;color:#d5e1e6;margin-top:4px;line-height:1.45}.tag{font-size:9px;letter-spacing:.6px;color:var(--sun);text-transform:uppercase}.pron{font-size:10px;color:#9fc6df;margin-top:5px}.copy{border:1px solid #F2A90055;border-radius:50%;width:31px;height:31px;background:#ffffff08;color:var(--sun);font-size:14px;cursor:pointer}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:13px}
+@media(min-width:650px){.list{grid-template-columns:1fr 1fr}}button:focus-visible,select:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 </style></head><body>
-<header><div class="brand">YOOTUSHII<span>APP</span> · DICCIONARIO DEL DIALECTO</div><label for="dictionaryLanguage" data-i18n="settings.language" style="font-size:10px;color:#FAF3E3">Idioma</label><select id="dictionaryLanguage" aria-label="Idioma de la aplicación" data-i18n-aria="settings.language" style="max-width:112px;padding:8px 7px;border:1px solid #F2A90066;border-radius:10px;background:#092B45;color:#FAF3E3;font:inherit;font-size:11px"><option value="es">Español</option><option value="en">English</option><option value="guc">Wayuunaiki</option><option value="ar">Árabe</option></select><a class="back" href="chat.html" data-i18n="dictionary.back">← Volver a la aplicación</a></header>
-<main><section class="hero"><div class="eyebrow" data-i18n="dictionary.eyebrow">LENGUA · MEMORIA · COMUNIDAD</div><h1 data-i18n="dictionary.title">Diccionario Wayuunaiki</h1><p data-i18n="dictionary.intro">Consulta las palabras y expresiones reunidas para la interfaz de YootushiiApp. Puedes buscar por la expresión en Wayuunaiki o por su significado en español.</p></section>
-<div class="search"><input id="query" type="search" placeholder="Buscar palabra o significado…" data-i18n-placeholder="dictionary.search" autocomplete="off" aria-label="Buscar en el diccionario" data-i18n-aria="chat_screen.search_placeholder"><div class="meta"><span id="count" aria-live="polite"></span><span data-i18n="dictionary.pair">Wayuunaiki ↔ Español</span></div></div>
-<section id="entries" class="list" aria-live="polite"></section>
-<aside class="note" data-i18n="dictionary.notice">Las expresiones incorporadas desde el diccionario entregado se conservan literalmente. No se sustituyen ni se completan con traducciones inventadas.</aside>
+<header><div class="brand">YOOTUSHII<span>APP</span> · <span data-i18n="dictionary.title">Diccionario Wayuunaiki</span></div><label for="dictionaryLanguage" data-i18n="settings.language" style="font-size:10px;color:#FAF3E3">Idioma</label><select id="dictionaryLanguage" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option><option value="guc">Wayuunaiki</option><option value="ar">Árabe</option></select><a class="back" href="chat.html" data-i18n="dictionary.back">← Volver a la aplicación</a></header>
+<main><section class="hero"><div class="eyebrow" data-i18n="dictionary.eyebrow">LENGUA · MEMORIA · COMUNIDAD</div><h1 data-i18n="dictionary.title">Diccionario Wayuunaiki</h1><p data-i18n="dictionary.intro">Explora expresiones Wayuunaiki. Busca por palabra, significado o etiqueta.</p></section>
+<div class="search"><input id="query" type="search" placeholder="Buscar palabra o significado…" data-i18n-placeholder="dictionary.search_placeholder" autocomplete="off" aria-label="Buscar en el diccionario"><div class="meta"><span id="count" aria-live="polite">Cargando…</span><span data-i18n="dictionary.pair">Wayuunaiki ↔ Español</span></div></div>
+<nav id="categories" class="categories" aria-label="Categorías del diccionario"></nav><section id="entries" class="list" aria-live="polite"></section>
 </main>
 <script>
-const terms=[
-["Jamaya pia","Hola","Saludo"],
-["Anashi / Anasü","Gracias","Cortesía"],
-["Aa","Sí","Respuesta"],
-["Nnojo","No","Respuesta"],
-["Anasü","De acuerdo / Está bien","Respuesta"],
-["Ayatünaa","Cancelar","Interfaz"],
-["Anajawaa","Guardar","Interfaz"],
-["Akumajaa","Editar / Ajustes","Interfaz"],
-["Aja'ttüsü","Hecho / Terminado","Interfaz"],
-["Achajawaa...","Buscando / Cargando…","Interfaz"],
-["Yootoo","Chats","Navegación"],
-["Outkajawaa","Grupos","Navegación"],
-["Kasachiki","Novedades / Estado","Navegación"],
-["Aashajawaa","Llamadas / Conversar","Navegación"],
-["Wayuukana","Contactos / Personas Wayúu","Navegación"],
-["Ashajaa pütchi...","Escribe un mensaje…","Mensajería"],
-["Alu'ujawaa","Enviar","Mensajería"],
-["Yaaya","En línea","Mensajería"],
-["Nnojoishi yaaya","Sin conexión","Mensajería"],
-["Atüjaa pütchi...","Grabando / registrando voz (etiqueta aportada)","Mensajería"],
-["E'raajünüshi mapa","Última vez (etiqueta aportada)","Mensajería"],
-["So'u ka'i tüü","Hoy","Tiempo"],
-["So'u ka'i paala","Ayer","Tiempo"],
-["Pütchi anajünüsü sulu'u","Mensaje protegido/cifrado (etiqueta aportada)","Mensajería"],
-["Asouktawaa","Responder","Acciones"],
-["Alu'ujawaa sümüin wanee","Reenviar","Acciones"],
-["Ashajaa waneejatü","Copiar","Acciones"],
-["Aja'ttaa","Eliminar","Acciones"],
-["Aja'ttaa tamüin","Eliminar para mí","Acciones"],
-["Aja'ttaa sümüin napüshua'a","Eliminar para todos","Acciones"],
-["Anajawaa iipünaa","Fijar","Acciones"],
-["Ayaawajia","Cámara","Multimedia"],
-["Ayaakuwaa","Galería / Foto","Multimedia"],
-["Pütchi aashajaalaa","Audio","Multimedia"],
-["Karaloukta","Documento","Multimedia"],
-["Eere taya","Ubicación","Multimedia"],
-["Laülaa","Administrador / autoridad (etiqueta aportada)","Grupos"],
-["Takuaippa","Mi cuenta / identidad","Configuración"],
-["Anüikii","Idioma","Configuración"],
-["Akaaliijawaa","Ayuda","Configuración"],
-["Nnojoishi internet","Sin conexión a internet","Avisos"],
-["Achajawaa internet...","Conectando…","Avisos"],
-["Aainjaa waneejatü","Intentar de nuevo","Avisos"],
-["Jamaya pia","Hola","Cortesía"],
-["Anasü watta'a","Buenos días","Saludos"],["Anasü aliika","Buenas tardes","Saludos"],["Anasü ai","Buenas noches","Saludos"],["Jamaya pia?","¿Cómo estás? (forma aportada; revisar variante sin signo)","Saludos"],["Anasü ma'in, taya'a","Estoy muy bien","Saludos"],["Anasü waya","Estamos bien","Saludos"],["Antüshi taya","Ya llegué (hombre)","Saludos"],["Antüsü taya","Ya llegué (mujer)","Saludos"],["Analu'u","Gracias","Cortesía"],["O'unaa","Ir / entrar","Mensajería"],["Aashajawaa","Conversar / hablar","Mensajería"],["Pütchi","Palabra / mensaje / consejo","Mensajería"],["Pütchipü'ü","Palabrero / mediador tradicional","Cultura"],["Sütoo","En línea / presente","Mensajería"],["Wayuu","Persona wayuu","Familia"],["Alijuna","Persona no wayuu / criollo","Familia"],["Tashii","Mi padre","Familia"],["Teii","Mi madre","Familia"],["Talaüla","Mi tío materno (autoridad familiar)","Familia"],["Tawala","Mi hermano / mi hermana","Familia"],["Tepichikana","Los niños","Familia"],["Majayut","Señorita / joven wayuu","Familia"],["Laülaa","Mayor / anciano sabio","Familia"],["E'irukuu","Clan / linaje materno","Familia"],["Woumain","Nuestra tierra / territorio guajiro","Territorio"],["Mma","Tierra","Territorio"],["Wüin","Agua","Naturaleza"],["Ka'i","Sol / día","Naturaleza"],["Kashi","Luna / mes","Naturaleza"],["Juya","Lluvia / año","Naturaleza"],["Joutai","Viento / brisa","Naturaleza"],["Palaa","Mar","Naturaleza"],["Uuchi","Cerro / montaña","Territorio"],["Ipaa","Piedra","Naturaleza"],["Yosu","Cardón / cactus","Naturaleza"],["Kanasü","Tejido geométrico tradicional","Artesanía"],["Susu","Mochila wayuu","Artesanía"],["Süi","Chinchorro / hamaca","Artesanía"],["She'in","Manta wayuu","Artesanía"],["Wale'kerü","Araña tejedora","Cultura"],["Yonna","Danza tradicional wayuu","Cultura"],["Kasha","Tambor tradicional wayuu","Cultura"],["Piichi","Casa / enramada","Territorio"],["Paralo'uyaa","Nombre de diseño textil; significado aportado pendiente de revisión","Artesanía"],["Jalianaa","Nombre de diseño textil; significado aportado pendiente de revisión","Artesanía"],["Jime'uyaa","Nombre de diseño textil; significado aportado pendiente de revisión","Artesanía"],["Kalepsü","Nombre de diseño textil; significado aportado pendiente de revisión","Artesanía"],["Molokonoutayaa","Nombre de diseño textil; significado aportado pendiente de revisión","Artesanía"],
-
-["Antaa anain sünain YootushiiApp","Bienvenido/a a YootushiiApp","Bienvenida"],
-["Püma'ana. Pünüiki. Püwayuuse.","Tu territorio. Tu voz. Tu identidad.","Identidad"],
-["Wapütchi, wakuaippa","Nuestra palabra, nuestra cultura","Identidad"],
-["SUKUAIPPA WAJIIRA","Identidad de La Guajira","Identidad"],
-["Akumajaa takuaippa","Crear cuenta","Registro"],
-["A'ülüjaa ayaakuwaa","Subir fotografía","Registro"],
-["Pünülia","Tu nombre","Registro"],
-["Pü'irukuu (Clan)","Tu clan / E'irukuu","Registro"],
-["Aneekaa pü'irukuu","Selecciona tu clan","Registro"],
-["Pümma'ana","Tu territorio / ubicación","Registro"],
-["Püpütchi (aneekünüshi)","Tu frase o estado (opcional)","Registro"],
-["Ashajaa pünuumerotse","Escribe tu número de celular","Acceso"],
-["Antaa sulu'u püwayuuse","Entrar con tu número de celular","Acceso"],
-["Ashajaa pütchi e'raajia","Escribe el código de verificación","Acceso"],
-["Alu'ujawaa waneejatü","Volver a enviar","Acceso"],
-["Antaa süka korreeo","Entrar con correo electrónico","Acceso"],
-["ALU'UJAWAA PÜTCHI E'RAAJIA SMS","ENVIAR CÓDIGO SMS","Acceso"],
-["← O'unaa sünain yootoo","← Volver a mensajería","Acceso"],
-["YOOTUSHIIAPP · AAINJÜNÜSÜ WAJIIRAJEE, SÜNAAINJEE KOJUTAA SÜMÜIN WAKUAIPPA.","YootushiiApp · Hecha desde La Guajira, con respeto por nuestra identidad.","Identidad"]
-["Antaa","Llegar / venir (infinitivo)","Verbo"],
-["Antüshi","Él ha llegado (masculino singular)","Verbo"],
-["Antüshi pia","Has llegado / bienvenido (saludo masculino)","Bienvenida"],
-["Antüsü","Ella ha llegado (femenino singular)","Verbo"],
-["Antüsü pia","Has llegado / bienvenida (saludo femenino)","Bienvenida"],
-["Antüshii","Han llegado (plural)","Verbo"],
-["Antüshii jia","Han llegado / bienvenidos (saludo plural)","Bienvenida"]
-];
-const list=document.getElementById("entries"),query=document.getElementById("query"),count=document.getElementById("count");
-function render(){const q=query.value.trim().toLocaleLowerCase();const found=terms.filter(([w,m,c])=>(w+" "+m+" "+c).toLocaleLowerCase().includes(q));count.textContent=found.length+" expresiones";list.innerHTML=found.length?found.map(([w,m,c])=>'<article class="entry"><div><div class="tag">'+c+'</div><div class="word">'+w+'</div><div class="meaning">'+m+'</div></div><button class="copy" type="button" aria-label="Copiar '+w.replace(/"/g,"&quot;")+'" data-copy="'+w.replace(/"/g,"&quot;")+'">⧉</button></article>').join(""):'<div class="empty">No encontramos coincidencias. Prueba otra palabra.</div>';}
-query.addEventListener("input",render);list.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b){navigator.clipboard?.writeText(b.dataset.copy);b.textContent="✓";setTimeout(()=>b.textContent="⧉",900);}});render();
-</script><script src="languageManager.js?v=20261213-languages-calls"></script></body></html>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id),query=$("query"),count=$("count"),entries=$("entries"),categories=$("categories");
+const categoryKeys=["all","greetings","family","territory","nature","culture","crafts"];
+const categoryNames=["Todas","Saludos","Familia","Territorio","Naturaleza","Cultura","Artesanía"];
+let dictionary=[],activeCategory="all",lang="es",i18n={};
+const fallback={es:{all:"Todas",greetings:"Saludos",family:"Familia",territory:"Territorio",nature:"Naturaleza",culture:"Cultura",crafts:"Artesanía",count:"{count} expresiones en wayuunaiki",pronunciation:"Pronunciación",no_results:"No se encontraron expresiones.",copy:"Copiar palabra",copied:"Copiado"},en:{all:"All",greetings:"Greetings",family:"Family",territory:"Territory",nature:"Nature",culture:"Culture",crafts:"Crafts",count:"{count} expressions",pronunciation:"Pronunciation",no_results:"No expressions found.",copy:"Copy word",copied:"Copied"},guc:{all:"Süpüshua'a",greetings:"Asakiraa",family:"Apüshi",territory:"Mma'ipakat",nature:"Kasa eekai mma'ulu'u",culture:"Akuaippa",crafts:"Aainjalaa",count:"{count} pütchi sulu'u wayuunaiki",pronunciation:"Aashajaa pütchi",no_results:"Nnojoishi pütchi. Achajaa wanee.",copy:"Ashajaa waneejatü",copied:"Ashajüsü"},ar:{all:"الكل",greetings:"التحيات",family:"العائلة",territory:"الإقليم",nature:"الطبيعة",culture:"الثقافة",crafts:"الحرف اليدوية",count:"{count} تعبيرًا بالوايوناكي",pronunciation:"النطق",no_results:"لم يتم العثور على تعبيرات.",copy:"نسخ الكلمة",copied:"تم النسخ"}};
+function t(key){return i18n[key]||fallback[lang]?.[key]||fallback.es[key]||key}
+function esc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function normalize(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase()}
+function renderCategories(){categories.replaceChildren();categoryKeys.forEach((key,index)=>{const b=document.createElement("button");b.type="button";b.className="cat"+(activeCategory===key?" active":"");b.textContent=t(key);b.setAttribute("aria-pressed",String(activeCategory===key));b.addEventListener("click",()=>{activeCategory=key;renderCategories();render()});categories.appendChild(b)})}
+function render(){const q=normalize(query.value.trim());const found=dictionary.filter(item=>(activeCategory==="all"||item.categoria===categoryNames[categoryKeys.indexOf(activeCategory)-1])&&normalize([item.wayuunaiki,item.espanol,...item.tags,item.pronunciacion,item.categoria].join(" ")).includes(q));count.textContent=t("count").replace("{count}",String(found.length));entries.replaceChildren();if(!found.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=t("no_results");entries.appendChild(empty);return}
+found.forEach(item=>{const card=document.createElement("article");card.className="entry";const body=document.createElement("div");const tag=document.createElement("div");tag.className="tag";tag.textContent=item.categoria;const word=document.createElement("div");word.className="word";word.textContent=item.wayuunaiki;const meaning=document.createElement("div");meaning.className="meaning";meaning.textContent=item.espanol;const pron=document.createElement("div");pron.className="pron";pron.textContent=t("pronunciation")+": "+item.pronunciacion;body.append(tag,word,meaning,pron);const copy=document.createElement("button");copy.type="button";copy.className="copy";copy.textContent="⧉";copy.setAttribute("aria-label",t("copy"));copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(item.wayuunaiki);copy.textContent="✓";copy.title=t("copied")}catch(_){copy.title=item.wayuunaiki}});card.append(body,copy);entries.appendChild(card)})}
+async function loadLanguage(code){lang=["es","en","guc","ar"].includes(code)?code:"es";try{const r=await fetch("locales/"+lang+".json",{cache:"no-store"});if(r.ok){const c=await r.json();i18n=c.dictionary||{}}}catch(_){i18n={}}document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.title=t("page_title")||"Diccionario Wayuunaiki · YootushiiApp";renderCategories();render();if(window.YootushiiI18n?.setLanguage)await window.YootushiiI18n.setLanguage(lang)}
+async function init(){try{const r=await fetch("data/diccionario-wayuunaiki.json",{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const data=await r.json();if(!Array.isArray(data.expresiones)||data.expresiones.length!==46)throw new Error("El diccionario no contiene las 46 expresiones esperadas.");dictionary=data.expresiones;await loadLanguage(localStorage.getItem("yootushii.language")||"es");$("dictionaryLanguage").value=lang;count.textContent=t("count").replace("{count}",String(dictionary.length))}catch(error){count.textContent="No se pudo cargar el diccionario";entries.textContent="Revisa la conexión e inténtalo de nuevo.";console.error("[Diccionario Yootushii]",error)}}
+query.addEventListener("input",render);$("dictionaryLanguage").addEventListener("change",e=>{try{localStorage.setItem("yootushii.language",e.target.value)}catch(_){}loadLanguage(e.target.value)});
+if(window.YootushiiI18n?.subscribe)window.YootushiiI18n.subscribe(code=>{if(code!==lang){$("dictionaryLanguage").value=code;loadLanguage(code)}});
+init();
+})();
+</script><script src="languageManager.js?v=20261220-dictionary"></script></body></html>

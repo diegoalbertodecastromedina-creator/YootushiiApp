@@ -1425,6 +1425,8 @@
         document.body.appendChild(sheet);
         sheet.addEventListener("click",function(e){if(e.target===sheet){sheet.remove();return;}const mode=e.target.closest("[data-mode]")?.dataset.mode;if(!mode)return;sheet.remove();if(mode==="photo")chatCameraPhotoInput.click();if(mode==="video"||mode==="note")chatVideoInput.click();});
       }
+      const chatTopCameraButton=document.getElementById("chatTopCameraButton");
+      if(chatTopCameraButton)chatTopCameraButton.addEventListener("click",chatOpenCameraModes);
       if(chatAttachButton)chatAttachButton.addEventListener("click",chatOpenAttachSheet);
       if(chatEmojiButton)chatEmojiButton.addEventListener("click",function(){
         chatCloseComposePopups();

@@ -33,6 +33,8 @@ on:
   push:
     branches: ["main"]
     paths:
+      - "diccionario.html"
+      - "data/**"
       - "package.json"
       - "capacitor.config.json"
       - "scripts/**"

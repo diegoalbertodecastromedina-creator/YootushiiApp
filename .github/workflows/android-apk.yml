@@ -29,6 +29,7 @@ on:
       - "legacy-extraction/chat-runtime.js"
       - "locales/**"
       - "supabase/functions/**"
+      - "supabase/migrations/**"
       - ".github/workflows/android-apk.yml"
   push:
     branches: ["main"]

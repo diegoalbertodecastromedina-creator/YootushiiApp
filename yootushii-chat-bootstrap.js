@@ -198,6 +198,21 @@ async function start() {
   });
   chatTabButton?.addEventListener("click", (event) => { event.preventDefault(); showChatTab(); });
 
+  // Android hardware Back: conversation -> chats/contacts -> app home.
+  window.addEventListener("yootushiiNativeBack", function () {
+    const conversationOpen = !!chatSection?.classList.contains("chat-in-conversation");
+    if (conversationOpen) {
+      document.getElementById("chatBackButton")?.click();
+      return;
+    }
+    const chatVisible = !!chatSection && !chatSection.hidden;
+    if (!chatVisible) {
+      showChatTab();
+      return;
+    }
+    window.location.href = "./";
+  });
+
   // Invitaciones con selección explícita de contacto y canal (SMS o WhatsApp).
   const inviteButton = document.getElementById("chatInviteContactsButton");
   const inviteStatus = document.getElementById("chatInviteContactsStatus");

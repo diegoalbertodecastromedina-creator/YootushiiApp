@@ -1,7 +1,4 @@
-/* YootushiiApp · password-based phone authentication.
-   Phone numbers identify accounts; passwords authenticate them.
-   No SMS/OTP provider is used by this flow.
-*/
+/* YootushiiApp · phone + password authentication with SMS verification. */
 (function (root) {
   "use strict";
 
@@ -95,10 +92,26 @@
       });
       if (result.error) return report(result.error);
       session = result.data ? result.data.session : null;
-      onSessionChange(session, session ? "SIGNED_IN" : "SIGNUP_CONFIRMATION_REQUIRED");
-      if (!session) {
-        throw new Error("El registro se creó, pero Supabase está solicitando confirmar el teléfono. Para el acceso sin SMS hay que desactivar «Confirm phone» en el proyecto YootushiiApp.");
-      }
+      if (session) onSessionChange(session, "SIGNED_IN");
+      return { ...result.data, phone, confirmationRequired: !session };
+    }
+
+    async function verifySignupPhone(phoneValue, tokenValue) {
+      const phone = normalizePhone(phoneValue);
+      const token = String(tokenValue || "").trim();
+      if (!/^\\d{6,8}$/.test(token)) throw new Error("Escribe el código de verificación recibido por SMS.");
+      const result = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
+      if (result.error) return report(result.error);
+      session = result.data ? result.data.session : null;
+      if (!session) throw new Error("El código fue aceptado, pero no se recibió una sesión. Intenta iniciar sesión con tu número.");
+      onSessionChange(session, "SIGNED_IN");
+      return result.data;
+    }
+
+    async function resendSignupPhone(phoneValue) {
+      const phone = normalizePhone(phoneValue);
+      const result = await supabase.auth.resend({ type: "signup", phone });
+      if (result.error) return report(result.error);
       return result.data;
     }
 
@@ -146,7 +159,7 @@
     }
 
     return Object.freeze({
-      init, signInPhone, signUpPhone, changePhone, verifyPhoneChange, signOut,
+      init, signInPhone, signUpPhone, verifySignupPhone, resendSignupPhone, changePhone, verifyPhoneChange, signOut,
       updatePassword, getSession, getSupabaseClient, destroy
     });
   }

@@ -66,7 +66,7 @@ $("phoneSignup").addEventListener("submit",event=>{event.preventDefault();run(as
  const username=$("phoneHandle").value.trim().replace(/^@/,"").toLowerCase();
  if(!/^[a-z0-9_]{3,20}$/.test(username))throw new Error("El nombre de usuario debe tener entre 3 y 20 caracteres: letras, números o guion bajo.");
  pendingSignupPhone=phone;
- const result=await auth.signUpPhone({phone,password:$("phoneSignupPassword").value,fullName,username});
+ const result=await auth.signUpPhone({phone,password:$("phoneSignupPassword").value,fullName,username,clan:$("phoneClan").value.trim(),territory:$("phoneTerritory").value.trim()});
  if(result.confirmationRequired){setMode("verify");inform("Enviamos un código SMS a "+phone+". Revisa tus mensajes.");return;}
  if(result.session)window.location.replace("chat.html");
 });});

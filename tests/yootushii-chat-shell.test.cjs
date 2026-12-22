@@ -62,21 +62,27 @@ test("chat presentation is branded for Yootushii without changing backend protoc
   assert.ok(runtime.includes("from(\"vanluc_messages\")"));
 });
 
-test("phone sign-in adapter is available while the live account screen keeps its email fallback", () => {
+test("phone sign-in and SMS signup verification are the active account flow", () => {
   const authHtml = fs.readFileSync("auth.html", "utf8");
   const adapter = fs.readFileSync("legacy-extraction/yootushii-auth-adapter.js", "utf8");
   const authBootstrap = fs.readFileSync("auth-bootstrap.js", "utf8");
-  assert.ok(authHtml.includes('id="phoneLogin" hidden'));
+  assert.ok(authHtml.includes('id="phoneLogin"'));
   assert.ok(authHtml.includes('id="phoneSignup" hidden'));
+  assert.ok(authBootstrap.includes("auth.signUpPhone"));
+  assert.ok(authBootstrap.includes("auth.verifySignupPhone"));
   assert.ok(authHtml.includes('id="login"'));
   assert.ok(authHtml.includes('id="signup"'));
   assert.ok(authHtml.includes('src="legacy-extraction/yootushii-auth-adapter.js"'));
   assert.ok(adapter.includes("async function signInPhone"));
   assert.ok(adapter.includes("async function signUpPhone"));
+  assert.ok(adapter.includes("async function verifySignupPhone"));
+  assert.ok(adapter.includes('type: "sms"'));
+  assert.ok(authHtml.includes('id="phoneVerify"'));
+  assert.ok(authHtml.includes('id="resendOtp"'));
   assert.ok(!authBootstrap.includes("phoneAuth.verifyCode"));
   assert.ok(authBootstrap.includes("signInWithPassword"));
 });
-test("email login and signup remain the active fallback until phone-provider activation", () => {
+test("phone login and signup are active while email forms remain legacy-hidden", () => {
   const authHtml = fs.readFileSync("auth.html", "utf8");
   const authBootstrap = fs.readFileSync("auth-bootstrap.js", "utf8");
   assert.ok(authHtml.includes('id="login"'));
@@ -84,7 +90,7 @@ test("email login and signup remain the active fallback until phone-provider act
   assert.ok(authBootstrap.includes('setMode("login")'));
   assert.ok(authBootstrap.includes('signInWithPassword'));
   assert.ok(authBootstrap.includes('auth.signOut()'));
-  assert.ok(authHtml.includes('id="phoneLogin" hidden'));
+  assert.ok(authHtml.includes('id="phoneLogin"'));
   assert.ok(authHtml.includes('id="phoneSignup" hidden'));
 });
 test("invite contacts offers SMS, WhatsApp and a system-share fallback without reading contacts automatically", () => {

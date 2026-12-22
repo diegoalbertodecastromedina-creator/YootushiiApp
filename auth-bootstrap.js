@@ -110,5 +110,5 @@ async function boot(){
 }
 setMode("login");
 $("authLanguage").addEventListener("change",event=>i18n?.setLanguage(event.target.value));
-i18n?.subscribe(()=>{if(sessionScreenActive)renderSessionScreen();else applyAuthLanguage();});
+i18n?.subscribe(()=>{if(sessionScreenActive){renderSessionScreen();}else{applyAuthLanguage();}});
 boot().catch(error=>inform(friendly(error),true));

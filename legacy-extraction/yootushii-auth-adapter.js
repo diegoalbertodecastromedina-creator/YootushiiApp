@@ -99,7 +99,7 @@
     async function verifySignupPhone(phoneValue, tokenValue) {
       const phone = normalizePhone(phoneValue);
       const token = String(tokenValue || "").trim();
-      if (!/^\\d{6,8}$/.test(token)) throw new Error("Escribe el código de verificación recibido por SMS.");
+      if (!/^\d{6,8}$/.test(token)) throw new Error("Escribe el código de verificación recibido por SMS.");
       const result = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
       if (result.error) return report(result.error);
       session = result.data ? result.data.session : null;
